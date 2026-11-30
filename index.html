@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心脏跳动 · 产品经理职业日常模拟器</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background-color: #f4f6fb;
+      color: #0f172a;
+    }
+    .pulse-gradient {
+      background: linear-gradient(135deg, #ff3b5c 0%, #6366f1 100%);
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .chat-scroll::-webkit-scrollbar,
+    .main-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb,
+    .main-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    .pixel-art {
+      image-rendering: pixelated;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-5 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl pulse-gradient flex items-center justify-center text-white font-extrabold text-sm shadow-sm">心</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">心脏跳动 · PM 模拟器</h1>
+            <span id="stage-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200">校招投递</span>
+          </div>
+          <p id="calendar-text" class="text-[11px] sm:text-xs text-slate-500">校招季 · 抖乐用户增长部</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div id="top-money-wrap" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+          <span>💰</span>
+          <span id="top-money">¥1,200</span>
+        </div>
+        <button id="btn-achievements" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
+          <span>🏆</span>
+          <span id="ach-count">0/8</span>
+        </button>
+        <button id="btn-jump" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+          📑 审阅跳章
+        </button>
+        <button id="btn-sound" type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="开关音效">
+          🔊
+        </button>
+        <button id="btn-restart-top" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold transition">
+          重开
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- Start Screen -->
+  <main id="start-screen" class="flex-1 flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-white rounded-3xl card-shadow border border-slate-200 overflow-hidden animate-fade-up">
+      <div class="pulse-gradient p-6 sm:p-8 text-white">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold mb-3">
+          <span>心脏跳动集团 · 2026 暑期实习招聘</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">产品经理职业日常模拟器</h2>
+        <p class="text-white/90 text-sm sm:text-base mt-2 leading-relaxed">
+          从大四校招生走进梦寐以求的大厂写字楼，经历实习、P1、P2、P3 带队到 P4 总监的完整晋升路，最后解锁你的终局传奇与专属 <strong>PM 职场人格报告</strong>。
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-5">
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">职位描述 · 2026 暑期实习</span>
+            <span class="text-xs font-medium text-slate-500">抖乐事业群 · 社交留存组</span>
+          </div>
+          <h3 class="font-bold text-slate-900">抖乐用户增长产品经理（社交留存方向）【暑期实习】</h3>
+          <div class="text-xs text-slate-600 leading-relaxed space-y-1.5">
+            <div><strong class="text-slate-800">岗位职责：</strong><br/>1. 参与核心社交项目<strong>“心跳搭子”</strong>的产品迭代，协助完成需求调研、方案设计、原型输出与研发上线跟进；<br/>2. 协同研发、设计、运营及跨业务线团队，拆解社交留存痛点，跟进上线数据与用户反馈持续优化体验。</div>
+            <div><strong class="text-slate-800">职位要求：</strong>本科及以上在读，具备出色的逻辑思维、数据分析能力与产品 Sense；沟通抗压能力强，有 Owner 意识，每周可出勤 ≥ 4 天（实习表现优异可转正）。</div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] text-slate-600">实习日薪 ¥250/天</span>
+            <span class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] text-slate-600">免费三餐</span>
+            <span class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] text-slate-600">免费健身房</span>
+            <span class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] text-slate-600">21:00 后报销打车</span>
+            <span class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] text-slate-600">下午茶零食</span>
+            <span class="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[11px] text-slate-600">可转正</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="player-name-input" class="block text-sm font-semibold text-slate-700 mb-1.5">填个简历名字</label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="player-name-input" type="text" maxlength="12" value="林小满" placeholder="输入昵称或姓名" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-medium" />
+            <button id="btn-start-game" type="button" class="px-6 py-2.5 rounded-xl pulse-gradient text-white font-bold text-sm shadow-md hover:opacity-95 transition">
+              投递这份简历 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Main Playable Workspace -->
+  <div id="game-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Left Column: Electronic Passport & 6 Official Metrics -->
+    <aside id="left-sidebar" class="hidden lg:col-span-3 space-y-3">
+      <div class="bg-white rounded-2xl card-shadow border border-slate-200 overflow-hidden">
+        <div class="pulse-gradient px-4 py-3 text-white flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-widest opacity-85">HEARTBEAT PASSPORT</div>
+            <div class="font-bold text-sm" id="card-name">林小满</div>
+          </div>
+          <span id="card-level" class="px-2 py-0.5 rounded-md bg-white/20 text-xs font-bold">暑期实习生</span>
+        </div>
+        <div class="p-3.5 text-xs space-y-1.5">
+          <div class="flex justify-between text-slate-600">
+            <span>所属部门</span>
+            <span id="card-dept" class="font-semibold text-slate-900">抖乐·社交留存组</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>负责项目</span>
+            <span id="card-project" class="font-semibold text-rose-600">心跳搭子</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>当前时间</span>
+            <span id="card-time" class="font-semibold text-slate-800">入职第 1 周</span>
+          </div>
+          <div id="hidden-flags" class="flex flex-wrap gap-1 pt-1.5 border-t border-slate-100"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl card-shadow border border-slate-200 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-slate-800">个人状态</h2>
+          <span class="text-[10px] text-rose-500 font-medium">精力/心态≤15触发危机</span>
+        </div>
+        <div id="stats-container" class="space-y-2"></div>
+      </div>
+
+      <button id="btn-open-welfare" type="button" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition flex items-center justify-between">
+        <span>☕ 去茶水间 / 下班回血</span>
+        <span class="text-[10px] bg-white px-1.5 py-0.5 rounded text-emerald-700">食堂/休息</span>
+      </button>
+    </aside>
+
+    <!-- Center Column: Main Event Stage -->
+    <section id="center-column" class="lg:col-span-6 space-y-3">
+      <div id="loop-bar-wrap" class="hidden bg-white rounded-2xl card-shadow border border-slate-200 p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-800">项目进度</span>
+            <span id="current-proj-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">心跳搭子</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="text-slate-500">延期风险</span>
+            <span id="risk-badge" class="font-bold text-emerald-600">低</span>
+          </div>
+        </div>
+        <div id="loop-steps" class="grid grid-cols-6 gap-1.5"></div>
+      </div>
+
+      <div id="event-card" class="bg-white rounded-2xl card-shadow border border-slate-200 p-4 sm:p-6 space-y-4 min-h-[380px] flex flex-col justify-between"></div>
+    </section>
+
+    <!-- Right Column: Dual Messaging App (飞鼠工作 vs 微聊生活) -->
+    <aside id="right-chat-col" class="lg:col-span-3 bg-white rounded-2xl card-shadow border border-slate-200 flex flex-col h-[460px] lg:h-[620px] overflow-hidden">
+      <div id="messenger-header" class="border-b border-slate-200 bg-slate-50 p-2">
+        <div class="grid grid-cols-2 gap-1 bg-slate-200/70 p-1 rounded-xl">
+          <button id="tab-work-app" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 bg-white text-indigo-700 shadow-2xs">
+            <span>🔵 飞鼠·工作</span>
+            <span id="work-unread-dot" class="hidden w-2 h-2 rounded-full bg-rose-500"></span>
+          </button>
+          <button id="tab-life-app" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 text-slate-500 hover:text-slate-800">
+            <span>🟢 微聊·生活</span>
+            <span id="life-unread-dot" class="hidden w-2 h-2 rounded-full bg-rose-500"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="contacts-strip" class="border-b border-slate-200 bg-white px-2.5 py-2 space-y-1.5 max-h-44 overflow-y-auto chat-scroll"></div>
+      <div id="chat-feed" class="flex-1 p-3 space-y-2.5 overflow-y-auto chat-scroll bg-slate-50/50 text-xs"></div>
+
+      <div class="px-3 py-2 border-t border-slate-200 bg-white flex items-center justify-between text-[11px] text-slate-400">
+        <span id="chat-footer-hint">点击联系人看签名 / 回私聊</span>
+        <span id="chat-count">实时同步</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Centered Story / Event Modal Overlay -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto main-scroll card-shadow border border-slate-200 p-5 sm:p-6 relative animate-fade-up"></div>
+  </div>
+
+  <script>
+    // ===========================
+    // 1. SYNTHESIZED SOUND ENGINE & API KEY
+    // ===========================
+    let soundEnabled = true;
+    let audioCtx = null;
+    let deepseekApiKey = '';
+    try { deepseekApiKey = localStorage.getItem('pm_sim_ds_key') || ''; } catch (e) { deepseekApiKey = ''; }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'click') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === 'good') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.08); osc.frequency.setValueAtTime(784, now + 0.16);
+          gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.32);
+        } else if (type === 'bad') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(240, now); osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+          gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.24);
+        } else if (type === 'ring') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(740, now); osc.frequency.setValueAtTime(920, now + 0.09); osc.frequency.setValueAtTime(740, now + 0.18);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.32);
+        } else if (type === 'msg') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(880, now); osc.frequency.setValueAtTime(1046, now + 0.05);
+          gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.13);
+        }
+      } catch (e) {}
+    }
+
+    // ===========================
+    // 2. INLINE SVG ILLUSTRATIONS
+    // ===========================
+    const SVG_BUILDING = `<svg viewBox="0 0 320 146" class="w-full h-36 rounded-2xl border border-slate-200" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#f8fafc"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect width="320" height="146" fill="url(#sky)"/><circle cx="52" cy="34" r="15" fill="#fef08a"/><ellipse cx="255" cy="32" rx="26" ry="10" fill="#ffffff" opacity="0.9"/><rect x="108" y="16" width="104" height="120" rx="6" fill="url(#glass)"/><rect x="118" y="28" width="18" height="14" rx="2" fill="#bfdbfe" opacity="0.8"/><rect x="142" y="28" width="18" height="14" rx="2" fill="#e0f2fe" opacity="0.9"/><rect x="166" y="28" width="18" height="14" rx="2" fill="#bfdbfe" opacity="0.8"/><rect x="190" y="28" width="12" height="14" rx="2" fill="#e0f2fe" opacity="0.8"/><rect x="118" y="50" width="18" height="14" rx="2" fill="#e0f2fe" opacity="0.85"/><rect x="142" y="50" width="18" height="14" rx="2" fill="#bfdbfe" opacity="0.8"/><rect x="166" y="50" width="18" height="14" rx="2" fill="#e0f2fe" opacity="0.9"/><rect x="190" y="50" width="12" height="14" rx="2" fill="#bfdbfe" opacity="0.75"/><rect x="130" y="98" width="60" height="38" rx="3" fill="#1e1b4b"/><rect x="142" y="106" width="36" height="30" rx="2" fill="#93c5fd" opacity="0.6"/><rect x="130" y="7" width="60" height="14" rx="4" fill="#ff3b5c"/><text x="160" y="17" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="bold">心脏跳动大厦</text><rect x="0" y="134" width="320" height="12" fill="#cbd5e1"/></svg>`;
+    const SVG_CUBICLES = `<svg viewBox="0 0 320 146" class="w-full h-36 rounded-2xl border border-slate-200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="146" fill="#f8fafc"/><rect x="0" y="0" width="320" height="26" fill="#e2e8f0"/><rect x="22" y="46" width="84" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><rect x="34" y="58" width="36" height="24" rx="3" fill="#1e293b"/><rect x="37" y="61" width="30" height="18" rx="1" fill="#6366f1"/><rect x="118" y="46" width="84" height="72" rx="8" fill="#fff1f2" stroke="#fb7185" stroke-width="2"/><rect x="130" y="58" width="36" height="24" rx="3" fill="#1e293b"/><rect x="133" y="61" width="30" height="18" rx="1" fill="#ff3b5c"/><text x="160" y="104" text-anchor="middle" fill="#e11d48" font-size="9" font-weight="bold">你的新工位</text><rect x="214" y="46" width="84" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><rect x="226" y="58" width="36" height="24" rx="3" fill="#1e293b"/><rect x="229" y="61" width="30" height="18" rx="1" fill="#10b981"/></svg>`;
+    const SVG_WELCOME_KIT = `<svg viewBox="0 0 320 136" class="w-full h-36 rounded-2xl border border-slate-200" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="136" fill="#eef2ff"/><rect x="30" y="30" width="66" height="84" rx="10" fill="#ffffff" stroke="#6366f1" stroke-width="2"/><rect x="30" y="30" width="66" height="22" rx="8" fill="#ff3b5c"/><circle cx="63" cy="72" r="13" fill="#e0e7ff"/><text x="63" y="45" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">电子工牌</text><rect x="122" y="32" width="76" height="80" rx="14" fill="#312e81"/><text x="160" y="76" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">心脏跳动</text><text x="160" y="92" text-anchor="middle" fill="#c7d2fe" font-size="8">限定文化卫衣</text><rect x="224" y="34" width="66" height="66" rx="16" fill="#10b981"/><text x="257" y="72" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="bold">飞鼠</text><text x="257" y="114" text-anchor="middle" fill="#475569" font-size="9" font-weight="bold">专属工作账号</text></svg>`;
+    const SVG_CUTE_FLAME = `<svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="flameGlow" cx="50%" cy="60%" r="50%"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#fb7185"/><stop offset="100%" stop-color="#ff3b5c"/></radialGradient></defs><circle cx="60" cy="66" r="46" fill="#fff1f2"/><path d="M60 16 C76 34 94 54 90 78 C87 96 74 106 60 106 C46 106 33 96 30 78 C26 54 44 34 60 16 Z" fill="url(#flameGlow)"/><path d="M60 44 C69 55 77 67 74 82 C72 91 66 96 60 96 C54 96 48 91 46 82 C43 67 51 55 60 44 Z" fill="#fef08a" opacity="0.75"/><circle cx="48" cy="70" r="4.5" fill="#1e293b"/><circle cx="46.5" cy="68.5" r="1.5" fill="#ffffff"/><circle cx="72" cy="70" r="4.5" fill="#1e293b"/><circle cx="70.5" cy="68.5" r="1.5" fill="#ffffff"/><ellipse cx="40" cy="77" rx="4.5" ry="2.5" fill="#f43f5e" opacity="0.45"/><ellipse cx="80" cy="77" rx="4.5" ry="2.5" fill="#f43f5e" opacity="0.45"/><path d="M55 77 Q60 82 65 77" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+    const SVG_PIXEL_FLAME = `<svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto pixel-art" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" rx="12" fill="#f1f5f9"/><rect x="52" y="14" width="14" height="14" fill="#dc2626"/><rect x="42" y="28" width="38" height="16" fill="#ef4444"/><rect x="28" y="44" width="64" height="20" fill="#dc2626"/><rect x="22" y="64" width="76" height="24" fill="#f97316"/><rect x="34" y="88" width="52" height="16" fill="#ea580c"/><rect x="36" y="54" width="12" height="12" fill="#000000"/><rect x="40" y="58" width="4" height="4" fill="#ffffff"/><rect x="70" y="50" width="14" height="16" fill="#000000"/><rect x="76" y="54" width="4" height="4" fill="#ffffff"/><rect x="44" y="76" width="30" height="6" fill="#000000"/></svg>`;
+
+    // ===========================
+    // 3. GAME DATA, CONTACTS & CONFIG
+    // ===========================
+    const WORK_STEPS = [
+      { icon: '🎯', label: '选需求' },
+      { icon: '📝', label: '讲方案' },
+      { icon: '🤝', label: '找人做' },
+      { icon: '🔍', label: '看成果' },
+      { icon: '🚀', label: '上线' },
+      { icon: '🎤', label: '转正答辩' }
+    ];
+
+    const STAT_META = [
+      { key: 'energy', label: '精力', color: 'bg-emerald-500' },
+      { key: 'mind', label: '心态', color: 'bg-rose-500' },
+      { key: 'trust', label: '协作信任', color: 'bg-indigo-500' },
+      { key: 'skill', label: '专业能力', color: 'bg-sky-500' },
+      { key: 'influence', label: '影响力', color: 'bg-amber-500' },
+      { key: 'reputation', label: '业务信誉', color: 'bg-violet-500' }
+    ];
+
+    const MBTI_LETTER_EXPLAIN = {
+      P: { name: '推 (Push 狂魔)', desc: '遇事敢大群 @ 推进，绝不憋着' },
+      G: { name: '苟 (佛系求生)', desc: '能和平绝不吵架，擅长保命' },
+      R: { name: '实 (落地实干)', desc: '拿数据和逻辑说话，拒绝虚词' },
+      H: { name: '虚 (黑话画饼)', desc: '精通向上管理与宏大叙事' },
+      C: { name: '狠 (结果至上)', desc: '关键时刻优先保业务与利益' },
+      E: { name: '软 (共情老妈子)', desc: '重人情体面，照顾身边人感受' },
+      O: { name: '卷 (秩序卷王)', desc: '爱留痕、爱清单，把控一切细节' },
+      A: { name: '演 (临场戏精)', desc: '靠茶水间人脉与临场反应破局' }
+    };
+
+    const ACHIEVEMENTS = {
+      fast_restart: { name: '面试 3 秒光速重开', icon: '⚡', desc: '因为回答“我不聪明”被面试官礼貌送走。' },
+      first_manager: { name: '第一声“经理”', icon: '📞', desc: '咬牙打完 100 通电话，在第 73 通收获了人生第一声经理。' },
+      colosseum: { name: '古罗马斗兽场幸存者', icon: '🏟️', desc: '在大群众目睽睽下 @ 对接人并抄送双方老板。' },
+      coffee_victim: { name: '咖啡冤大头', icon: '☕', desc: '把自费给领导点精品咖啡当成了“新人必修课”。' },
+      list_x_revenge: { name: '列表 X 复仇者', icon: '🧾', desc: '靠留痕截图当场反杀记错还甩锅的前端哥。' },
+      scammed_tool: { name: '大厂智商税交费员', icon: '💸', desc: '花 ¥99 买了盗版模板合集，痛悟不是所有推销都有用。' },
+      microwave: { name: '微波炉消防员', icon: '🔥', desc: '靠茶水间微波炉起火成功躲过 3 小时扯皮大会。' },
+      pixel_flame: { name: '抽象小火苗驯兽师', icon: '👾', desc: '面对研发交出的粗糙像素小火苗亲自下场沟通。' }
+    };
+
+    function createInitialContacts() {
+      return {
+        director_zhang: { id: 'director_zhang', app: 'work', name: '张总监', role: '社交增长部总监', metricName: '信任值', val: 50, avatar: '🧑‍💼', tenure: '工龄 7 年 · P4', sign: '结果导向，少说过程多看数据。', unlocked: true },
+        mentor_lin: { id: 'mentor_lin', app: 'work', name: '林峰', role: '你的带教 (Mentor)', metricName: '关系值', val: 50, avatar: '🧑‍💻', tenure: '工龄 4 年 · P2', sign: '有事发文档，没事别语音，已读不回就是在开会。', unlocked: false },
+        dev_zhou: { id: 'dev_zhou', app: 'work', name: '前端哥·老周', role: '核心研发', metricName: '关系值', val: 45, avatar: '👨‍💻', tenure: '工龄 3 年 · 研发', sign: '代码能跑就别动，需求变更请走审批。', unlocked: false },
+        ui_susu: { id: 'ui_susu', app: 'work', name: '苏苏', role: '全组唯一 UI 设计', metricName: '关系值', val: 45, avatar: '🎨', tenure: '工龄 2 年 · 设计', sign: '别跟我说“缺一点感觉”，请给参考图谢谢。', unlocked: false },
+        boss_coffee: { id: 'boss_coffee', app: 'work', name: '王经理', role: 'P1 直属领导', metricName: '信任值', val: 45, avatar: '☕', tenure: '工龄 5 年 · P3', sign: '年轻人要多承担，吃亏是福。', unlocked: false },
+        intern_yu: { id: 'intern_yu', app: 'work', name: '小宇', role: '你带的实习生', metricName: '关系值', val: 65, avatar: '🥺', tenure: '暑期实习生 · ENFP', sign: '冲冲冲！跟着哥/姐学做产品太快乐啦！', unlocked: false },
+        partner_npy: { id: 'partner_npy', app: 'life', name: '对象 (npy)', role: '最亲近的人', metricName: '亲密度', val: 75, avatar: '❤️', tenure: '微聊置顶', sign: '记得按时吃饭，少熬夜加班！', unlocked: true },
+        friend_gossip: { id: 'friend_gossip', app: 'life', name: '隔壁猪厂室友', role: '大学室友', metricName: '关系值', val: 70, avatar: '🍉', tenure: '猪厂 PM', sign: '上班摸鱼 5 分钟，快乐一整天。', unlocked: true }
+      };
+    }
+
+    const POPUP_OFFERS = {
+      xhs_guide: {
+        id: 'xhs_guide', type: 'xhs', badge: '📱 上班第一天 · 厕所带薪摸鱼刷到热帖',
+        title: '《大厂实习 3 个月总结：绝不背锅的 5 条生存法则》', author: '大厂 PM 学姐 · 1.2w 赞',
+        body: '刚入职第一天，你躲进厕所带薪摸鱼刷小红书，刷到一篇超真实的避坑帖：<br>1. 口头聊完的需求，一定要发工作群文字留痕！<br>2. 开会前先把边界写清，别被研发三句话问倒……<br><span class="text-slate-400 text-[11px]">（往下一翻，文末挂着一个商品链接👇）</span>',
+        productTitle: '📘 大厂产品经理学习宝典 + 标准 PRD 模板', price: 39.9, benefitText: '口碑不错的干货合集',
+        isScam: false, effect: { skill: 8, reputation: 6 }, grantFlag: 'traced'
+      },
+      scam_template: {
+        id: 'scam_template', type: 'wechat', badge: '⚡ 突发推销', channel: '微聊突然收到陌生好友推销',
+        sender: 'AI 提效大师·尊享版', avatar: '🪄',
+        pitch: '“听说你在评审会用 AI 差点翻车？我这有《AI 一键生成完美方案神器》，限时特价 ¥99，买完再也不用自己动脑写文档！”',
+        price: 99, benefitText: '宣称：写方案省力 80%', isScam: true,
+        scamResult: '买完打开一看，里面全是网上随便搜的过时截图和打不开的网盘链接！你痛悟：不是所有推销都有用，纯交智商税了！',
+        effect: { mind: -10 }
+      },
+      milk_tea: {
+        id: 'milk_tea', type: 'wechat', badge: '⚡ 突发推销', channel: '飞鼠茶水间拼单消息',
+        sender: '隔壁工位热心同事', avatar: '🧋',
+        pitch: '“茶水间霸王奶茶 5 杯团购券今天半价 ¥120！以后找苏苏和老周催排期递一杯，比写三页文档管用多了，拼不拼？”',
+        price: 120, benefitText: '茶水间社交润滑剂', isScam: false,
+        effect: { trust: 10 }, contactBoost: { dev_zhou: 12, ui_susu: 12 }, grantFlag: 'has_milktea'
+      }
+    };
+
+    const WELFARE_ACTIVITIES = [
+      { id: 'canteen_gym', name: '免费食堂干饭 + 健身房撸铁', cost: 0, icon: '🏋️', tag: '公司免费', desc: '薅够心脏跳动的免费福利，心情舒畅。', effect: { energy: -4, mind: 14 }, track: { wlb: 1 } },
+      { id: 'psych_support', name: '预约公司保密心理支持服务', cost: 0, icon: '🩺', tag: '免费保密', desc: '咨询师帮你疏导职场内耗，心态低时回血翻倍。', effect: { mind: 22, energy: 6 }, track: { wlb: 1 } },
+      { id: 'nap_zone', name: '午休去休息区睡 30 分钟', cost: 0, icon: '😴', tag: '12:00-14:00', desc: '远离飞鼠红点，快速回电。', effect: { energy: 14, mind: 4 }, track: { wlb: 1 } },
+      { id: 'hotpot', name: '下班陪对象吃顿火锅 / 泡汤泉', cost: 220, icon: '🍲', tag: '下班生活', desc: '一顿火锅解决不了的破事，那就再泡个汤泉。', effect: { energy: 26, mind: 22 }, contactBoost: { partner_npy: 10 }, track: { wlb: 2 } },
+      { id: 'goose_show', name: '躺床上听脱口秀玩“抓大鹅”', cost: 0, icon: '🪿', tag: '零成本解压', desc: '专治开一天会后的脑子嗡嗡响。', effect: { energy: 12, mind: 10 }, track: { wlb: 1 } }
+    ];
+
+    const PERSONALITIES = {
+      PRCO: { title: '铁血排期暴君', quote: '“没有推不动的研发，只有不够狠的大群 @。你的飞鼠红点是全组的噩梦。”', company: '心脏跳动 / 厕所厂', partner: '手速极快的全栈大佬', nemesis: '爱摸鱼的佛系架构师' },
+      PHCA: { title: 'PPT 造梦晋升王', quote: '“功能还没影，你的‘抓手、闭环’已经让 VP 感动落泪。你不是在做产品，你在做艺术。”', company: '福报厂', partner: '爱听大饼的业务老板', nemesis: '专问细节的直男算法' },
+      GREO: { title: '职场背锅老妈子', quote: '“运营跑了你顶，测试病了你测，连对方休假你都不好意思催。全组都爱你的温柔，唯独年终奖忘了你。”', company: '猪厂 / 养老部门', partner: '护犊子的神仙带教', nemesis: '顺手加活的隔壁运营' },
+      GRCA: { title: '飞鼠已读不回大师', quote: '“精通反内卷三十六计，能躺平绝不内耗，主打一个情绪稳定。”', company: '养老外企 / 猪厂', partner: '准点下班的测试同学', nemesis: '凌晨 1 点发截图的卷王老板' },
+      PRCA: { title: '职场爽文大主角', quote: '“留痕截图随身带，上下游吵架次次赢。前端刚想甩锅，你已经把记录甩在了大屏上。”', company: '任何头部大厂', partner: '务实靠谱的资深研发', nemesis: '抢功劳的草包同事' },
+      PHEA: { title: '茶水间社交天花板', quote: '“别人靠写 50 页文档抢资源，你靠两杯奶茶和一顿午饭让全组唯一的 UI 连夜帮你出稿。”', company: '社交/内容型大厂', partner: '全组唯一的 UI 设计', nemesis: '油盐不进的流程审核机器' },
+      GRCO: { title: '严谨逻辑拆解机', quote: '“你能把‘更自然’拆成 10 条明确标准，算法大哥听完含泪加你好友。”', company: '脉冲实验室 / AI 大厂', partner: '高水平算法工程师', nemesis: '只说“缺感觉”的玄学老板' },
+      GHEA: { title: '野生吃瓜氛围组', quote: '“哪家高管塌房你比 HR 知道得还早。项目顺其自然，快乐才是第一生产力。”', company: '猪厂', partner: '消息灵通的行政小姐姐', nemesis: '天天盯工位的控制狂带教' }
+    };
+
+    // ===========================
+    // 4. FULL STORY ARC (Intern -> P1 -> P2 -> P3 -> P4 Director -> Year 10 Branch!)
+    // ===========================
+    const SCENES = [
+      // --- 阶段 1：校招面试 ---
+      {
+        id: 's1_interview_1', onboarded: false, chapter: '校招面试', time: '校招季 · 线上初面', level: '校招生', loopStep: -1, tag: '面试第一问',
+        npc: { name: '张总监', role: '抖乐社交留存面试官', avatar: '🧑‍💼', trait: '高频追问 · 看重高潜' },
+        dialogue: '“简历我大致看过了。先问你一个很直接的问题——你觉得自己是一个聪明人吗？”',
+        desc: '视频会议里空气突然安静，他正盯着你的眼睛等回答。',
+        choices: [
+          { label: '“是，我学东西很快，也爱琢磨问题。”', hint: '干脆自信', mbti: { P: 1, R: 1 }, feedback: '张总监微微点头：“不错，做增长就需要这份底气。我们继续。”', next: 's1_interview_2' },
+          { label: '“不是，我就比较老实踏实。”', hint: '谦虚低调', mbti: { G: 2, E: 1 }, ach: 'fast_restart', feedback: '张总监礼貌合上电脑：“抱歉，我们更想要高潜聪明人，感谢来面试。”你光速喜提感谢信！', isGameOver: true, gameOverTitle: '3 秒光速重开：被“不够聪明”劝退', gameOverDesc: '大厂产品面试里，过度谦虚等于直接交枪。点击一键重来！' }
+        ]
+      },
+      {
+        id: 's1_interview_2', onboarded: false, chapter: '校招面试', time: '校招季 · 业务拷问', level: '校招生', loopStep: -1, tag: '业务场景题',
+        npc: { name: '张总监', role: '抖乐社交留存面试官', avatar: '🧑‍💼', trait: '高频追问 · 看重高潜' },
+        dialogue: '“抖乐现在推‘心跳搭子’，但大家只刷视频不聊私信。换你来做，第一步干嘛？”',
+        desc: '这道题的回答风格，会直接影响你入职后的初始能力倾向。',
+        choices: [
+          { label: '“先查数据，看看大家到底卡在哪一步不聊。”', hint: '先找原因再动手', mbti: { R: 2, O: 1 }, interviewBonus: { skill: 12, note: '面试官在面评里夸你“数据逻辑很稳”，入职初始【专业能力 +12】！' }, contactBoost: { director_zhang: 10 }, triggerOnboardingSequence: true, feedback: '张总监点点头：“思路很稳，没有一上来瞎画功能。”恭喜拿到暑期实习 Offer！', next: 's2_onboarding' },
+          { label: '“接个 AI 帮社恐用户自动聊前十句暖场！”', hint: '胆子大、有新意', mbti: { H: 2, A: 1 }, interviewBonus: { influence: 12, note: '面试官在面评里夸你“很有网感与想象力”，入职初始【影响力 +12】！' }, contactBoost: { director_zhang: 8 }, triggerOnboardingSequence: true, feedback: '张总监眼前一亮：“很有网感，正好脉冲实验室在搞 AI 互动！”恭喜拿到 Offer！', next: 's2_onboarding' },
+          { label: '“直接发抖乐现金红包，聊一句给 5 毛！”', hint: '简单粗暴撒钱流', mbti: { H: 1, C: 1 }, interviewBonus: { trust: 6, note: '面试官虽然扶额，但觉得你性格直爽敢想，入职初始【协作信任 +6】！' }, triggerOnboardingSequence: true, feedback: '张总监扶了扶额：“预算你出吗？不过挺敢想的，先来实习练练手吧。”', next: 's2_onboarding' }
+        ]
+      },
+
+      // --- 阶段 2：入职第一天 ---
+      {
+        id: 's2_onboarding', onboarded: true, chapter: '入职第一天', time: '实习第 1 周 · 周一 10:40', level: '暑期实习生', loopStep: -1, tag: '见到你的带教林峰',
+        popupOffer: 'xhs_guide',
+        dmTrigger: {
+          contactId: 'partner_npy',
+          text: '宝宝！入职第一天大厂写字楼气派吗？中午免费食堂好不好吃呀～',
+          replies: [
+            { label: '超气派！中午烤鸭饭免费，晚上给你带大厂卫衣看！', boost: 8, replyBack: '哇塞真棒！别太累着自己哦❤️', track: { wlb: 1 } },
+            { label: '还行吧，刚来一堆文档要看，晚上可能要晚点回', boost: -3, replyBack: '好吧，那你先忙，记得按时吃饭！', track: { power: 1 } }
+          ]
+        },
+        npc: { name: '林峰', role: '你的带教 (Mentor)', avatar: '🧑‍💻', trait: '工龄 4 年 · 散养型' },
+        dialogue: '“欢迎加入社交留存组！知识库里有 200 多篇历史文档，你先自己熟悉熟悉，有事想明白再来找我。”',
+        desc: '面对满屏幕看不完的文档，你打算怎么快速上手？',
+        choices: [
+          { label: '只挑最近 1 个月的核心文档看，顺便问林峰要最新纪要', hint: '抓重点', effects: { energy: -6, skill: 14, trust: 8 }, contactBoost: { mentor_lin: 10 }, mbti: { R: 2, O: 1 }, feedback: '两天就摸清了“心跳搭子”在干嘛，林峰觉得你很机灵。', next: 's3_dirty_work_1' },
+          { label: '熬夜啃完，顺手写一份《新人避坑手册》发全组', hint: '拼一把', effects: { energy: -18, trust: 16, influence: 12, skill: 8 }, contactBoost: { mentor_lin: 12, ui_susu: 8, dev_zhou: 8 }, mbti: { O: 2, P: 1 }, track: { power: 1 }, setFlag: 'traced', feedback: '累到头秃，但全组同事（连苏苏和老周）都给你点赞，还养成了留痕的好习惯！', next: 's3_dirty_work_1' },
+          { label: '先申请各种工具权限，再去茶水间找同事聊聊天混脸熟', hint: '先交朋友', effects: { energy: -5, trust: 12, influence: 6 }, contactBoost: { dev_zhou: 12, ui_susu: 12 }, mbti: { A: 2, E: 1 }, feedback: '在免费茶水间和前端老周、设计苏苏聊得很嗨，刚来就交到了两个靠谱盟友。', next: 's3_dirty_work_1' }
+        ]
+      },
+
+      // --- 阶段 3：打杂 ---
+      {
+        id: 's3_dirty_work_1', onboarded: true, chapter: '新人打杂期', time: '实习第 2 周 · 周三 15:00', level: '暑期实习生', loopStep: -1, tag: '百通用户电话',
+        dmTrigger: {
+          contactId: 'friend_gossip',
+          text: '喂！听说你们心脏跳动食堂有免费烤鸭？我在猪厂天天吃猪排饭都快吃吐了，你实习咋样？',
+          replies: [
+            { label: '饭是真香，就是刚被带教派去打 100 通用户电话😂', boost: 8, replyBack: '哈哈哈哈大厂实习生必经之路，撑住！', track: { wlb: 1 } },
+            { label: '忙疯了，先不聊了回头请你吃饭', boost: 2, replyBack: '行，卷王你先忙吧！', track: { power: 1 } }
+          ]
+        },
+        npc: { name: '林峰', role: '你的带教', avatar: '🧑‍💻', trait: '散养型老油条' },
+        dialogue: '“去电话间给这 100 个老用户挨个打电话，通知一下版本更新。注意电话间最多连待 1 小时，别占太久。”',
+        desc: '你躲在小小电话间里连打了四五十通，几乎全被当成骚扰电话“啪”地挂断，还有人骂了你两句。嗓子冒烟、一肚子委屈，你打算怎么办？',
+        choices: [
+          {
+            label: '忍着委屈咬牙继续，把剩下几十通全部打完', hint: '硬扛到底', effects: { energy: -16, mind: 12, reputation: 16, skill: 8 }, contactBoost: { mentor_lin: 12 }, mbti: { R: 1, O: 2 }, setFlag: 'traced', ach: 'first_manager',
+            resultPopup: { badge: '📞 坚持的回报', icon: '🌟', title: '人生中听到的第一声“经理”', body: '你选择咬牙把 100 通电话全部打完。虽然累到嗓子发哑，但在第 73 通电话里，一位千辛万苦加上微信的老用户诚恳地叫了你一声“x 经理”。这是你人生中第一次被人叫经理——那一刻你突然很有成就感，也觉得这些劳累全都值了。' },
+            next: 's3_dirty_work_2'
+          },
+          {
+            label: '实在受不了这种羞辱，剩下不打了，随便编点反馈交差', hint: '先糊弄过去', effects: { energy: -4, mind: -6, reputation: -6 }, mbti: { G: 2, H: 1 },
+            resultPopup: { badge: '📞 提前收工', icon: '😶', title: '你合上了名单本', body: '你实在扛不住一通接一通的挂断声，草草收了尾，自己编了几条“用户表示满意”交了上去。虽然省下了力气，但走出电话间时心里空落落的。' },
+            next: 's3_dirty_work_2'
+          }
+        ]
+      },
+      {
+        id: 's3_dirty_work_2', onboarded: true, chapter: '新人打杂期', time: '实习第 3 周 · 周五 14:30', level: '暑期实习生', loopStep: -1, tag: '职场对峙初体验',
+        npc: { name: '休假中的对接人', role: '跨组同事', avatar: '😤', trait: '过了截止时间还不给文档' },
+        dialogue: '“对方过了截止时间还没交支持文档，你以前私聊他一直已读不回，今天林峰让你直接语音催——结果你点开飞鼠一看，对方状态挂着‘休假中’……”',
+        desc: '工作卡死在这里推进不了，你是硬着头皮大群 @ 他，还是不好意思打扰自己扛？',
+        choices: [
+          { label: '狠下心在大群 @ 对方，顺便抄送双方老板催进度', hint: '硬刚推进', effects: { mind: -12, influence: 15, trust: -8, reputation: 12 }, mbti: { P: 2, C: 2 }, track: { power: 1 }, ach: 'colosseum', feedback: '大群里鸦雀无声，社死感拉满，但对方半小时内就把文档发出来了。代价是对方觉得你太不近人情，跨组协作信任降了 8 点。', next: 's4_pick_project' },
+          { label: '看见对方在休假没好意思催，自己熬夜先补一份草稿', hint: '先自己扛下来', effects: { energy: -18, mind: -10, trust: 10 }, mbti: { G: 2, E: 2 }, riskDelta: 15, feedback: '你一个人默默加班补出了草稿。两天后那位同事休假回来知道了这件事，发现你没在老板面前告他状，心里特别感激，逢人就夸你靠谱（协作信任 +10）！', next: 's4_pick_project' }
+        ]
+      },
+
+      // --- 阶段 4 & 5：项目推进 ---
+      {
+        id: 's4_pick_project', onboarded: true, chapter: '实习核心项目', time: '实习第 2 个月 · 第 1 周', level: '暑期实习生', loopStep: 0, tag: '选需求',
+        npc: { name: '林峰', role: '你的带教', avatar: '🧑‍💻', trait: '分配核心项目' },
+        dialogue: '“干得不错！给你一个能写进转正 PPT 的真项目，下面三张需求卡挑一个主推——不同方向后面遇到的问题可完全不一样哦！”',
+        desc: '选好项目后，你就要和对应的业务团队并肩作战了。',
+        choices: [
+          { label: '【抖乐 × 映界】搭子合拍种草视频一键发布', hint: '内容创作方向', setProjectKey: 'yingjie', setProject: '映界·搭子合拍种草', effects: { influence: 8, energy: -5 }, mbti: { P: 1, C: 1 }, feedback: '你接下了“映界·搭子合拍种草”，准备先写初版方案。', next: 'loop_step_2' },
+          { label: '【抖乐 × 心选市集】和搭子一起拼单吃喝玩乐', hint: '餐饮外卖与本地生活方向', setProjectKey: 'shiji', setProject: '心选市集·搭子拼单吃喝', effects: { reputation: 8, energy: -5 }, mbti: { R: 1, A: 1 }, feedback: '你接下了“心选市集·搭子拼单吃喝”，满屏都是美食和优惠券。', next: 'loop_step_2' },
+          { label: '【抖乐 × 脉冲实验室】AI 帮聊防冷场助手', hint: '前沿 AI 互动方向', setProjectKey: 'pulse', setProject: '脉冲AI·防冷场助手', effects: { skill: 10, energy: -5 }, mbti: { R: 1, H: 1 }, track: { startup: 1 }, feedback: '你接下了“脉冲AI·防冷场助手”，算法王哥已经磨刀霍霍等评审了。', next: 'loop_step_2' }
+        ]
+      },
+      {
+        id: 'loop_step_2', onboarded: true, chapter: '实习核心项目', time: '实习第 2 个月 · 第 2 周', level: '暑期实习生', loopStep: 1, tag: '讲方案与评审',
+        dynamicByProject: true, npc: { name: '算法王哥 & UI 苏苏', role: '需求评审会', avatar: '🧐', trait: '专治模糊需求' }, dialogue: '', desc: '',
+        choices: [
+          { label: '大方认错，熬夜补出 10 条具体标准，顺便砍掉 1 个鸡肋功能', hint: '花精力讲清楚', effects: { energy: -16, skill: 14, trust: 16 }, contactBoost: { ui_susu: 10 }, riskDelta: -15, mbti: { R: 2, O: 2 }, setFlag: 'traced', feedback: '王哥和苏苏都很服气，你顺手把确认好的结论发进工作群留了痕！', next: 'loop_step_3' },
+          { label: '“就是那种说不出来的感觉，你们先照着草稿做一版吧！”', hint: '先直接推进', effects: { energy: -4, trust: -14, mind: -6 }, contactBoost: { ui_susu: -12 }, riskDelta: 30, mbti: { H: 2, A: 1 }, feedback: '苏苏冷笑回怼：“收到，我也做一个说不出来的版本。”', next: 'loop_step_3' },
+          { label: '主动砍掉一半功能，只做最简单的第一版先上线试试', hint: '缩小范围保底', effects: { energy: -8, skill: 6, trust: 10 }, contactBoost: { dev_zhou: 8 }, riskDelta: -5, mbti: { G: 1, R: 1, O: 1 }, feedback: '研发老周松了口气爽快接单，只是老板觉得这个版本稍微保守了点。', next: 'loop_step_3' }
+        ]
+      },
+      {
+        id: 'loop_step_3', onboarded: true, chapter: '实习核心项目', time: '实习第 2 个月 · 第 3 周', level: '暑期实习生', loopStep: 2, tag: '找人一起做',
+        popupOffer: 'scam_template',
+        dmTrigger: {
+          contactId: 'dev_zhou',
+          text: '兄弟透个风，明天跨部门对齐会隔壁组准备甩锅给你们，提前把数据截图备好！',
+          replies: [
+            { label: '太够意思了老周！回头请你喝大杯冰美式！', boost: 10, replyBack: '客气啥，咱俩战壕里的兄弟👍' },
+            { label: '收到，谢谢提醒', boost: 4, replyBack: '嗯嗯加油' }
+          ]
+        },
+        npc: { name: '上下游产品 & 全组唯一 UI 苏苏', role: '跨部门拉扯', avatar: '⚔️', trait: '5 个 PM 抢 1 个设计' },
+        dialogue: '“这活对我们考核没帮助，应该你们做！”——不仅上下游踢皮球，全组唯一的设计苏苏也被 5 个产品经理围在工位抢排期。',
+        desc: '你没有行政实权，怎么把活推下去？',
+        choices: [
+          { label: '跟上下游吵赢边界，顺手请苏苏喝奶茶抢到排期', hint: '嘴皮子和人情一起上', costMoney: 60, effects: { energy: -12, trust: 16, influence: 14, mind: 10 }, contactBoost: { ui_susu: 12, dev_zhou: 10 }, mbti: { P: 1, A: 2, E: 1 }, feedback: '你兴冲冲跑去跟老周邀功“我吵赢了！”，老周头也不抬：“我知道，我听对面研发正在骂他们产品呢。”', next: 'loop_drama_mid' },
+          { label: '直接拉双方老板进大群，请老板们明天下午拍板', hint: '请高管出面', effects: { energy: -8, influence: 12, trust: -12, reputation: 6 }, mbti: { P: 2, C: 2 }, track: { power: 2 }, feedback: '老板直接定了最高优先级，活推下去了，但对面团队把你拉进了心理黑名单。', next: 'loop_drama_mid' },
+          { label: '不得罪人，自己画个丑原型，顺便帮运营干点杂活', hint: '当老好人', effects: { energy: -18, trust: 8, mind: -10 }, riskDelta: 15, mbti: { G: 2, E: 2 }, track: { burnout: 1 }, feedback: '大家都夸你脾气好，但你自己核心项目悄悄落后了三天。', next: 'loop_drama_mid' }
+        ]
+      },
+      {
+        id: 'loop_drama_mid', onboarded: true, chapter: '办公室突发事件', time: '实习第 2 个月 · 周四 15:20', level: '暑期实习生', loopStep: 2, tag: '突发插曲',
+        popupOffer: 'milk_tea',
+        npc: { name: '消防警报 & 茶水间', role: '心脏跳动大厦', avatar: '🔥', trait: '意外放风' },
+        dialogue: '“哔哔哔——！”有人把带锡纸的便当塞进了微波炉，警报拉响全楼疏散！你原本要开的 3 小时扯皮大会当场取消。',
+        desc: '楼下草坪上全是吃瓜同事，凭空多出 2 小时，你干嘛？',
+        choices: [
+          { label: '拉上苏苏和老周喝饮料吃瓜，顺便把下周细节敲定了', hint: '摸鱼社交两不误', effects: { mind: 15, energy: 10, trust: 10 }, contactBoost: { dev_zhou: 12, ui_susu: 12 }, mbti: { A: 2, E: 1 }, track: { wlb: 1 }, ach: 'microwave', feedback: '既躲过扯皮大会，又把研发和设计拉进统一战线，血赚！', next: 'loop_step_4a_blame' },
+          { label: '抱电脑蹲路边石墩上，把明天的验收清单提前写完', hint: '把时间抠出来赶进度', effects: { energy: -8, skill: 10, reputation: 10 }, contactBoost: { director_zhang: 20 }, setFlag: 'remembered_by_director', mbti: { O: 2, R: 1 }, track: { power: 2 }, ach: 'microwave', feedback: '没想到路过的张总监正好撞见你在草坪石墩上改文档，停下来多看了你一眼，默默记住了你的工牌名字（张总监信任值 +20）！', next: 'loop_step_4a_blame' }
+        ]
+      },
+      {
+        id: 'loop_step_4a_blame', onboarded: true, chapter: '实习核心项目', time: '实习第 3 个月 · 周一 11:00', level: '暑期实习生', loopStep: 3, tag: '看成果 · 研发记错反甩锅',
+        npc: { name: '前端哥·老周', role: '核心研发', avatar: '👨‍💻', trait: '记错需求还嘴硬' },
+        dialogue: '“昨天你说要在【列表 Y（个人主页）】里加搭子分类，对吧？我都写好了！”——你大惊：“不对啊，我明明说的是【列表 X（首页推荐）】！”老周大声一啧：“我记得清清楚楚就是你说 Y 的！”',
+        desc: '明明是他自己记错了，现在倒打一耙想让你背锅。你怎么办？',
+        choices: [
+          { label: '翻出飞鼠群里的文字确认截图，直接甩到屏幕上自证清白', hint: '拿证据说话', checkFlag: 'traced', effects: { mind: 15, reputation: 14, influence: 8 }, failEffects: { mind: -18, reputation: -10, energy: -10 }, mbti: { R: 2, O: 2 }, achIfFlag: 'list_x_revenge', feedback: '幸好你平时养成留痕习惯（或第一天买了小红书防背锅宝典）！截图铁证如山，老周瞬间哑火：“好吧是我看串行了，这就改回列表 X！”', failFeedback: '你翻遍聊天记录才发现昨天是口头说的根本没留痕！老周两手一摊，你只能哑巴吃黄连背锅并延期两天……', next: 'loop_step_4b_pet' },
+          { label: '不想在工位吵架，忍气吞声认下这口锅，自己去跟老板解释延期', hint: '先忍下来', effects: { mind: -20, reputation: -10, trust: 6 }, contactBoost: { dev_zhou: 8 }, riskDelta: 15, mbti: { G: 2, E: 2 }, track: { burnout: 2 }, feedback: '你憋了一肚子委屈去跟老板道歉延期，暗暗发誓以后每一句话都要文字留痕。', next: 'loop_step_4b_pet' }
+        ]
+      },
+      {
+        id: 'loop_step_4b_pet', onboarded: true, chapter: '实习核心项目', time: '实习第 3 个月 · 周三 16:00', level: '暑期实习生', loopStep: 3, tag: '看成果 · 验收“小火苗”宠物形象',
+        triggerPetReviewPopup: true,
+        npc: { name: '前端哥·老周', role: '核心研发', avatar: '👨‍💻', trait: '审美非常直男' },
+        dialogue: '“对了！‘心跳搭子’聊天页的互动宠物【小火苗】我也顺手做出来了，你快点开看看效果，满意我就直接上线了！”',
+        desc: '你满心期待一个圆润可爱的 Q 弹小火苗……点开一看，研发发来了一个用粗糙像素方块拼出来的抽象怪物！',
+        choices: [{ label: '💬 打开新形象对比，直接打字给研发提意见', hint: '亲自跟研发沟通改稿', openPetModalDirectly: true, mbti: { R: 1 } }]
+      },
+      {
+        id: 'loop_step_5', onboarded: true, chapter: '实习核心项目', time: '实习第 3 个月 · 第 2 周 19:00', level: '暑期实习生', loopStep: 4, tag: '小范围先上线试试',
+        visualType: 'metrics_drop',
+        dmTrigger: {
+          contactId: 'ui_susu',
+          text: '刚看群里数据掉了吓我一跳，你还好吧？需要我这边紧急改图随时喊我！',
+          replies: [
+            { label: '谢啦苏苏！我正拉老周排查统计代码，稳得住！', boost: 10, replyBack: '有底气就行，加油💪' },
+            { label: '快吓哭了，先看排查结果吧', boost: 5, replyBack: '别慌，刚上线波动很正常的！' }
+          ]
+        },
+        npc: { name: '运营大群（200人）', role: '晚上 19:00 警报', avatar: '🚨', trait: '连发三个问号' },
+        dialogue: '“？？？刚放量上线，核心互动率就从 92.3% 掉到 88.1% 了！产品经理快出来解释一下！”',
+        desc: '刚准备去免费食堂吃晚饭，监控曲线断崖下跌，运营在 200 人大群疯狂 @ 你，全场都在看你怎么办。',
+        choices: [
+          { label: '稳住别慌，先在群里回复“30 分钟内给根因”，立刻拉老周查是不是统计代码漏报', hint: '冷静排查', effects: { energy: -14, skill: 14, reputation: 18, trust: 12 }, contactBoost: { dev_zhou: 10, director_zhang: 8 }, mbti: { R: 2, O: 1, C: 1 }, triggerDefenseNotice: true, feedback: '果然是少报了一行统计代码，修完后真实数据其实涨了 3.2%！大群一片点赞，张总监夸你遇事够沉稳。', next: 'loop_step_6' },
+          { label: '吓坏了，立刻下令全部撤回并在大群发长文道歉', hint: '先撤回止血', effects: { mind: -16, reputation: -10, energy: -6 }, mbti: { G: 2, E: 1 }, track: { burnout: 1 }, triggerDefenseNotice: true, feedback: '撤回完老周才发现只是统计漏报了一行，两周心血白白延后，心态小崩。', next: 'loop_step_6' }
+        ]
+      },
+      {
+        id: 'loop_step_6', onboarded: true, chapter: '转正答辩', time: '实习第 3 个月 · 转正终审', level: '暑期实习生', loopStep: 5, tag: '🎤 实习转正答辩现场',
+        triggerDirectorHelpIfRemembered: true,
+        npc: { name: '评审团 & 隔壁正职', role: '18 楼大会议室', avatar: '🎤', trait: '抢功劳 + 灵魂拷问' },
+        dialogue: '“对手同类功能留存比我们高 8 个点，差在哪？”——更气人的是，前面汇报的隔壁正职居然把你熬夜做的分析图贴进了他的 PPT！',
+        desc: '决定你能不能拿到心脏跳动正式 P1 Offer 的关键一战。',
+        choices: [
+          { label: '甩出飞鼠文档时间记录反杀抢功劳，再把对手差距一条条讲透', hint: '正面硬刚', effects: { reputation: 18, influence: 15, skill: 12, mind: 15 }, contactBoost: { director_zhang: 12 }, mbti: { P: 2, R: 2, C: 1 }, track: { power: 1, startup: 1 }, triggerPromoteP1: true, feedback: '评审团鼓掌通过！谈薪环节你还成功争取涨了 15% 底薪！', next: 's7_p1_probation' },
+          { label: '不戳穿抢功劳，用高大上黑话把未来规划讲得天花乱坠', hint: '向上管理', effects: { influence: 18, mind: 4, trust: -4 }, mbti: { H: 2, A: 2 }, track: { power: 2 }, triggerPromoteP1: true, feedback: '高管觉得你“很有战略格局”，顺利通过转正！', next: 's7_p1_probation' }
+        ]
+      },
+
+      // --- 阶段 7：P1 正式员工 ---
+      {
+        id: 's7_p1_probation', onboarded: true, chapter: 'P1 正式员工', time: '入职第 1 年 · Q1 上午', level: 'P1 产品经理', loopStep: -1, tag: '新人必修课？',
+        dmTrigger: {
+          contactId: 'mentor_lin',
+          text: '恭喜转正！去了王经理那边小心点，那哥们最爱让新人干杂活垫钱，自己机灵着点。',
+          replies: [
+            { label: '哈哈谢谢林哥提醒，我心里有数！', boost: 8, replyBack: '有事随时飞鼠找我☕' },
+            { label: '没事，该配合还是得配合一下', boost: 3, replyBack: '行，别太委屈自己就行' }
+          ]
+        },
+        npc: { name: '王经理', role: 'P1 直属领导', avatar: '☕', trait: '爱让新人垫钱买咖啡' },
+        dialogue: '“顺手帮我和组里几位核心同事点 6 杯精品拿铁！月底拿发票来报销？哎呀这点小钱报什么销，新人融入团队的必修课嘛！”',
+        desc: '算下来已经垫了 500 块咖啡钱，王经理笑眯眯看着你。',
+        choices: [
+          { label: '笑嘻嘻把 AA 收款码发进大群：“王经理说今天拼单划算！”', hint: '拒绝当冤大头', effects: { mind: 14, reputation: 8, influence: 6 }, contactBoost: { boss_coffee: -22 }, mbti: { P: 1, R: 2, C: 1 }, track: { wlb: 1, startup: 1 }, feedback: '王经理尬笑着扫了 AA 码，再也没让你垫钱！但他明显记恨上了，对你的信任值暴跌了 22 点。', triggerPromoteP2: true, next: 's8a_work_crisis' },
+          { label: '咬牙自费请全组喝了 ¥500 咖啡，当交保护费', hint: '花钱买平安', costMoney: 500, effects: { mind: -14, influence: 6 }, contactBoost: { boss_coffee: 18 }, mbti: { G: 2, E: 2 }, track: { power: 1, burnout: 1 }, ach: 'coffee_victim', feedback: '王经理满意地拍拍你肩膀，对你的信任值涨了 18 点，但你看着钱包余额心在滴血。', triggerPromoteP2: true, next: 's8a_work_crisis' }
+        ]
+      },
+
+      // --- 阶段 8A & 8B：P2 独立带项目（工作与生活拆分） ---
+      {
+        id: 's8a_work_crisis', onboarded: true, chapter: 'P2 独立带项目', time: '入职第 3 年 · Q2', level: 'P2 资深产品', loopStep: -1, tag: '工作危机 · 高管塌房',
+        npc: { name: '全员公告', role: '心脏跳动内网', avatar: '💥', trait: '项目原地腰斩' },
+        dialogue: '“突发公告：你倾注半年心血的直系业务高管因私生活丑闻被开除，你们整个项目原地终止！”',
+        desc: '半年心血一夜清零，你现在站在职业转折点上，怎么选？',
+        choices: [
+          { label: '主动申请转岗去【脉冲实验室】，带 AI 新项目从零搏一把', hint: '挑战高风险新赛道', effects: { skill: 14, influence: 10, energy: -10 }, mbti: { A: 2, R: 1 }, track: { startup: 3 }, feedback: '你在脉冲实验室从零跑通了一个 AI 社交爆款，视野和人脉都上了大台阶！', next: 's8b_life_choice' },
+          { label: '服从安排留守抖乐核心业务线，继续稳扎稳打冲晋升', hint: '稳健大厂路线', effects: { reputation: 12, influence: 16, energy: -8 }, contactBoost: { director_zhang: 10 }, mbti: { P: 1, O: 2 }, track: { power: 3 }, feedback: '虽然换了个陌生板块，但你靠稳健交付重新站稳了脚跟。', next: 's8b_life_choice' }
+        ]
+      },
+      {
+        id: 's8b_life_choice', onboarded: true, chapter: 'P2 独立带项目', time: '入职第 4 年 · 纪念日 20:30', level: 'P2 资深产品', loopStep: -1, tag: '生活抉择 · 纪念日失约',
+        npc: { name: '对象 (npy)', role: '微聊语音来电', avatar: '❤️', trait: '等了你两个小时' },
+        dialogue: '“餐厅蜡烛都快烧完了！连续三周晚上 10 点下班，今天纪念日还要开会，你干脆和抖乐过日子去吧！”',
+        desc: '会议室里正在讨论下季度重点排期，手机屏幕上是对象发红的语音提醒。',
+        choices: [
+          { label: '合上电脑请假走人，冲去花店买花赶去餐厅哄好对象', hint: '把生活放在第一位', costMoney: 300, effects: { mind: 20, energy: 10, reputation: -6 }, contactBoost: { partner_npy: 20 }, mbti: { G: 1, E: 2 }, track: { wlb: 4 }, triggerPromoteP3: true, feedback: '对象破涕为笑，虽然第二天被领导念叨了两句，但你心里无比踏实。', next: 's9a_p3_intern' },
+          { label: '狠心发消息“等这波上线就陪你”，继续留在会议室加班', hint: '工作优先', effects: { mind: -22, energy: -15, influence: 18, reputation: 14 }, contactBoost: { partner_npy: -35 }, mbti: { P: 2, C: 2 }, track: { power: 3, burnout: 1 }, triggerPromoteP3: true, feedback: '对象沉默了很久提出了分手。你顶着通红的眼眶写完方案，年底光速晋升 P3。', next: 's9a_p3_intern' }
+        ]
+      },
+
+      // --- 阶段 9A & 9B：P3 带队成长（团队管理专属事件！） ---
+      {
+        id: 's9a_p3_intern', onboarded: true, chapter: 'P3 带队成长', time: '入职第 5 年 · 秋招季 23:30', level: 'P3 Team Lead', loopStep: -1, tag: '管理考验 · 转正名额冻结',
+        dmTrigger: {
+          contactId: 'intern_yu',
+          text: '哥/姐！我刚把其他两家公司的 Offer 都拒啦，就一心跟着你干，今年转正稳的吧🥺',
+          replies: [
+            { label: '放心，我一定尽力替你争取！', boost: 8, replyBack: '太好啦！我今晚把新文档改完发你！' },
+            { label: '今年名额有点紧，我明天找你聊一下', boost: 2, replyBack: '啊？好吧，明天见……' }
+          ]
+        },
+        npc: { name: '小宇', role: '你亲手带的实习生', avatar: '🥺', trait: '为你拒了两个 Offer' },
+        dialogue: '你曾向小宇保证有转正名额，他为你拒了别家两个 Offer。可上面刚通知你：今年转正名额全砍了！现在告诉他，他明天就走，你手里最紧的项目没人干活。',
+        desc: '瞒着他干完项目，还是立刻说实话？',
+        choices: [
+          { label: '立刻如实告诉他，并动用你的人脉帮他内推到好团队', hint: '守住做人的底线', effects: { energy: -20, mind: 20, trust: 20, reputation: 18 }, contactBoost: { intern_yu: 25 }, mbti: { E: 2, R: 1, O: 1 }, track: { startup: 3, wlb: 1 }, feedback: '小宇含泪道谢去了好部门，发微聊说：“哥/姐，谢谢你没骗我，以后只要你创业，我第一个跟你走！”', next: 's9b_p3_team_conflict' },
+          { label: '先瞒着他把核心项目干完上线，最后装作刚收到通知', hint: '先保住季度业绩', effects: { influence: 18, mind: -22, trust: -20, reputation: -12 }, contactBoost: { intern_yu: -50 }, mbti: { C: 2, P: 1, H: 1 }, track: { power: 3, burnout: 1 }, feedback: '项目准时上线拿了高绩效，但小宇错过秋招黄金期，在小红书匿名挂了你。', next: 's9b_p3_team_conflict' }
+        ]
+      },
+      {
+        id: 's9b_p3_team_conflict', onboarded: true, chapter: 'P3 带队成长', time: '入职第 6 年 · 年底绩效校准', level: 'P3 Team Lead', loopStep: -1, tag: '团队冲突 & 3.25 淘汰名额',
+        npc: { name: '团队骨干们', role: '你手下的 8 人小队', avatar: '🔥', trait: '内耗爆发 + 残酷绩效摊派' },
+        dialogue: '“他天天改需求凭什么拿高绩效！”——你手下两位核心骨干刚在群里撕破脸，上面又硬性摊派给你一个【3.25 低绩效淘汰名额】，全组人平时其实都很拼。',
+        desc: '带队之后，最难的早就不是写文档，而是端水、定规矩和扛住残酷的组织淘汰。你怎么办？',
+        choices: [
+          { label: '先分别一对一复盘定好协作边界，再拿自己年终奖向上硬刚，替团队要下豁免名额', hint: '护犊子，但得罪上面', effects: { energy: -18, trust: 22, mind: 10, influence: -6 }, contactBoost: { director_zhang: -6 }, mbti: { E: 2, R: 1 }, track: { wlb: 1, startup: 1 }, triggerPromoteP4: true, feedback: '你顶着巨大压力保住了全员，团队凝聚力直接拉满，年底依然靠过硬业绩晋升 P4 总监！', next: 's10a_p4_strategy' },
+          { label: '严格按季度产出数据排序，忍痛把表现相对最弱的同事划进 3.25，立下铁血规矩', hint: '冷酷职业化管理', effects: { influence: 18, reputation: 14, mind: -16, trust: -10 }, contactBoost: { director_zhang: 12 }, mbti: { C: 2, P: 1, O: 1 }, track: { power: 3 }, triggerPromoteP4: true, feedback: '高管夸你“终于有了大厂管理者的决断力”，你顺利晋升 P4 业务线总监。', next: 's10a_p4_strategy' }
+        ]
+      },
+
+      // --- 阶段 10A & 10B：P4 业务线总监（高阶战略、预算与派系博弈！） ---
+      {
+        id: 's10a_p4_strategy', onboarded: true, chapter: 'P4 业务线总监', time: '入职第 8 年 · 集团年度战略会', level: 'P4 业务总监', loopStep: -1, tag: '集团战略 · 亿元预算博弈',
+        dmTrigger: {
+          contactId: 'dev_zhou',
+          text: '哟！大总监！听说你升 P4 管三条业务线了，还记得当年一起熬夜改像素小火苗的兄弟不哈哈😂',
+          replies: [
+            { label: '哈哈当然记得！晚上老地方撸串我请客！', boost: 12, replyBack: '够意思！不醉不归🍻' },
+            { label: '最近战略会忙飞了，等这波过完约你喝咖啡', boost: 4, replyBack: '行，大总监先忙大事！' }
+          ]
+        },
+        npc: { name: '集团高管会 & 竞品事业群', role: '最高战略会议室', avatar: '🏛️', trait: '亿元级资源博弈' },
+        dialogue: '“今年集团只给一笔大预算：要么把抖乐社交全面做重度商业变现（今年就能赚大钱，但用户体验会变差），要么押注脉冲实验室的下一代 AI 虚拟空间（投入巨大、三年内难回本）。”',
+        desc: '此时隔壁事业群总监正联合派系想抢走你的预算，整个业务线几百号人的饭碗押在你的判断上。',
+        choices: [
+          { label: '力排众议押注下一代 AI 虚拟空间，用长期产品壁垒说服 CEO', hint: '高风险长期主义', effects: { skill: 15, influence: 15, energy: -15 }, mbti: { R: 1, A: 2 }, track: { startup: 2, power: 1 }, feedback: '你的格局打动了最高层，拿下了亿元级创新预算，在集团内部声望大涨！', next: 's10b_p4_crossroad' },
+          { label: '务实选择重度商业化变现，先稳稳把今年营收数字做到全集团第一', hint: '现金流与权力为王', effects: { reputation: 15, influence: 18, mind: -8 }, mbti: { C: 2, P: 1 }, track: { power: 3 }, feedback: '当年财报数据极其亮眼，你成了集团最炙手可热的实权高管。', next: 's10b_p4_crossroad' }
+        ]
+      },
+      {
+        id: 's10b_p4_crossroad', onboarded: true, chapter: 'P4 业务线总监', time: '入职第 9 年 · 深夜猎头来电', level: 'P4 业务总监', loopStep: -1, tag: '3 倍薪资挖角 & 天花板',
+        npc: { name: '顶级猎头', role: '外部头部竞品挖角', avatar: '💼', trait: '3 倍薪资 + 合伙人头衔' },
+        dialogue: '“您好，竞争对手开出 3 倍总包加核心合伙人头衔诚邀您出任二号位！不过需要面对严格竞业，而且那边文化比心脏跳动还要卷。”',
+        desc: '与此同时，你在心脏跳动也到了升任 VP 的最后冲刺期。怎么回应这通电话？',
+        choices: [
+          { label: '礼貌婉拒挖角，继续留在心脏跳动把最后一块拼图干完', hint: '坚守阵地', effects: { reputation: 12, influence: 12 }, contactBoost: { director_zhang: 10 }, mbti: { O: 1, P: 1 }, track: { power: 2 }, feedback: '你稳住了心态，把最后一年做到极致，迎来了入职第 10 年的终极时刻。', next: 's11_year10_branch' },
+          { label: '虽然婉拒了去竞品打工，但开始悄悄盘点手里的行业人脉与创业想法', hint: '埋下自立门户的种子', effects: { skill: 10, mind: 10 }, mbti: { A: 2, R: 1 }, track: { startup: 2 }, feedback: '你突然意识到，自己已经具备独立带出一款伟大产品的全部能力。', next: 's11_year10_branch' },
+          { label: '心动了！接下 3 倍薪资合伙人 Offer，真的跳槽去竞品搏一把！', hint: '高薪空降，直面竞业与极限内卷', effects: { energy: -20, mind: -10, influence: 20, skill: 10 }, moneyDelta: 30000, mbti: { P: 2, C: 1, A: 1 }, track: { power: 2, startup: 2 }, setFlag: 'jumped_competitor', feedback: '你顶着竞业压力空降对手二号位，短短一年身价暴涨（奖金与签字费 +¥30,000），但也切身体验了比心脏跳动更极致的修罗场。第 10 年到来，你站在了全新的人生十字路口！', next: 's11_year10_branch' }
+        ]
+      },
+
+      // --- 阶段 11：第 10 年终极职业分岔（放回三选一，同时联动关系值决定细节！） ---
+      {
+        id: 's11_year10_branch', onboarded: true, chapter: '第 10 年 · 职业分岔', time: '入职第 10 年 · 人生十字路口', level: 'P4 资深总监', loopStep: -1, tag: '十年终极抉择',
+        npc: { name: '十年后的自己', role: '功成名就的十字路口', avatar: '🌟', trait: '时间飞逝' },
+        dialogue: '“十年一晃而过。你在心脏跳动攒下了可观积蓄和行业声望，站在落地窗前俯瞰城市灯火，接下来的人生你想怎么走？”',
+        desc: '选出你最终的人生方向（你的选择将与你十年间攒下的人脉关系、能力值共同决定最终传奇结局）。',
+        choices: [
+          { label: '拿命再拼 20 年！向抖乐集团最高权力 CEO 发起冲锋', hint: '冲刺福布斯富豪榜', effects: { influence: 15 }, mbti: { P: 2, C: 1 }, endingBranch: 'ceo', feedback: '你再次按下了加速键，向着行业权力与财富之巅发起冲锋！', next: 'ending_questions' },
+          { label: '安于现状，转入 WLB 节奏，把时间还给自己和家人', hint: '松弛圆满路线', effects: { mind: 20, energy: 20 }, mbti: { G: 2, E: 1 }, endingBranch: 'wlb', feedback: '你关掉了周末的飞鼠弹窗，终于找回了久违的松弛感。', next: 'ending_questions' },
+          { label: '辞职创业！去做年轻时真正想做的产品', hint: '看看哪些老战友愿意跟你一起走', effects: { skill: 15, reputation: 15 }, mbti: { A: 2, R: 1 }, endingBranch: 'startup', feedback: '你递交了离职申请，手机立刻震动起来……', next: 'ending_questions' }
+        ]
+      }
+    ];
+
+    // ===========================
+    // 5. STATE MANAGEMENT & THRESHOLD ENGINE
+    // ===========================
+    let state = null;
+    let radarChartInstance = null;
+
+    function createInitialState(name) {
+      return {
+        playerName: name || '林小满',
+        sceneId: 's1_interview_1',
+        money: 1200,
+        risk: 10,
+        projectKey: 'yingjie',
+        project: '心跳搭子',
+        interviewBonusNote: '',
+        stats: { energy: 100, mind: 100, trust: 10, skill: 15, influence: 5, reputation: 0 },
+        mbti: { P: 0, G: 0, R: 0, H: 0, C: 0, E: 0, O: 0, A: 0 },
+        tracks: { power: 0, wlb: 0, startup: 0, burnout: 0 },
+        contacts: createInitialContacts(),
+        activeAppTab: 'work',
+        activeDM: null,
+        flags: {},
+        ownedItems: [],
+        seenPopups: [],
+        seenDMs: [],
+        achievements: [],
+        workFeed: [{ sender: '心脏跳动招聘组', text: '简历已投递，请留意邮箱通知。', time: '09:55' }],
+        lifeFeed: [{ sender: '对象 (npy)', text: '投简历了吗？祝你面试顺顺利利呀！', time: '09:58' }],
+        pendingFeedback: null,
+        endingBranch: null,
+        derivedEnding: null,
+        lifeAnswers: { q1: '', q2: '', q3: '' }
+      };
+    }
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function computePersonality() {
+      const m = state.mbti;
+      const letters = [m.P >= m.G ? 'P' : 'G', m.R >= m.H ? 'R' : 'H', m.C >= m.E ? 'C' : 'E', m.O >= m.A ? 'O' : 'A'];
+      const code4 = letters.join('');
+      if (PERSONALITIES[code4]) return { code: code4, letters, ...PERSONALITIES[code4] };
+      let best = 'PRCA', bestScore = -1;
+      for (const k of Object.keys(PERSONALITIES)) {
+        let s = 0; for (let i = 0; i < 4; i++) if (k[i] === code4[i]) s++;
+        if (s > bestScore) { bestScore = s; best = k; }
+      }
+      return { code: best, letters: best.split(''), ...PERSONALITIES[best] };
+    }
+
+    function computeEndingFromChoice(forcedEarlyQuit = false) {
+      if (forcedEarlyQuit) {
+        return {
+          id: 'blogger',
+          title: '大厂逃兵 · 百万粉职场吐槽博主',
+          triggerReason: '触发条件：你的心态跌破红线（≤15），决定不再内耗、连夜提桶跑路！',
+          desc: '离开大厂后你在小红书连载《我在心脏跳动当产品经理的真实吐槽》，靠共鸣感全网爆火，收入反超当年年薪！'
+        };
+      }
+      const zhouVal = state.contacts.dev_zhou.val;
+      const yuVal = state.contacts.intern_yu.val;
+      const npyVal = state.contacts.partner_npy.val;
+
+      if (state.endingBranch === 'startup') {
+        if (zhouVal >= 70 && yuVal >= 75) {
+          return {
+            id: 'startup_allies',
+            title: '纳斯达克敲钟人（估值 20000 亿）',
+            triggerReason: `关系值触发：前端老周（关系值 ${zhouVal} ≥ 70）与当年被你真诚相待的实习生小宇（关系值 ${yuVal} ≥ 75）双双兑现承诺，辞职跟你一起创业！`,
+            desc: '你们三人联手创立了抖乐头号竞品公司，一路狂飙最终成功在纳斯达克敲钟上市，估值 20000 亿！'
+          };
+        }
+        return {
+          id: 'startup_solo',
+          title: '硬核独立创始人（孤勇者版）',
+          triggerReason: `关系值提示：你选择了创业，但老周（关系值 ${zhouVal}）或小宇（关系值 ${yuVal}）未同时达到铁杆门槛，因此你选择独自从零招人出发！`,
+          desc: '你靠自己十年攒下的积蓄和产品功底独自出发，虽然过程更苦，但也做出了属于自己的小而美产品。'
+        };
+      }
+      if (state.endingBranch === 'wlb') {
+        return {
+          id: 'wlb',
+          title: '人间清醒生活家（WLB 圆满退休）',
+          triggerReason: `状态结算：你选择了松弛人生（对象亲密度 ${npyVal}，最终存款 ¥${state.money.toLocaleString()}）。`,
+          desc: '退居二线后你彻底关掉了周末的飞鼠弹窗，陪家人露营遛娃，退休享受天伦之乐。'
+        };
+      }
+      if (state.stats.influence >= 55 && state.stats.skill < 45) {
+        return {
+          id: 'ppt_god',
+          title: 'PPT 战神 · 向上管理大师',
+          triggerReason: `能力导向：你选择了冲刺高管，但影响力（${state.stats.influence}）远高于实干专业能力（${state.stats.skill}）。`,
+          desc: '你凭一套“颗粒度、抓手、生态闭环”方法论一路高升，成为大厂人人闻风丧胆的汇报传奇。'
+        };
+      }
+      return {
+        id: 'ceo',
+        title: '抖乐帝国掌门人（福布斯富豪榜）',
+        triggerReason: `能力导向：你选择继续拼 20 年，凭借高业务信誉与张总监（信任值 ${state.contacts.director_zhang.val}）的鼎力支持登顶！`,
+        desc: '你最终执掌抖乐集团成为 CEO，登上福布斯富豪榜，站在了行业权力与财富的最高峰。'
+      };
+    }
+
+    function checkThresholdCrisis() {
+      if (!state) return false;
+      const scene = SCENES.find(s => s.id === state.sceneId);
+      if (!scene || !scene.onboarded) return false;
+
+      if (state.stats.energy <= 15) {
+        playTone('bad');
+        openModal(`
+          <div class="space-y-4">
+            <span class="inline-flex px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">🚨 精力红线警报（精力 ≤ 15）</span>
+            <h3 class="text-lg font-extrabold text-slate-900">连续透支，你在工位差点晕倒！</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">长期加班让身体亮起红灯，医务室医生强烈要求你立刻请病假回家睡一天。</p>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">强制后果：请病假休整一天（精力 +45，但项目延期风险 +15%、业务信誉 -5）</div>
+            <button id="btn-crisis-energy" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">请假回家补觉，保命要紧</button>
+          </div>
+        `, false);
+        document.getElementById('btn-crisis-energy').addEventListener('click', () => {
+          state.stats.energy = clamp(state.stats.energy + 45, 0, 100);
+          state.stats.reputation = clamp(state.stats.reputation - 5, 0, 100);
+          state.risk = clamp(state.risk + 15, 0, 100);
+          closeModal(); renderAll();
+        });
+        return true;
+      }
+
+      if (state.stats.mind <= 15) {
+        playTone('bad');
+        openModal(`
+          <div class="space-y-4">
+            <span class="inline-flex px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">🚨 心态崩溃警报（心态 ≤ 15）</span>
+            <h3 class="text-lg font-extrabold text-slate-900">每天都在内耗，你站在茶水间突然想哭</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">高压和委屈已经到达临界点，你必须立刻做出选择：</p>
+            <div class="space-y-2">
+              <button id="btn-crisis-rest" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">预约公司心理支持 + 请年假散心（心态 +40，但项目延期风险 +15%）</button>
+              <button id="btn-crisis-quit" type="button" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm">受够了！连夜提桶跑路辞职（提前解锁隐藏结局）</button>
+            </div>
+          </div>
+        `, false);
+        document.getElementById('btn-crisis-rest').addEventListener('click', () => {
+          state.stats.mind = clamp(state.stats.mind + 40, 0, 100);
+          state.risk = clamp(state.risk + 15, 0, 100);
+          closeModal(); renderAll();
+        });
+        document.getElementById('btn-crisis-quit').addEventListener('click', () => {
+          state.derivedEnding = computeEndingFromChoice(true);
+          state.sceneId = 'ending_questions';
+          state.pendingFeedback = null;
+          closeModal(); openEndingPreviewPopup();
+        });
+        return true;
+      }
+      return false;
+    }
+
+    function showToast(title, sub, tone = 'indigo') {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      const colors = { indigo: 'bg-indigo-600 text-white', rose: 'bg-rose-600 text-white', amber: 'bg-amber-500 text-white', emerald: 'bg-emerald-600 text-white' };
+      div.className = `pointer-events-auto rounded-2xl px-4 py-2.5 shadow-lg animate-fade-up ${colors[tone] || colors.indigo}`;
+      div.innerHTML = `<div class="text-xs font-bold">${title}</div>${sub ? `<div class="text-[11px] opacity-90 mt-0.5">${sub}</div>` : ''}`;
+      container.appendChild(div);
+      setTimeout(() => { div.style.opacity = '0'; div.style.transition = 'opacity 0.3s'; setTimeout(() => div.remove(), 320); }, 2800);
+    }
+
+    function unlockAchievement(id) {
+      if (!id || !ACHIEVEMENTS[id] || state.achievements.includes(id)) return;
+      state.achievements.push(id);
+      playTone('good');
+      showToast(`🏆 解锁成就：${ACHIEVEMENTS[id].name}`, ACHIEVEMENTS[id].desc, 'amber');
+    }
+
+    function pushFeed(app, sender, text) {
+      const now = new Date();
+      const t = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (app === 'life') state.lifeFeed.push({ sender, text, time: t });
+      else state.workFeed.push({ sender, text, time: t });
+    }
+
+    function applyContactBoosts(boostMap) {
+      if (!boostMap) return [];
+      const notes = [];
+      for (const [cid, delta] of Object.entries(boostMap)) {
+        const c = state.contacts[cid];
+        if (c) { c.val = clamp(c.val + delta, 0, 100); notes.push({ label: `${c.name}${c.metricName}`, val: delta }); }
+      }
+      return notes;
+    }
+
+    // ===========================
+    // 6. CENTERED STORY & TRANSITION POPUPS
+    // ===========================
+    function openModal(html, allowBackdropClose = true, wide = false) {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      box.className = `bg-white rounded-3xl ${wide ? 'max-w-2xl' : 'max-w-lg'} w-full max-h-[90vh] overflow-y-auto main-scroll card-shadow border border-slate-200 p-5 sm:p-6 relative animate-fade-up`;
+      box.innerHTML = html;
+      overlay.dataset.allowClose = allowBackdropClose ? '1' : '0';
+      overlay.classList.remove('hidden');
+      box.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', closeModal));
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      if (radarChartInstance) { radarChartInstance.destroy(); radarChartInstance = null; }
+    }
+
+    function openInterviewEmailPopup() {
+      playTone('msg');
+      openModal(`
+        <div class="space-y-4">
+          <div class="text-center space-y-1">
+            <span class="inline-flex px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold">三天后 · 收到新邮件</span>
+            <p class="text-sm text-slate-600">你投递了<strong>抖乐社交留存组</strong>实习岗位，三天后的下午，手机突然震了一下——</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden shadow-xs">
+            <div class="bg-[#1e6fe8] text-white px-3.5 py-2 flex items-center justify-between text-xs font-bold"><span>✉️ 邮箱 · 收件箱 (1 封未读)</span><span class="text-[10px] opacity-85">刚刚</span></div>
+            <div class="p-4 bg-white flex items-start gap-3">
+              <div class="w-10 h-10 rounded-full pulse-gradient text-white font-extrabold flex items-center justify-center text-sm shrink-0">心</div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span><span class="font-bold text-sm text-slate-900">心脏跳动校园招聘组</span></div><span class="text-[11px] text-slate-400">14:20</span></div>
+                <div class="text-xs font-bold text-slate-800">【面试邀约】抖乐用户增长产品经理（暑期实习）</div>
+                <div class="text-xs text-slate-500 leading-relaxed">${state.playerName} 同学你好！恭喜你获得面试机会，请预约你的面试时间并准时参加线上初面……</div>
+              </div>
+            </div>
+          </div>
+          <button id="btn-enter-interview" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm shadow-md hover:opacity-95 transition">太好了！这就预约时间接受面试 →</button>
+        </div>
+      `, false);
+      document.getElementById('btn-enter-interview').addEventListener('click', () => {
+        playTone('click'); pushFeed('work', '心脏跳动招聘组', '面试预约成功，张总监已进入视频会议室。'); closeModal(); renderAll();
+      });
+    }
+
+    function runOnboardingSequence(stepIndex) {
+      playTone('click');
+      if (stepIndex === 0) {
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs"><span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 font-bold">入职第一天 · 09:45</span><span class="text-slate-400">1 / 5</span></div>
+            ${SVG_BUILDING}
+            <div class="space-y-1.5"><h3 class="text-lg font-extrabold text-slate-900">心脏跳动大厦楼下</h3><p class="text-sm text-slate-600 leading-relaxed">阳光打在锃亮的玻璃幕墙上，来来往往的人胸前挂着工牌、手里端着冰美式。你深吸一口气，推开了旋转门。</p></div>
+            <button id="btn-ob-next" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">深吸一口气，走进写字楼 →</button>
+          </div>
+        `, false);
+        document.getElementById('btn-ob-next').addEventListener('click', () => runOnboardingSequence(1));
+      } else if (stepIndex === 1) {
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs"><span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 font-bold">走进办公区 · 10:00</span><span class="text-slate-400">2 / 5</span></div>
+            ${SVG_CUBICLES}
+            <div class="space-y-1.5"><h3 class="text-lg font-extrabold text-slate-900">梦寐以求的方块格子间</h3><p class="text-sm text-slate-600 leading-relaxed">你终于走进了梦寐以求的大厂写字楼。看见一个个整齐的方块格子间和此起彼伏的键盘声，你不禁热泪盈眶——大学时无数次幻想过，自己也能坐在这里创造一点真正的价值。</p></div>
+            <button id="btn-ob-next" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">擦擦眼泪，去 HR 前台签合同 →</button>
+          </div>
+        `, false);
+        document.getElementById('btn-ob-next').addEventListener('click', () => runOnboardingSequence(2));
+      } else if (stepIndex === 2) {
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs"><span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold">入职合同与生存须知 · 10:10</span><span class="text-slate-400">3 / 5</span></div>
+            <h3 class="text-lg font-extrabold text-slate-900">心脏跳动 · 打卡、薪资与红线规则</h3>
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div><strong class="text-slate-900">⏰ 打卡与加班：</strong>工作日 10:00–19:00（12–14 午休，18–19 晚休）；19:00 后自愿加班，<strong>加班到晚上 21:00 后可走 OA 免费报销打车费</strong>。</div>
+              <div><strong class="text-slate-900">🍽️ 公司福利：</strong>工作日享<strong>员工食堂免费三餐</strong>、<strong>免费健身房</strong>、茶水间免费零食饮品、每月设备台领免费电池纸巾及保密心理支持服务。</div>
+              <div><strong class="text-slate-900">💰 薪资与晋升：</strong>实习日薪 <strong>¥250/天</strong>（3 个月结算）；晋升路径为 <strong>实习生 → P1 → P2 → P3（带队） → P4（总监）</strong>。</div>
+              <div><strong class="text-rose-600">⚠️ 状态红线（务必留意）：</strong><br>• <strong>精力 ≤ 15</strong> 会透支被迫请病假（拖慢进度、扣业务信誉）；<br>• <strong>心态 ≤ 15</strong> 会情绪崩溃，面临休假或直接提桶跑路！</div>
+              ${state.interviewBonusNote ? `<div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">✨ ${state.interviewBonusNote}</div>` : ''}
+            </div>
+            <button id="btn-ob-next" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">签字画押！领入职大礼包 →</button>
+          </div>
+        `, false);
+        document.getElementById('btn-ob-next').addEventListener('click', () => runOnboardingSequence(3));
+      } else if (stepIndex === 3) {
+        playTone('good');
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs"><span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">领取入职大礼包 · 10:20</span><span class="text-slate-400">4 / 5</span></div>
+            ${SVG_WELCOME_KIT}
+            <div class="space-y-1.5"><h3 class="text-lg font-extrabold text-slate-900">工牌、卫衣与飞鼠账号到手！</h3><p class="text-sm text-slate-600 leading-relaxed">HR 递给你沉甸甸的大礼包：印着你名字的<strong>电子工牌</strong>、<strong>限定卫衣</strong>，以及专属的<strong>飞鼠工作账号</strong>。接下来，去认识你的带教（Mentor）吧！</p></div>
+            <button id="btn-ob-next" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">戴上工牌，看看我的带教是谁 →</button>
+          </div>
+        `, false);
+        document.getElementById('btn-ob-next').addEventListener('click', () => runOnboardingSequence(4));
+      } else {
+        const lin = state.contacts.mentor_lin;
+        openModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between text-xs"><span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold">认识你的带教 · 10:30</span><span class="text-slate-400">5 / 5</span></div>
+            <div class="rounded-2xl border-2 border-indigo-200 overflow-hidden bg-white shadow-xs">
+              <div class="bg-indigo-600 px-4 py-2 text-white flex items-center justify-between text-xs font-bold"><span>🔵 飞鼠个人名片</span><span class="px-2 py-0.5 rounded bg-white/20 text-[10px]">在线 · 开会中</span></div>
+              <div class="p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-3xl">${lin.avatar}</div>
+                  <div><div class="flex items-center gap-2"><span class="text-base font-extrabold text-slate-900">${lin.name}</span><span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${lin.tenure}</span></div><div class="text-xs text-slate-500 mt-0.5">抖乐事业群 · 社交留存组 · 你的带教</div></div>
+                </div>
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs"><div class="text-[10px] font-bold text-indigo-600 mb-0.5">个性签名</div><div class="font-semibold text-slate-800">“${lin.sign}”</div></div>
+                <p class="text-xs text-slate-600 leading-relaxed"><strong>性格侧写：</strong>典型的大厂“散养型”老油条，讨厌没思考就提问的新人，但只要你交付靠谱，他会放手把核心项目交给你。</p>
+              </div>
+            </div>
+            <button id="btn-ob-done" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">收到！这就去工位找林峰报到 →</button>
+          </div>
+        `, false);
+        document.getElementById('btn-ob-done').addEventListener('click', () => {
+          playTone('good');
+          state.contacts.mentor_lin.unlocked = true; state.contacts.dev_zhou.unlocked = true; state.contacts.ui_susu.unlocked = true;
+          state.sceneId = 's2_onboarding'; state.pendingFeedback = null;
+          pushFeed('work', '飞鼠系统', '已将你加入【抖乐-社交留存组】大群，林峰、老周、苏苏已加入通讯录。');
+          closeModal(); renderAll();
+        });
+      }
+    }
+
+    function openDefenseTransitionPopup(nextSceneId) {
+      playTone('ring');
+      openModal(`
+        <div class="space-y-4 text-center">
+          <span class="inline-flex px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">📅 飞鼠日程提醒 · 环节切换</span>
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-3xl">🎤</div>
+          <h3 class="text-xl font-extrabold text-slate-900">实习第 3 个月 · 转正答辩正式开始！</h3>
+          <p class="text-sm text-slate-600 leading-relaxed text-left bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            三个月暑期实习一晃而过，你的“心跳搭子”项目已走完上线。现在距离<strong>实习生转正答辩</strong>还有 10 分钟，评委团（大老板 + 跨组总监 + HRBP）已在 18 楼大会议室就位。
+          </p>
+          <button id="btn-enter-defense" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">深吸一口气，推开大会议室的门 →</button>
+        </div>
+      `, false);
+      document.getElementById('btn-enter-defense').addEventListener('click', () => {
+        playTone('click'); state.sceneId = nextSceneId; state.pendingFeedback = null; closeModal(); renderAll();
+      });
+    }
+
+    function openPromotionPopup(stageType, nextSceneId) {
+      playTone('good');
+      let badge = '', title = '', payText = '', body = '', btnText = '';
+      if (stageType === 'P1') {
+        state.money += 3500; state.contacts.boss_coffee.unlocked = true;
+        badge = '🎉 阶段结算 · 转正成功'; title = '正式晋升：P1 产品经理！';
+        payText = '3 个月实习工资与转正奖金已结算：+¥3,500';
+        body = '你顺利拿下了心脏跳动正式校招 Offer！现在起不再是打杂实习生，你要独立负责小模块，并向新直属领导<strong>王经理</strong>汇报（已加入飞鼠通讯录）。';
+        btnText = '直接进入 P1 正式员工阶段 →';
+      } else if (stageType === 'P2') {
+        state.money += 5000;
+        badge = '📈 阶段结算 · 职级跃迁'; title = '正式晋升：P2 资深产品经理！';
+        payText = 'P1 阶段绩效与年度奖金已到账：+¥5,000';
+        body = '凭借过去两年的稳定输出，你晋升为 P2，开始独立掌管整条核心业务线，同时也即将面对大厂更残酷的风浪与生活考验。';
+        btnText = '继续往前冲！进入 P2 阶段 →';
+      } else if (stageType === 'P3') {
+        state.money += 8000; state.contacts.intern_yu.unlocked = true;
+        badge = '👑 阶段结算 · 带队晋升'; title = '正式晋升：P3 团队负责人 (Team Lead)！';
+        payText = 'P2 核心项目年终奖已到账：+¥8,000';
+        body = '恭喜进入管理层！你的新职责是<strong>带新人、调解团队冲突、扛绩效指标、向上争取转正名额</strong>。公司刚给你分配了一位热情的实习生<strong>小宇</strong>（已加入飞鼠通讯录），记得好好带他！';
+        btnText = '我也是带实习生的人了！去见小宇 →';
+      } else if (stageType === 'P4') {
+        state.money += 20000;
+        badge = '🏛️ 阶段结算 · 晋升高管层'; title = '正式晋升：P4 业务线总监！';
+        payText = 'P3 团队年度绩效与股票归属到账：+¥20,000';
+        body = '你从 8 人小队一路杀进集团核心管理层！现在起你不再只盯单个功能，而是掌管多条业务线，直面<strong>亿元级集团预算博弈、高层派系站队与外部天价挖角</strong>。';
+        btnText = '走进最高战略会议室！进入 P4 阶段 →';
+      }
+
+      openModal(`
+        <div class="space-y-4 text-center">
+          <span class="inline-flex px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${badge}</span>
+          <h3 class="text-xl font-extrabold text-slate-900">${title}</h3>
+          <div class="inline-block px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">💰 ${payText}</div>
+          <p class="text-sm text-slate-600 leading-relaxed text-left bg-slate-50 p-4 rounded-2xl border border-slate-200">${body}</p>
+          <div class="flex flex-col gap-2">
+            ${stageType === 'P1' ? `<button id="btn-promo-mid" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm">🧬 查看我的《实习期 PM 职场人格初测卡》</button>` : ''}
+            <button id="btn-promo-next" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">${btnText}</button>
+          </div>
+        </div>
+      `, false);
+
+      if (stageType === 'P1') {
+        document.getElementById('btn-promo-mid').addEventListener('click', () => { closeModal(); openMidReportModal(nextSceneId); });
+      }
+      document.getElementById('btn-promo-next').addEventListener('click', () => {
+        playTone('click'); state.sceneId = nextSceneId; state.pendingFeedback = null; closeModal(); renderAll();
+      });
+    }
+
+    function openDirectorHelpPopup() {
+      playTone('good');
+      openModal(`
+        <div class="space-y-4">
+          <span class="inline-flex px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">⚡ 伏笔兑现 · 贵人相助</span>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🧑‍💼</span>
+              <div>
+                <div class="font-bold text-sm text-slate-900">张总监主动在答辩前替你说话</div>
+                <div class="text-[11px] text-emerald-700 font-semibold">💡 触发条件：微波炉疏散时被张总监记住（张总监信任值 ${state.contacts.director_zhang.val} ≥ 70）</div>
+              </div>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">答辩刚开始，张总监就笑着向评委团介绍：“这位实习生我印象很深，上次全楼疏散大家都在草坪吃瓜，只有他蹲石墩上改文档，执行力非常强！”评委团对你的第一印象瞬间拉满！</p>
+          </div>
+          <div class="text-xs font-bold text-indigo-600 text-center">答辩加成：业务信誉 +10 · 影响力 +10</div>
+          <button id="btn-dir-help-ok" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">谢谢张总监！开始正式答辩 →</button>
+        </div>
+      `, false);
+      state.stats.reputation = clamp(state.stats.reputation + 10, 0, 100);
+      state.stats.influence = clamp(state.stats.influence + 10, 0, 100);
+      document.getElementById('btn-dir-help-ok').addEventListener('click', () => { playTone('click'); closeModal(); renderAll(); });
+    }
+
+    let petDialogHistory = [];
+    function openPetReviewPopup() {
+      petDialogHistory = [];
+      petRefuseCount = 0;
+      playTone('ring');
+      const usingRealApi = !!deepseekApiKey;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">💬 老周发来了“小火苗”新形象</span>
+            <span class="text-[11px] text-slate-400">社交宠物验收</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3 text-center"><div class="text-[11px] font-bold text-emerald-700 mb-1">✨ 你脑海里想要的</div>${SVG_CUTE_FLAME}<div class="text-[11px] text-slate-500 mt-1">圆润可爱、有审美</div></div>
+            <div class="rounded-2xl border border-rose-300 bg-rose-50/50 p-3 text-center"><div class="text-[11px] font-bold text-rose-700 mb-1">👾 研发发来的成品</div>${SVG_PIXEL_FLAME}<div class="text-[11px] text-rose-600 font-semibold mt-1">粗糙像素方块拼图</div></div>
+          </div>
+          <div id="pet-chat-box" class="bg-slate-50 rounded-2xl border border-slate-200 p-3 space-y-2 max-h-44 overflow-y-auto text-xs">
+            <div class="bg-white rounded-xl p-2.5 border border-slate-200"><div class="font-bold text-slate-800 mb-0.5">👨‍💻 前端哥·老周</div><p class="text-slate-600">“呐，心跳搭子的【小火苗】宠物我连夜用像素方块拼好了！挺可爱的吧？没意见我就直接提交上线啦！”</p></div>
+          </div>
+          <div id="pet-input-area" class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-quick-pet="辛苦啦老周！不过我们目标用户偏爱圆润可爱风，我找苏苏出个参考图咱一起微调下？" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] text-slate-600">高情商带方案沟通</button>
+              <button type="button" data-quick-pet="你审美咋这么差啊，这什么鬼东西" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] text-slate-600">直接开喷</button>
+              <button type="button" data-quick-pet="笑死，丑萌丑萌的其实挺有记忆点，先上线试试用户反响！" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] text-slate-600">丑萌有梗，直接上！</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="pet-opinion-input" type="text" placeholder="输入你想对老周说的话..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm" />
+              <button id="btn-send-pet-opinion" type="button" class="px-4 py-2.5 rounded-xl pulse-gradient text-white font-bold text-xs sm:text-sm shrink-0">发送</button>
+            </div>
+          </div>
+          <div id="pet-done-area" class="hidden pt-1"><button id="btn-pet-continue" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">沟通完成，准备小范围上线 →</button></div>
+        </div>
+      `, false, true);
+
+      document.querySelectorAll('[data-quick-pet]').forEach(btn => btn.addEventListener('click', () => { document.getElementById('pet-opinion-input').value = btn.getAttribute('data-quick-pet'); }));
+      document.getElementById('btn-send-pet-opinion').addEventListener('click', async () => {
+        const text = document.getElementById('pet-opinion-input').value.trim();
+        if (!text) { showToast('先写点意见吧', '随便打几个字或点上面的快捷话术', 'rose'); return; }
+        await handlePetOpinionReply(text);
+      });
+    }
+
+    let petRefuseCount = 0;
+    async function evaluatePetOpinion(userText) {
+      const t = userText.toLowerCase().trim();
+      const isHostile = /差|丑|垃圾|什么鬼|难看|瞎|离谱|太low|滚|智障|有病|敷衍|说不得|玻璃心|摆烂|急了|呵呵|服了|无语|搞笑|凭什么|爱改不改|不干|投诉|告状|蠢|笨|菜|烂|恶心|吐了|辣眼睛|吓人|诡异/.test(t);
+      const hasDirection = /圆润|可爱|q弹|渐变|参考图|设计|苏苏|柔和|边缘|眼睛|颜色|风格|重画|改圆|微调|温暖|卡通|萌|质感|打磨|优化一下|精致|光晕|形象/.test(t);
+      const hasPoliteOrApology = /辛苦|麻烦|不好意思|抱歉|道歉|对不起|请你|奶茶|咖啡|一起|商量|理解|谢谢|拜托|哥|老周|咱/.test(t);
+      const approveAsIs = /(直接|先|就这么|按这个|可以|行|没问题).*(上线|上吧|发吧|提交)|丑萌|抽象.*(记忆点|挺好|可以|上)/.test(t);
+
+      // Rule 1: Any hostile / sarcastic / disrespectful tone ALWAYS fails and deducts stats!
+      if (isHostile && !hasPoliteOrApology) {
+        petRefuseCount++;
+        const hostileReplies = [
+          '“喂！我熬夜敲了一晚上代码你就这态度？既不给具体修改方向又阴阳怪气，行，这活我不改了！”',
+          '“行啊，你继续怼！反正没个正常沟通态度、也不说清楚到底怎么改，我代码一行都不会动！”',
+          '“咱俩好好沟通需求行不行？你光在这儿阴阳我，小火苗就能自己变可爱了？不给正经方案我真摆烂了！”'
+        ];
+        return {
+          reply: hostileReplies[(petRefuseCount - 1) % hostileReplies.length],
+          agreed: false,
+          evalNote: '语气带刺/嘲讽且未正常沟通需求 → 老周拒绝改稿（请正常表达具体修改方向）',
+          relationDelta: -15,
+          effects: { trust: -10, reputation: -4 }
+        };
+      }
+
+      // Rule 2: Explicit approval to ship the pixel flame as-is
+      if (approveAsIs && !isHostile) {
+        return {
+          reply: '“哈哈我就说丑萌丑萌的很有记忆点吧！那我直接按这个像素版提交上线，说不定用户还专门截屏发小红书！”',
+          agreed: true,
+          evalNote: '明确拍板直接上线 → 研发爽快推进',
+          relationDelta: 12,
+          effects: { trust: 10, mind: 6, reputation: 2 }
+        };
+      }
+
+      // Rule 3: Clear concrete direction (and if previously hostile, also polite/normal)
+      if (hasDirection && !isHostile) {
+        const extraReply = petRefuseCount > 0
+          ? '“早这么好好说话不就完了嘛！行，既然你说清楚要圆润可爱方向（还找设计对齐），那我抽半天重新改完，准备上线！”'
+          : '“哈哈我就知道我这直男像素风过不了关😂 既然你说清楚方向还配合对齐，那我明天抽半天重新换上，保证按时上线！”';
+        return {
+          reply: extraReply,
+          agreed: true,
+          evalNote: hasPoliteOrApology ? '态度友好且说清具体修改需求 → 高效达成一致' : '给出了明确的修改方向 → 老周答应按方向改稿',
+          relationDelta: hasPoliteOrApology ? 12 : 6,
+          effects: { trust: hasPoliteOrApology ? 10 : 6, skill: 8, reputation: 10 }
+        };
+      }
+
+      // Rule 4: Default STRICT fallback — vague / off-topic / unclear request NEVER passes!
+      petRefuseCount++;
+      const vagueReplies = [
+        '“说了半天你到底想让我改成啥样啊？圆润一点、换配色还是找设计出参考图？不说清楚具体需求我没法改！”',
+        '“兄弟/姐妹，咱别绕弯子了，你直接告诉我小火苗要改哪儿（比如造型、颜色、参考图），或者干脆说直接上线也行啊！”'
+      ];
+      return {
+        reply: vagueReplies[(petRefuseCount - 1) % vagueReplies.length],
+        agreed: false,
+        evalNote: '未给出明确修改需求或拍板意见 → 无法对接落地（请说清具体怎么改）',
+        relationDelta: -5,
+        effects: { trust: -5 }
+      };
+    }
+
+    async function handlePetOpinionReply(userText) {
+      const btn = document.getElementById('btn-send-pet-opinion');
+      const inputEl = document.getElementById('pet-opinion-input');
+      btn.disabled = true; btn.textContent = '老周输入中...';
+      const chatBox = document.getElementById('pet-chat-box');
+      chatBox.innerHTML += `<div class="bg-indigo-50 rounded-xl p-2.5 border border-indigo-200 ml-6"><div class="font-bold text-indigo-800 mb-0.5">🙋 ${state.playerName}（你）</div><p class="text-slate-700">${userText.replace(/</g, '&lt;')}</p></div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const res = await evaluatePetOpinion(userText);
+      petDialogHistory.push({ role: 'user', content: userText }, { role: 'assistant', content: res.reply });
+
+      const deltas = [];
+      if (res.relationDelta) { state.contacts.dev_zhou.val = clamp(state.contacts.dev_zhou.val + res.relationDelta, 0, 100); deltas.push(`老周关系值 ${res.relationDelta > 0 ? '+' : ''}${res.relationDelta}`); }
+      for (const [k, v] of Object.entries(res.effects || {})) {
+        if (!v) continue; state.stats[k] = clamp(state.stats[k] + v, 0, 100);
+        const meta = STAT_META.find(m => m.key === k); if (meta) deltas.push(`${meta.label} ${v > 0 ? '+' : ''}${v}`);
+      }
+      unlockAchievement('pixel_flame'); playTone(res.relationDelta < 0 ? 'bad' : 'good');
+
+      chatBox.innerHTML += `<div class="bg-white rounded-xl p-2.5 border ${res.agreed ? 'border-emerald-200' : 'border-rose-300'} animate-fade-up"><div class="font-bold text-slate-800 mb-0.5">👨‍💻 前端哥·老周</div><p class="text-slate-700 leading-relaxed">${res.reply}</p><div class="text-[11px] text-slate-500 mt-1">📊 ${res.evalNote}</div><div class="text-[11px] font-bold ${res.relationDelta < 0 ? 'text-rose-600' : 'text-indigo-600'} mt-0.5">${deltas.join(' · ')}</div></div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+      pushFeed('work', '前端哥·老周', res.reply.replace(/[“”]/g, ''));
+
+      if (res.agreed) {
+        document.getElementById('pet-input-area').classList.add('hidden');
+        document.getElementById('pet-done-area').classList.remove('hidden');
+        const nextBtn = document.getElementById('btn-pet-continue');
+        nextBtn.onclick = () => {
+          playTone('click'); state.sceneId = 'loop_step_5'; state.pendingFeedback = null; closeModal(); renderAll();
+        };
+      } else {
+        // Lao Zhou refused! Keep dialog open for round 2+ until resolved!
+        inputEl.value = '';
+        inputEl.placeholder = '老周生气罢工了！再发消息哄好他或给具体方案，直到他答应改稿...';
+        btn.disabled = false;
+        btn.textContent = '继续沟通';
+      }
+    }
+
+    // ===========================
+    // 7. RIGHT MESSENGER (飞鼠工作 vs 微聊生活)
+    // ===========================
+    function renderMessenger() {
+      const isWork = state.activeAppTab === 'work';
+      document.getElementById('tab-work-app').className = isWork ? 'py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 bg-white text-indigo-700 shadow-2xs' : 'py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 text-slate-500 hover:text-slate-800';
+      document.getElementById('tab-life-app').className = !isWork ? 'py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 bg-white text-emerald-700 shadow-2xs' : 'py-1.5 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 text-slate-500 hover:text-slate-800';
+
+      const workDot = document.getElementById('work-unread-dot');
+      const lifeDot = document.getElementById('life-unread-dot');
+      if (state.activeDM && !state.activeDM.answered) {
+        const dmC = state.contacts[state.activeDM.contactId];
+        workDot.classList.toggle('hidden', dmC.app !== 'work');
+        lifeDot.classList.toggle('hidden', dmC.app !== 'life');
+      } else { workDot.classList.add('hidden'); lifeDot.classList.add('hidden'); }
+
+      const contacts = Object.values(state.contacts).filter(c => c.unlocked && c.app === state.activeAppTab);
+      const strip = document.getElementById('contacts-strip');
+      strip.innerHTML = contacts.map(c => {
+        const hasUnread = state.activeDM && !state.activeDM.answered && state.activeDM.contactId === c.id;
+        const barColor = c.val >= 75 ? 'text-emerald-600' : c.val <= 30 ? 'text-rose-600' : 'text-indigo-600';
+        return `<button type="button" data-contact-id="${c.id}" class="w-full flex items-center justify-between gap-2 p-1.5 rounded-xl hover:bg-slate-50 border ${hasUnread ? 'border-rose-300 bg-rose-50/40' : 'border-transparent'} transition text-left"><div class="flex items-center gap-2 min-w-0"><div class="relative text-lg shrink-0">${c.avatar}${hasUnread ? '<span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500"></span>' : ''}</div><div class="min-w-0"><div class="text-xs font-bold text-slate-800 truncate">${c.name}</div><div class="text-[10px] text-slate-400 truncate">${c.role}</div></div></div><div class="text-right shrink-0"><div class="text-[10px] text-slate-400">${c.metricName}</div><div class="text-xs font-extrabold ${barColor}">${c.val}</div></div></button>`;
+      }).join('');
+
+      strip.querySelectorAll('[data-contact-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = state.contacts[btn.getAttribute('data-contact-id')];
+          if (!c) return; playTone('click');
+          showToast(`${c.avatar} ${c.name}（${c.metricName} ${c.val}）`, `签名：“${c.sign}”`, c.app === 'life' ? 'emerald' : 'indigo');
+        });
+      });
+
+      const feedWrap = document.getElementById('chat-feed');
+      const feedArr = isWork ? state.workFeed : state.lifeFeed;
+      let html = feedArr.map(m => `<div class="bg-white rounded-xl p-2.5 border ${isWork ? 'border-slate-200' : 'border-emerald-200'} shadow-2xs"><div class="flex items-center justify-between mb-1"><span class="font-bold text-slate-800">${m.sender}</span><span class="text-[10px] text-slate-400">${m.time}</span></div><p class="text-slate-600 leading-relaxed">${m.text}</p></div>`).join('');
+
+      if (state.activeDM && !state.activeDM.answered) {
+        const dmC = state.contacts[state.activeDM.contactId];
+        if (dmC && dmC.app === state.activeAppTab) {
+          const repBtns = state.activeDM.replies.map((r, i) => `<button type="button" data-dm-reply="${i}" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-800 transition">回复：${r.label}</button>`).join('');
+          html += `<div class="rounded-2xl p-3 border-2 ${isWork ? 'border-indigo-300 bg-indigo-50/60' : 'border-emerald-300 bg-emerald-50/60'} space-y-2 animate-fade-up"><div class="flex items-center gap-1.5"><span class="text-base">${dmC.avatar}</span><span class="font-bold text-slate-900">${dmC.name} 发来私聊</span><span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[9px] font-bold">新消息</span></div><p class="text-slate-700 font-medium leading-relaxed">“${state.activeDM.text}”</p><div class="space-y-1.5 pt-1">${repBtns}</div></div>`;
+        }
+      }
+
+      feedWrap.innerHTML = html; feedWrap.scrollTop = feedWrap.scrollHeight;
+      feedWrap.querySelectorAll('[data-dm-reply]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rep = state.activeDM.replies[Number(btn.getAttribute('data-dm-reply'))];
+          const dmC = state.contacts[state.activeDM.contactId];
+          state.activeDM.answered = true; dmC.val = clamp(dmC.val + rep.boost, 0, 100);
+          if (rep.track) for (const [tk, tv] of Object.entries(rep.track)) state.tracks[tk] += tv;
+          playTone('good');
+          pushFeed(dmC.app, `${state.playerName}（你）`, rep.label);
+          pushFeed(dmC.app, dmC.name, `${rep.replyBack}（${dmC.metricName} ${rep.boost > 0 ? '+' : ''}${rep.boost}）`);
+          showToast(`${dmC.name} ${dmC.metricName} ${rep.boost > 0 ? '+' : ''}${rep.boost}`, rep.replyBack, dmC.app === 'life' ? 'emerald' : 'indigo');
+          renderMessenger();
+        });
+      });
+    }
+
+    // ===========================
+    // 8. MAIN RENDERING & CHOICES
+    // ===========================
+    function renderAll() {
+      if (!state) return;
+      const scene = SCENES.find(s => s.id === state.sceneId);
+      const isOnboarded = scene ? scene.onboarded : true;
+
+      const leftSidebar = document.getElementById('left-sidebar');
+      const centerCol = document.getElementById('center-column');
+      const topMoneyWrap = document.getElementById('top-money-wrap');
+
+      if (isOnboarded) { leftSidebar.classList.remove('hidden'); centerCol.className = 'lg:col-span-6 space-y-3'; topMoneyWrap.classList.remove('hidden'); topMoneyWrap.classList.add('flex'); }
+      else { leftSidebar.classList.add('hidden'); centerCol.className = 'lg:col-span-8 lg:col-start-1 space-y-3'; topMoneyWrap.classList.add('hidden'); topMoneyWrap.classList.remove('flex'); }
+
+      document.getElementById('right-chat-col').className = isOnboarded
+        ? 'lg:col-span-3 bg-white rounded-2xl card-shadow border border-slate-200 flex flex-col h-[460px] lg:h-[620px] overflow-hidden'
+        : 'lg:col-span-4 bg-white rounded-2xl card-shadow border border-slate-200 flex flex-col h-[420px] lg:h-[520px] overflow-hidden';
+
+      document.getElementById('top-money').textContent = `¥${state.money.toLocaleString()}`;
+      document.getElementById('ach-count').textContent = `${state.achievements.length}/${Object.keys(ACHIEVEMENTS).length}`;
+      document.getElementById('card-name').textContent = state.playerName;
+      document.getElementById('card-project').textContent = state.project;
+      document.getElementById('current-proj-pill').textContent = state.project;
+
+      if (scene) {
+        document.getElementById('stage-badge').textContent = scene.chapter;
+        document.getElementById('calendar-text').textContent = scene.time;
+        document.getElementById('card-level').textContent = scene.level;
+        document.getElementById('card-time').textContent = scene.time;
+      }
+
+      const flagsWrap = document.getElementById('hidden-flags');
+      const flagPills = [];
+      if (state.flags.traced) flagPills.push('<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">✓ 工作留痕</span>');
+      if (state.flags.remembered_by_director) flagPills.push('<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-semibold">⭐ 总监记住你</span>');
+      flagsWrap.innerHTML = flagPills.length ? flagPills.join('') : '<span class="text-[10px] text-slate-400">刚入职的新人</span>';
+
+      document.getElementById('stats-container').innerHTML = STAT_META.map(m => {
+        const val = state.stats[m.key];
+        const warn = (m.key === 'energy' || m.key === 'mind') && val <= 25 ? 'text-rose-600 font-bold' : 'text-slate-700 font-semibold';
+        return `<div><div class="flex justify-between text-[11px] mb-0.5"><span class="text-slate-600 font-medium">${m.label}</span><span class="${warn}">${val}</span></div><div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="${m.color} h-full rounded-full transition-all duration-300" style="width:${val}%"></div></div></div>`;
+      }).join('');
+
+      const loopWrap = document.getElementById('loop-bar-wrap');
+      const activeStep = scene ? scene.loopStep : -1;
+      if (activeStep >= 0) {
+        loopWrap.classList.remove('hidden');
+        const riskEl = document.getElementById('risk-badge');
+        if (state.risk >= 40) { riskEl.textContent = '较高'; riskEl.className = 'font-bold text-rose-600'; }
+        else if (state.risk >= 20) { riskEl.textContent = '中等'; riskEl.className = 'font-bold text-amber-600'; }
+        else { riskEl.textContent = '低'; riskEl.className = 'font-bold text-emerald-600'; }
+        document.getElementById('loop-steps').innerHTML = WORK_STEPS.map((st, idx) => {
+          let cls = 'bg-slate-50 text-slate-400 border-slate-200';
+          if (activeStep === idx) cls = 'bg-indigo-600 text-white border-indigo-600 font-bold shadow-sm ring-2 ring-indigo-200';
+          else if (activeStep > idx) cls = 'bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold';
+          return `<div class="text-center py-1.5 px-1 rounded-xl border text-[10px] sm:text-[11px] leading-tight ${cls}"><div class="text-xs">${st.icon}</div><div class="truncate mt-0.5">${st.label}</div></div>`;
+        }).join('');
+      } else { loopWrap.classList.add('hidden'); }
+
+      if (scene && scene.dmTrigger && !state.seenDMs.includes(scene.id)) {
+        state.seenDMs.push(scene.id);
+        state.activeDM = { ...scene.dmTrigger, answered: false };
+        const dmC = state.contacts[scene.dmTrigger.contactId];
+        if (dmC) showToast(`${dmC.avatar} ${dmC.name}发来私聊`, `点击右侧【${dmC.app === 'life' ? '微聊·生活' : '飞鼠·工作'}】回复`, dmC.app === 'life' ? 'emerald' : 'indigo');
+      }
+
+      renderMessenger();
+      renderCenterStage(scene);
+
+      if (!state.pendingFeedback && checkThresholdCrisis()) return;
+      if (scene && scene.popupOffer && !state.pendingFeedback && !state.seenPopups.includes(scene.popupOffer)) {
+        state.seenPopups.push(scene.popupOffer); setTimeout(() => openPopupOfferModal(scene.popupOffer), 380);
+      }
+      if (scene && scene.triggerPetReviewPopup && !state.pendingFeedback && !state.seenPopups.includes('pet_review')) {
+        state.seenPopups.push('pet_review'); setTimeout(() => openPetReviewPopup(), 350);
+      }
+      if (scene && scene.triggerDirectorHelpIfRemembered && state.flags.remembered_by_director && !state.seenPopups.includes('dir_help')) {
+        state.seenPopups.push('dir_help'); setTimeout(() => openDirectorHelpPopup(), 300);
+      }
+    }
+
+    function getDynamicReviewCopy() {
+      if (state.projectKey === 'shiji') return { dialogue: '“你给【心选市集·拼单吃喝】用 AI 写的菜单草稿里，居然把‘蚂蚁上树’和‘肉末粉丝’理解成了两道不同的菜！（本来就是同一道菜啊喂！）”', desc: '评审会全场笑疯，研发还顺势追问了五次“这个能不能不做”。你怎么推进？' };
+      if (state.projectKey === 'pulse') return { dialogue: '“你说 AI 防冷场要‘回复更自然’，请问自然在模型里怎么定义？答非所问怎么判？谁来判？”', desc: '算法王哥一连三问把会议室问到鸦雀无声，全场都在等你的方案。' };
+      return { dialogue: '“你给【映界·搭子合拍】用 AI 写的初稿里，居然把用户发‘种草视频’理解成了‘让用户在页面上种真草’！而且页面高级感怎么定？”', desc: '评审会全场憋笑，研发还连着问了五次“这个能不能不做”。你怎么推进？' };
+    }
+
+    function renderCenterStage(scene) {
+      const card = document.getElementById('event-card');
+
+      if (state.pendingFeedback) {
+        const fb = state.pendingFeedback;
+        const deltasHtml = fb.deltas.map(d => `<span class="px-2.5 py-1 rounded-full text-xs font-bold border ${d.val > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">${d.label} ${d.val > 0 ? '+' : ''}${d.val}</span>`).join('');
+
+        if (fb.isGameOver) {
+          card.innerHTML = `<div class="space-y-4 animate-fade-up"><span class="inline-flex px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">意外结局</span><h2 class="text-xl font-extrabold text-slate-900">${fb.gameOverTitle}</h2><p class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-200">${fb.feedback}</p><p class="text-xs text-slate-500">${fb.gameOverDesc}</p></div><div class="pt-4"><button id="btn-gameover-restart" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">不服！一键重新面试 →</button></div>`;
+          document.getElementById('btn-gameover-restart').addEventListener('click', () => startNewGame(state.playerName, false));
+          return;
+        }
+
+        card.innerHTML = `
+          <div class="space-y-4 animate-fade-up">
+            <span class="inline-flex px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">结果反馈</span>
+            <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200"><p class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">${fb.feedback}</p></div>
+            ${deltasHtml ? `<div><div class="text-xs font-semibold text-slate-500 mb-2">状态与关系变化：</div><div class="flex flex-wrap gap-2">${deltasHtml}</div></div>` : ''}
+          </div>
+          <div class="pt-4"><button id="btn-next-scene" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm shadow-md hover:opacity-95 transition">${fb.triggerOnboardingSequence ? '太棒了！周一去心脏跳动大厦入职 →' : '继续下一步 →'}</button></div>
+        `;
+        document.getElementById('btn-next-scene').addEventListener('click', () => {
+          playTone('click');
+          if (fb.triggerOnboardingSequence) { runOnboardingSequence(0); return; }
+          if (fb.triggerDefenseNotice) { openDefenseTransitionPopup(fb.next); return; }
+          if (fb.triggerPromoteP1) { openPromotionPopup('P1', fb.next); return; }
+          if (fb.triggerPromoteP2) { openPromotionPopup('P2', fb.next); return; }
+          if (fb.triggerPromoteP3) { openPromotionPopup('P3', fb.next); return; }
+          if (fb.triggerPromoteP4) { openPromotionPopup('P4', fb.next); return; }
+          if (fb.next === 'ending_questions') {
+            state.derivedEnding = computeEndingFromChoice(false);
+            state.sceneId = 'ending_questions';
+            state.pendingFeedback = null;
+            openEndingPreviewPopup();
+            return;
+          }
+          state.sceneId = fb.next; state.pendingFeedback = null; renderAll();
+        });
+        return;
+      }
+
+      if (state.sceneId === 'ending_questions') {
+        card.innerHTML = `
+          <div class="space-y-4 animate-fade-up">
+            <span class="inline-flex px-2.5 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">终章 · 人生三问</span>
+            <h2 class="text-xl font-extrabold text-slate-900">十年大厂路走完，写下你的答案</h2>
+            <p class="text-xs text-slate-500">提交后将正式揭晓你的终局海报与完整版 <strong>PM 职场人格报告</strong>。</p>
+            <div class="space-y-3">
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">1. 我想成为什么样的人？</label><input id="q1-input" type="text" value="自由清醒、有底气说不的人" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">2. 我想做成什么样的事情？</label><input id="q2-input" type="text" value="做出一款真正帮到普通人的好产品" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">3. 我发自内心认为什么事情有意义？</label><input id="q3-input" type="text" value="创造真实连接，同时好好爱身边的人" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            </div>
+          </div>
+          <div class="pt-4"><button id="btn-generate-final" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">✨ 揭晓我的终局工牌 & PM 职场人格海报</button></div>
+        `;
+        document.getElementById('btn-generate-final').addEventListener('click', () => {
+          playTone('good');
+          state.lifeAnswers = { q1: document.getElementById('q1-input').value.trim() || '自由清醒的人', q2: document.getElementById('q2-input').value.trim() || '做出一款好产品', q3: document.getElementById('q3-input').value.trim() || '真实地连接与创造' };
+          openFinalReportModal();
+        });
+        return;
+      }
+
+      if (!scene) return;
+      let dialogueText = scene.dialogue, descText = scene.desc;
+      if (scene.dynamicByProject) { const dyn = getDynamicReviewCopy(); dialogueText = dyn.dialogue; descText = dyn.desc; }
+
+      let visualBlock = '';
+      if (scene.visualType === 'metrics_drop') {
+        visualBlock = `<div class="rounded-xl border border-rose-200 bg-slate-900 text-white p-3.5 my-2"><div class="flex items-center justify-between text-[11px] mb-2"><span class="font-semibold text-slate-300">📊 小范围上线实时数据监控</span><span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">-4.2% 告警</span></div><div class="flex items-end gap-2 h-14 pt-2"><div class="flex-1 bg-emerald-400/80 rounded-t h-[88%]"></div><div class="flex-1 bg-emerald-400/80 rounded-t h-[92%]"></div><div class="flex-1 bg-emerald-400/80 rounded-t h-[90%]"></div><div class="flex-1 bg-amber-400/80 rounded-t h-[74%]"></div><div class="flex-1 bg-rose-500 rounded-t h-[46%]"></div></div><div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>15:00 (92.3%)</span><span>17:00 (91.8%)</span><span class="text-rose-400 font-bold">19:00 上线 (88.1%)</span></div></div>`;
+      }
+
+      const choicesHtml = scene.choices.map((ch, idx) => {
+        const moneyTag = ch.costMoney ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">花 ¥${ch.costMoney}</span>` : '';
+        return `<button type="button" data-choice-idx="${idx}" class="choice-btn w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition group"><div class="flex items-start justify-between gap-2"><span class="text-sm font-bold text-slate-800 group-hover:text-indigo-700 leading-snug">${ch.label}</span>${moneyTag}</div><div class="text-[11px] text-slate-500 mt-1">${ch.hint}</div></button>`;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="space-y-3.5 animate-fade-up">
+          <div class="flex items-center justify-between gap-2 flex-wrap"><span class="inline-flex px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">${scene.tag}</span><span class="text-xs text-slate-400">${scene.chapter}</span></div>
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0">${scene.npc.avatar}</div>
+            <div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="font-bold text-sm text-slate-900">${scene.npc.name}</span><span class="text-[11px] px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-medium">${scene.npc.role}</span></div><div class="text-[11px] text-slate-500 mt-0.5">${scene.npc.trait}</div></div>
+          </div>
+          <div class="space-y-2"><blockquote class="text-sm sm:text-base font-bold text-slate-900 border-l-4 border-rose-500 pl-3 py-0.5 leading-relaxed">${dialogueText}</blockquote><p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${descText}</p></div>
+          ${visualBlock}
+        </div>
+        <div class="space-y-2 pt-3 border-t border-slate-100"><div class="text-[11px] font-bold text-slate-400">你怎么选？</div>${choicesHtml}</div>
+      `;
+
+      card.querySelectorAll('.choice-btn').forEach(btn => btn.addEventListener('click', () => handleChoice(scene, scene.choices[Number(btn.getAttribute('data-choice-idx'))])));
+    }
+
+    function handleChoice(scene, choice) {
+      if (choice.openPetModalDirectly) { openPetReviewPopup(); return; }
+      if (choice.costMoney && state.money < choice.costMoney) { playTone('bad'); showToast('余额不足', `需要 ¥${choice.costMoney}`, 'rose'); return; }
+
+      playTone(choice.isGameOver ? 'bad' : 'click');
+      const deltas = [];
+      let passedFlagCheck = choice.checkFlag ? !!state.flags[choice.checkFlag] : true;
+
+      if (choice.costMoney) { state.money -= choice.costMoney; deltas.push({ label: '余额', val: -choice.costMoney }); }
+      if (choice.moneyDelta) { state.money += choice.moneyDelta; deltas.push({ label: '签字费/奖金', val: choice.moneyDelta }); }
+      if (choice.interviewBonus) {
+        const ib = choice.interviewBonus;
+        if (ib.skill) state.stats.skill = clamp(state.stats.skill + ib.skill, 0, 100);
+        if (ib.influence) state.stats.influence = clamp(state.stats.influence + ib.influence, 0, 100);
+        if (ib.trust) state.stats.trust = clamp(state.stats.trust + ib.trust, 0, 100);
+        if (ib.money) state.money += ib.money;
+        state.interviewBonusNote = ib.note;
+      }
+
+      const activeEffects = passedFlagCheck ? choice.effects : (choice.failEffects || choice.effects);
+      if (scene.onboarded && activeEffects) {
+        for (const [k, v] of Object.entries(activeEffects)) {
+          state.stats[k] = clamp(state.stats[k] + v, 0, 100);
+          const meta = STAT_META.find(m => m.key === k); if (meta) deltas.push({ label: meta.label, val: v });
+        }
+      }
+      deltas.push(...applyContactBoosts(choice.contactBoost));
+
+      if (choice.riskDelta) state.risk = clamp(state.risk + choice.riskDelta, 0, 100);
+      if (choice.mbti) for (const [k, v] of Object.entries(choice.mbti)) state.mbti[k] += v;
+      if (choice.track) for (const [k, v] of Object.entries(choice.track)) state.tracks[k] += v;
+      if (choice.setFlag) state.flags[choice.setFlag] = true;
+      if (choice.setProject) state.project = choice.setProject;
+      if (choice.setProjectKey) state.projectKey = choice.setProjectKey;
+      if (choice.endingBranch) state.endingBranch = choice.endingBranch;
+      if (choice.ach) unlockAchievement(choice.ach);
+      if (choice.achIfFlag && passedFlagCheck) unlockAchievement(choice.achIfFlag);
+
+      if (choice.resultPopup) {
+        const rp = choice.resultPopup;
+        const deltasHtml = deltas.map(d => `<span class="px-2.5 py-1 rounded-full text-xs font-bold border ${d.val > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">${d.label} ${d.val > 0 ? '+' : ''}${d.val}</span>`).join('');
+        openModal(`<div class="space-y-4 text-center"><span class="inline-flex px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">${rp.badge}</span><div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-4xl">${rp.icon}</div><h3 class="text-lg font-extrabold text-slate-900">${rp.title}</h3><p class="text-sm text-slate-600 leading-relaxed text-left bg-slate-50 p-4 rounded-2xl border border-slate-200">${rp.body.replace('x 经理', state.playerName.charAt(0) + '经理')}</p><div class="flex flex-wrap justify-center gap-1.5">${deltasHtml}</div><button id="btn-result-popup-next" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">继续推进 →</button></div>`, false);
+        document.getElementById('btn-result-popup-next').addEventListener('click', () => { playTone('click'); state.sceneId = choice.next; state.pendingFeedback = null; closeModal(); renderAll(); });
+        return;
+      }
+
+      state.pendingFeedback = {
+        feedback: passedFlagCheck ? choice.feedback : (choice.failFeedback || choice.feedback),
+        deltas, next: choice.next, isGameOver: !!choice.isGameOver, gameOverTitle: choice.gameOverTitle, gameOverDesc: choice.gameOverDesc,
+        triggerOnboardingSequence: !!choice.triggerOnboardingSequence, triggerDefenseNotice: !!choice.triggerDefenseNotice,
+        triggerPromoteP1: !!choice.triggerPromoteP1, triggerPromoteP2: !!choice.triggerPromoteP2, triggerPromoteP3: !!choice.triggerPromoteP3, triggerPromoteP4: !!choice.triggerPromoteP4
+      };
+      renderAll();
+    }
+
+    // ===========================
+    // 9. ENDING PREVIEW, REPORTS, MODALS
+    // ===========================
+    function openEndingPreviewPopup() {
+      const end = state.derivedEnding;
+      playTone('good');
+      openModal(`
+        <div class="space-y-4">
+          <span class="inline-flex px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-bold">🌟 十年终章 · 命运揭晓</span>
+          <h3 class="text-xl font-extrabold text-slate-900">${end.title}</h3>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold leading-relaxed">💡 ${end.triggerReason}</div>
+          <p class="text-sm text-slate-600 leading-relaxed">${end.desc}</p>
+          <button id="btn-to-life-q" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">写下人生三问，生成终局海报 →</button>
+        </div>
+      `, false);
+      document.getElementById('btn-to-life-q').addEventListener('click', () => { playTone('click'); closeModal(); renderAll(); });
+    }
+
+    function openMidReportModal(nextSceneId) {
+      const p = computePersonality();
+      const lettersHtml = p.letters.map(ch => {
+        const info = MBTI_LETTER_EXPLAIN[ch] || { name: ch, desc: '' };
+        return `<div class="bg-white/10 rounded-xl p-2.5 text-left"><div class="flex items-center gap-1.5"><span class="w-5 h-5 rounded-md bg-amber-400 text-slate-900 font-black text-xs flex items-center justify-center">${ch}</span><span class="text-xs font-bold text-white">${info.name}</span></div><div class="text-[10px] text-white/75 mt-1 leading-snug">${info.desc}</div></div>`;
+      }).join('');
+      const shareText = `我在《心脏跳动·产品经理模拟器》刚通过抖乐实习转正！初测 PM 职场人格：【${p.code} · ${p.title}】${p.quote} 最适配大厂：${p.company}。`;
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-amber-600">🧬 实习期结束 · PM 职场人格初测卡</span><button type="button" data-close-modal class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button></div>
+        <div class="rounded-2xl overflow-hidden border-2 border-indigo-200 bg-gradient-to-br from-slate-900 via-indigo-950 to-rose-950 text-white p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2"><div><div class="text-[10px] tracking-widest uppercase text-rose-300">HEARTBEAT INTERNSHIP PERSONALITY</div><h3 class="text-xl font-extrabold mt-0.5">${state.playerName} · 实习人格鉴定书</h3></div><div class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/25 text-center shrink-0"><div class="text-[10px] opacity-80">4 维代码</div><div class="text-lg font-black text-amber-300 tracking-wider">${p.code}</div></div></div>
+          <div class="bg-white/10 rounded-xl p-3.5 space-y-1"><div class="text-lg font-extrabold text-amber-300">「${p.title}」</div><p class="text-xs text-white/90 leading-relaxed">${p.quote}</p></div>
+          <div><div class="text-[10px] font-bold uppercase tracking-wider text-rose-200 mb-1.5">这四个字母代表什么？</div><div class="grid grid-cols-2 gap-2">${lettersHtml}</div></div>
+          <div class="grid grid-cols-2 gap-2 text-xs"><div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-white/60">最适配大厂</div><div class="font-bold mt-0.5">${p.company}</div></div><div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-white/60">天克死对头</div><div class="font-bold mt-0.5">${p.nemesis}</div></div></div>
+          <div class="text-[10px] text-slate-300/80 text-center pt-1 border-t border-white/10">* 当前仅基于你实习期 3 个月的表现生成初测画像；继续体验 P1–P4 完整职场生涯，终局将解锁 6 维雷达图与完整版人格报告！</div>
+        </div>
+        <div class="mt-4 flex gap-2"><button id="btn-copy-mid" type="button" class="flex-1 py-2.5 rounded-xl pulse-gradient text-white font-bold text-xs">📋 复制初测晒图文案</button><button id="btn-mid-go" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">进入 P1 正式员工篇 →</button></div>
+      `, false, true);
+
+      document.getElementById('btn-copy-mid').addEventListener('click', () => copyText(shareText));
+      document.getElementById('btn-mid-go').addEventListener('click', () => { state.sceneId = nextSceneId || 's7_p1_probation'; state.pendingFeedback = null; closeModal(); renderAll(); });
+    }
+
+    function openFinalReportModal() {
+      const p = computePersonality();
+      const end = state.derivedEnding || computeEndingFromChoice(false);
+      const lettersRow = p.letters.map(ch => `<span class="px-2 py-0.5 rounded bg-white/10 text-[10px] text-amber-200 font-semibold">${ch}·${(MBTI_LETTER_EXPLAIN[ch]?.name || ch).split(' ')[0]}</span>`).join('');
+      const shareText = `我在《心脏跳动·产品经理模拟器》走完 10 年大厂路，达成结局【${end.title}】！终极 PM 职场人格：【${p.code} · ${p.title}】${p.quote}`;
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3"><span class="text-xs font-bold text-violet-600">🌟 终局揭晓 · 完整版 PM 职场人格报告</span><button type="button" data-close-modal class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button></div>
+        <div class="rounded-3xl overflow-hidden border border-slate-200 bg-slate-900 text-white p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2"><div><div class="text-[10px] tracking-widest uppercase text-rose-400">HEARTBEAT 10-YEAR CAREER REPORT</div><h3 class="text-xl font-extrabold mt-0.5">${state.playerName} · 终局工牌报告</h3><div class="inline-flex mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">${end.title}</div></div><div class="text-right"><div class="text-2xl font-black text-rose-400">${p.code}</div><div class="text-xs font-bold text-white/90">${p.title}</div></div></div>
+          <div class="flex flex-wrap gap-1.5">${lettersRow}</div>
+          <p class="text-xs text-slate-300 leading-relaxed">${end.desc}</p>
+          <div class="rounded-xl bg-white/10 p-2.5 text-[11px] text-amber-200">💡 ${end.triggerReason}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center bg-white/5 rounded-2xl p-3.5">
+            <div class="relative h-52 w-full"><canvas id="final-radar-chart"></canvas></div>
+            <div class="space-y-2 text-xs">
+              <div class="bg-white/10 rounded-xl p-2.5"><div class="text-[10px] text-rose-300 font-bold">毒舌判词</div><div class="text-white/90 mt-0.5 leading-relaxed">${p.quote}</div></div>
+              <div class="grid grid-cols-2 gap-2"><div class="bg-white/10 rounded-xl p-2"><div class="text-[10px] text-slate-400">最佳拍档</div><div class="font-bold text-[11px] mt-0.5">${p.partner}</div></div><div class="bg-white/10 rounded-xl p-2"><div class="text-[10px] text-slate-400">天克死对头</div><div class="font-bold text-[11px] mt-0.5">${p.nemesis}</div></div></div>
+              <div class="bg-white/10 rounded-xl p-2 text-[11px] text-slate-200">成就：<strong>${state.achievements.length}/${Object.keys(ACHIEVEMENTS).length}</strong> · 余额：<strong>¥${state.money.toLocaleString()}</strong></div>
+            </div>
+          </div>
+          <div class="bg-white/5 rounded-2xl p-3.5 space-y-1 text-[11px] border border-white/10"><div class="font-bold text-amber-300 mb-1">✨ 我的人生三问寄语</div><div><span class="text-slate-400">想成为：</span>${state.lifeAnswers.q1}</div><div><span class="text-slate-400">想做成：</span>${state.lifeAnswers.q2}</div><div><span class="text-slate-400">有意义：</span>${state.lifeAnswers.q3}</div></div>
+          <div class="text-[10px] text-slate-400 text-center pt-1">* 此结局由你的关键分岔选择与十年间攒下的人脉关系共同决定，重开尝试不同路线可解锁更多隐藏分支。</div>
+        </div>
+        <div class="mt-4 flex flex-col sm:flex-row gap-2"><button id="btn-copy-final" type="button" class="flex-1 py-2.5 rounded-xl pulse-gradient text-white font-bold text-xs">📋 复制终局炫耀文案</button><button id="btn-play-again" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">再玩一局探索其他结局</button></div>
+      `, true, true);
+
+      const ctx = document.getElementById('final-radar-chart');
+      if (ctx && window.Chart) {
+        radarChartInstance = new Chart(ctx, {
+          type: 'radar',
+          data: { labels: STAT_META.map(m => m.label), datasets: [{ label: '6 维能力', data: STAT_META.map(m => state.stats[m.key]), backgroundColor: 'rgba(255, 59, 92, 0.28)', borderColor: '#ff3b5c', pointBackgroundColor: '#ffffff', borderWidth: 2 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: 'rgba(255,255,255,0.15)' }, angleLines: { color: 'rgba(255,255,255,0.15)' }, pointLabels: { color: '#e2e8f0', font: { size: 11 } } } } }
+        });
+      }
+      document.getElementById('btn-copy-final').addEventListener('click', () => copyText(shareText));
+      document.getElementById('btn-play-again').addEventListener('click', () => { closeModal(); startNewGame(state.playerName, true); });
+    }
+
+    function openPopupOfferModal(offerKey) {
+      const offer = POPUP_OFFERS[offerKey];
+      if (!offer || state.ownedItems.includes(offer.id)) return;
+      playTone('ring');
+      if (offer.type === 'xhs') {
+        openModal(`<div class="space-y-4"><div class="flex items-center justify-between"><span class="inline-flex px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">${offer.badge}</span><span class="text-xs font-semibold text-slate-500">余额 ¥${state.money.toLocaleString()}</span></div><div class="rounded-2xl border border-slate-200 bg-white overflow-hidden"><div class="px-4 py-3 bg-rose-50/70 border-b border-rose-100"><div class="font-extrabold text-sm text-slate-900">${offer.title}</div><div class="text-[11px] text-slate-500 mt-0.5">${offer.author}</div></div><div class="p-4 space-y-3"><p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${offer.body}</p><div class="rounded-xl bg-amber-50 border border-amber-200 p-3 flex items-center justify-between gap-2"><div><div class="text-xs font-bold text-slate-900">${offer.productTitle}</div><div class="text-[11px] text-emerald-700 font-semibold mt-0.5">${offer.benefitText}</div></div><div class="text-base font-black text-rose-600 shrink-0">¥${offer.price}</div></div></div></div><div class="flex gap-2.5"><button id="btn-buy-popup" type="button" class="flex-1 py-2.5 rounded-xl pulse-gradient text-white font-bold text-sm">下单学习！（¥${offer.price}）</button><button id="btn-skip-popup" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">划走</button></div></div>`);
+      } else {
+        openModal(`<div class="space-y-4"><div class="flex items-center justify-between"><span class="inline-flex px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${offer.badge}</span><span class="text-xs font-semibold text-slate-500">余额 ¥${state.money.toLocaleString()}</span></div><div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"><div class="text-xs font-bold text-indigo-600">${offer.channel}</div><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0">${offer.avatar}</div><div><div class="font-bold text-sm text-slate-900">${offer.sender}</div><div class="text-xs text-slate-500 mt-0.5">${offer.benefitText}</div></div></div><p class="text-sm text-slate-700 leading-relaxed pt-1">${offer.pitch}</p></div><div class="flex gap-2.5"><button id="btn-buy-popup" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm">买下来（¥${offer.price}）</button><button id="btn-skip-popup" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">不用了</button></div></div>`);
+      }
+      document.getElementById('btn-buy-popup').addEventListener('click', () => {
+        if (state.money < offer.price) { playTone('bad'); showToast('余额不够', `需要 ¥${offer.price}`, 'rose'); closeModal(); return; }
+        state.money = Math.round((state.money - offer.price) * 10) / 10; state.ownedItems.push(offer.id);
+        for (const [k, v] of Object.entries(offer.effect || {})) state.stats[k] = clamp(state.stats[k] + v, 0, 100);
+        applyContactBoosts(offer.contactBoost); if (offer.grantFlag) state.flags[offer.grantFlag] = true;
+        if (offer.isScam) {
+          playTone('bad'); unlockAchievement('scammed_tool');
+          pushFeed('life', '账单提醒', `花 ¥${offer.price} 买到假神器，纯交智商税了😭`);
+          openModal(`
+            <div class="space-y-4 text-center">
+              <span class="inline-flex px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">💸 糟糕！被坑钱了</span>
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-4xl">🤡</div>
+              <h3 class="text-lg font-extrabold text-slate-900">喜提“大厂智商税”！</h3>
+              <p class="text-sm text-slate-600 leading-relaxed text-left bg-slate-50 p-4 rounded-2xl border border-slate-200">${offer.scamResult}</p>
+              <div class="flex justify-center gap-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200">余额 -${offer.price}</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200">心态 -10</span>
+              </div>
+              <button id="btn-scam-ok" type="button" class="w-full py-3 rounded-xl pulse-gradient text-white font-bold text-sm">认栽了，下次擦亮眼睛</button>
+            </div>
+          `, false);
+          document.getElementById('btn-scam-ok').addEventListener('click', () => { playTone('click'); closeModal(); renderAll(); });
+          return;
+        }
+        else { playTone('good'); showToast('已入手好物', offer.benefitText, 'amber'); pushFeed('life', '账单提醒', `花 ¥${offer.price} 买下好物，状态提升！`); }
+        closeModal(); renderAll();
+      });
+      document.getElementById('btn-skip-popup').addEventListener('click', () => { playTone('click'); closeModal(); });
+    }
+
+    function openWelfareModal() {
+      const itemsHtml = WELFARE_ACTIVITIES.map(w => `<div class="p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between gap-3 hover:bg-slate-50 transition"><div class="flex items-start gap-3"><span class="text-2xl">${w.icon}</span><div><div class="flex items-center gap-2 flex-wrap"><span class="font-bold text-sm text-slate-900">${w.name}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">${w.tag}</span></div><p class="text-xs text-slate-500 mt-0.5">${w.desc}</p></div></div><button type="button" data-welfare="${w.id}" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${w.cost > 0 ? `¥${w.cost}` : '免费去'}</button></div>`).join('');
+      openModal(`<div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-extrabold text-slate-900">☕ 茶水间福利 & 下班回血</h3><p class="text-xs text-slate-500">随时放松回血，防止精力和心态跌破红线</p></div><button type="button" data-close-modal class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button></div><div class="space-y-2.5">${itemsHtml}</div>`, true, true);
+      document.querySelectorAll('[data-welfare]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = WELFARE_ACTIVITIES.find(x => x.id === btn.getAttribute('data-welfare')); if (!w) return;
+          if (state.money < w.cost) { playTone('bad'); showToast('余额不足', `需要 ¥${w.cost}`, 'rose'); return; }
+          state.money -= w.cost; for (const [k, v] of Object.entries(w.effect)) state.stats[k] = clamp(state.stats[k] + v, 0, 100);
+          applyContactBoosts(w.contactBoost); if (w.track) for (const [tk, tv] of Object.entries(w.track)) state.tracks[tk] += tv;
+          playTone('good'); pushFeed('life', '生活动态', `你体验了「${w.name}」，状态回暖不少！`); showToast('回血成功', w.name, 'emerald'); closeModal(); renderAll();
+        });
+      });
+    }
+
+    function openAchievementsModal() {
+      const listHtml = Object.entries(ACHIEVEMENTS).map(([id, a]) => {
+        const unlocked = state.achievements.includes(id);
+        return `<div class="p-3 rounded-2xl border ${unlocked ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50 opacity-65'} flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-xl">${unlocked ? a.icon : '🔒'}</div><div><div class="font-bold text-xs sm:text-sm text-slate-900">${a.name}</div><div class="text-[11px] text-slate-500 mt-0.5">${a.desc}</div></div></div>`;
+      }).join('');
+      openModal(`<div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-extrabold text-slate-900">🏆 奇葩成就图鉴墙</h3><p class="text-xs text-slate-500">已解锁 ${state.achievements.length} / ${Object.keys(ACHIEVEMENTS).length}</p></div><button type="button" data-close-modal class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${listHtml}</div>`, true, true);
+    }
+
+    function openJumpModal() {
+      const btnsHtml = SCENES.map((s, idx) => `<button type="button" data-jump-id="${s.id}" class="text-left p-2.5 rounded-xl border ${state.sceneId === s.id ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'} transition"><div class="text-[10px] font-bold text-indigo-600">${s.chapter}</div><div class="text-xs font-bold text-slate-800 truncate">${idx + 1}. ${s.tag}</div></button>`).join('');
+      openModal(`
+        <div class="flex items-center justify-between mb-4"><div><h3 class="text-lg font-extrabold text-slate-900">📑 审阅模式 · 快捷跳转</h3><p class="text-xs text-slate-500">直达任意阶段（含新增 P3 团队冲突、P4 总监战略与十年分岔）</p></div><button type="button" data-close-modal class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">${btnsHtml}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-200">
+          <button id="jump-ob" type="button" class="py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">看：入职5连窗</button>
+          <button id="jump-mid" type="button" class="py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">看：新版初测卡</button>
+          <button id="jump-pet" type="button" class="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">看：小火苗评测</button>
+          <button id="jump-end" type="button" class="py-2 rounded-xl bg-violet-50 text-violet-800 border border-violet-200 text-xs font-bold">看：终局海报</button>
+        </div>
+      `, true, true);
+
+      document.querySelectorAll('[data-jump-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-jump-id');
+          state.sceneId = targetId; state.pendingFeedback = null;
+          if (targetId !== 's1_interview_1' && targetId !== 's1_interview_2') { state.contacts.mentor_lin.unlocked = true; state.contacts.dev_zhou.unlocked = true; state.contacts.ui_susu.unlocked = true; }
+          if (targetId === 's7_p1_probation' || targetId.startsWith('s8') || targetId.startsWith('s9') || targetId.startsWith('s10') || targetId === 's11_year10_branch') state.contacts.boss_coffee.unlocked = true;
+          if (targetId.startsWith('s9') || targetId.startsWith('s10') || targetId === 's11_year10_branch') state.contacts.intern_yu.unlocked = true;
+          playTone('click'); closeModal(); renderAll();
+        });
+      });
+      document.getElementById('jump-ob').addEventListener('click', () => runOnboardingSequence(0));
+      document.getElementById('jump-mid').addEventListener('click', () => openMidReportModal('s7_p1_probation'));
+      document.getElementById('jump-pet').addEventListener('click', () => openPetReviewPopup());
+      document.getElementById('jump-end').addEventListener('click', () => {
+        state.endingBranch = state.endingBranch || 'ceo';
+        state.derivedEnding = computeEndingFromChoice(false);
+        state.lifeAnswers = { q1: '自由清醒的人', q2: '做出一款真正帮到普通人的好产品', q3: '创造真实连接，好好爱身边的人' };
+        openFinalReportModal();
+      });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast('已复制分享文案', '快去晒出你的 PM 人格吧！', 'emerald')).catch(() => fallbackCopy(text));
+      else fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('已复制分享文案', '快去晒出你的 PM 人格吧！', 'emerald'); } catch (e) {}
+      ta.remove();
+    }
+
+    // ===========================
+    // 10. BOOTSTRAP & LISTENERS
+    // ===========================
+    function startNewGame(name, showEmailPopup = true) {
+      state = createInitialState(name);
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('game-workspace').classList.remove('hidden');
+      renderAll();
+      if (showEmailPopup) openInterviewEmailPopup();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-start-game').addEventListener('click', () => { playTone('click'); startNewGame(document.getElementById('player-name-input').value.trim() || '林小满', true); });
+      document.getElementById('btn-sound').addEventListener('click', (e) => { soundEnabled = !soundEnabled; e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇'; if (soundEnabled) playTone('click'); });
+      document.getElementById('btn-restart-top').addEventListener('click', () => { playTone('click'); if (state) startNewGame(state.playerName, true); });
+      document.getElementById('btn-achievements').addEventListener('click', () => { if (state) { playTone('click'); openAchievementsModal(); } });
+      document.getElementById('btn-jump').addEventListener('click', () => { if (!state) startNewGame(document.getElementById('player-name-input').value.trim() || '林小满', false); playTone('click'); openJumpModal(); });
+      document.getElementById('btn-open-welfare').addEventListener('click', () => { if (state) { playTone('click'); openWelfareModal(); } });
+      document.getElementById('tab-work-app').addEventListener('click', () => { if (!state) return; state.activeAppTab = 'work'; playTone('click'); renderMessenger(); });
+      document.getElementById('tab-life-app').addEventListener('click', () => { if (!state) return; state.activeAppTab = 'life'; playTone('click'); renderMessenger(); });
+      document.getElementById('modal-overlay').addEventListener('click', (e) => { if (e.target.id === 'modal-overlay' && e.target.dataset.allowClose === '1') closeModal(); });
+    });
+  </script>
+</body>
+</html>

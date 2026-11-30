@@ -1,7 +1,7 @@
 # 协作流程
 
 1. 仓库所有者在 GitHub Settings → Collaborators 中邀请伙伴，各自使用自己的账号。
-2. 每个人 clone 仓库，在 Codex 中打开自己的本地目录。
+2. 每个人 clone 仓库，使用自己习惯的 AI 工具或编辑器打开本地目录，并阅读 README.md、CONTRIBUTING.md 和 AGENTS.md。
 3. 每项需求先建 Issue，写清目标、负责人和验收条件。
 4. 开工前更新 main，再创建功能分支，例如 `feat/onboarding` 或 `fix/score`。
 
@@ -17,4 +17,4 @@ git switch -c feat/onboarding
 
 目前逻辑集中在 index.html，同一时间尽量由一人修改同一区域；另一人可负责需求、测试或不同区域。后续可逐步拆分样式、脚本与剧情数据。
 
-GitHub 同步代码与文档。关键决策、验收结果应写进 Issue、PR 或仓库文档，让其他人的 Codex 能获取上下文。
+GitHub 同步代码与文档。关键决策、验收结果应写进 Issue、PR 或仓库文档，方便其他成员及其使用的 AI 工具获取上下文。AI 对话中的重要结论需要主动整理到这些共享位置。

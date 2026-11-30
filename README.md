@@ -12,9 +12,9 @@ python3 -m http.server 8000
 
 浏览器打开 http://localhost:8000 。无需 npm 安装或构建；Tailwind、Chart.js 和字体依赖外部 CDN，需要联网。
 
-## 在 Codex 迭代
+## 继续开发
 
-将本仓库目录作为 Codex 项目打开。描述本次目标、预期效果与验收条件，让 Codex 修改并验证后提交。团队约定见 AGENTS.md 和 CONTRIBUTING.md。
+团队成员可以使用各自习惯的 AI 工具或编辑器，在自己的本地仓库中开发。通过 GitHub 的 Issue、分支和 Pull Request 同步需求、代码和验收结果，无需使用相同的 AI。协作流程见 CONTRIBUTING.md；项目约定见 AGENTS.md，使用不同工具时也应阅读并遵循这些约定。
 
 ## 当前结构
 

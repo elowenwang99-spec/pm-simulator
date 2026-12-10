@@ -3,112 +3,3159 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>心脏跳动 · 产品经理模拟器</title>
-<link rel="stylesheet" href="./style.css" />
+<title>心脏跳动 - 飞书（产品经理模拟器）</title>
+<style>
+  :root {
+    --bg-app: #f5f6f7;
+    --bg-rail: #f0f2f5;
+    --bg-white: #ffffff;
+    --border: #e5e6eb;
+    --text-main: #1f2329;
+    --text-sub: #646a73;
+    --text-muted: #8f959e;
+    --brand: #3370ff;
+    --brand-soft: #e8f1ff;
+    --brand-hover: #245bdb;
+    --green: #00b42a;
+    --green-soft: #e8ffea;
+    --orange: #ff7d00;
+    --orange-soft: #fff7e8;
+    --red: #f53f3f;
+    --red-soft: #ffece8;
+    --shadow-win: 0 20px 60px rgba(15, 23, 42, 0.16);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #e9eef7 0%, #f4f5f8 50%, #e7edf8 100%);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.5s ease;
+  }
+  body.night-mode {
+    background: linear-gradient(135deg, #161b26 0%, #1d2433 100%);
+  }
+  body.midnight-mode {
+    background: radial-gradient(circle at top, #181c2b 0%, #090b10 100%);
+  }
+
+  /* macOS App Shell */
+  .app-shell {
+    width: min(1380px, 97vw);
+    height: min(860px, 94vh);
+    background: var(--bg-white);
+    border-radius: 14px;
+    border: 1px solid rgba(31, 35, 41, 0.12);
+    box-shadow: var(--shadow-win);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.4s ease;
+  }
+  body.night-mode .app-shell {
+    border-color: rgba(255,255,255,0.12);
+  }
+  body.midnight-mode .app-shell {
+    background: #141821;
+    color: #e2e8f0;
+    border-color: #2a3142;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.75);
+  }
+
+  /* Top macOS Titlebar + Single Clock Source */
+  .titlebar {
+    height: 44px;
+    background: #f5f6f7;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    user-select: none;
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  body.night-mode .titlebar {
+    background: #1f2533;
+    color: #e5e7eb;
+    border-bottom-color: #2e3648;
+  }
+  body.midnight-mode .titlebar {
+    background: #0d1017;
+    color: #cbd5e1;
+    border-bottom-color: #232938;
+  }
+  .title-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .traffic-lights { display: flex; gap: 7px; }
+  .dot-btn { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-red { background: #ff5f56; }
+  .dot-yellow { background: #ffbd2e; }
+  .dot-green { background: #27c93f; }
+  .app-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Clock Capsule & Time Preview */
+  .title-right { display: flex; align-items: center; gap: 10px; font-size: 12px; flex-wrap: nowrap; }
+  .clock-capsule {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-weight: 500;
+    transition: all 0.25s;
+  }
+  body.night-mode .clock-capsule, body.midnight-mode .clock-capsule {
+    background: #232a3b;
+    border-color: #364159;
+    color: #e2e8f0;
+  }
+  .clock-capsule.previewing {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 2px rgba(51, 112, 255, 0.22);
+    background: #eef4ff;
+    color: var(--brand);
+  }
+  .slot-pills { display: flex; gap: 4px; }
+  .slot-pill {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .slot-pill.active {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 600;
+  }
+  .slot-pill.preview-target {
+    background: #ff7d00;
+    color: #fff;
+    animation: pulseGlow 0.9s infinite;
+  }
+  .ddl-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--orange-soft);
+    color: #b45309;
+    border: 1px solid #ffd591;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .stage-badge {
+    background: var(--brand-soft);
+    color: var(--brand);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+  .icon-chip-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-white);
+    color: var(--text-sub);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-chip-btn:hover { background: #eef1f6; color: var(--text-main); }
+
+  /* Main 4-Column Workspace */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+  }
+
+  /* Col 1: Left Navigation Rail */
+  .nav-rail {
+    width: 176px;
+    background: var(--bg-rail);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 10px;
+    flex-shrink: 0;
+    user-select: none;
+    position: relative;
+  }
+  body.midnight-mode .nav-rail {
+    background: #10141d;
+    border-right-color: #232938;
+  }
+  .profile-card {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .profile-card:hover { background: rgba(51, 112, 255, 0.08); }
+  .profile-card.urgent-glow {
+    animation: urgentRing 0.8s infinite;
+    background: #fff1f0;
+    border: 1px solid var(--red);
+  }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+    position: relative;
+    background: #e8f1ff;
+    color: var(--brand);
+  }
+  .avatar.sm { width: 32px; height: 32px; font-size: 15px; }
+  .avatar.lg { width: 48px; height: 48px; font-size: 24px; }
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+  }
+  .profile-meta { min-width: 0; flex: 1; }
+  .profile-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile-role { font-size: 11px; color: var(--text-sub); }
+  .profile-status-line {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin: 4px 8px 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .dept-tag {
+    display: inline-block;
+    margin: 0 8px 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #e5e8ef;
+    color: #4e5969;
+    font-size: 10.5px;
+  }
+
+  .rail-action-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .rail-mini-btn {
+    flex: 1;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-white);
+    color: var(--text-main);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.15s;
+  }
+  .rail-mini-btn:hover { border-color: var(--brand); color: var(--brand); }
+
+  .nav-list { display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-main);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s;
+  }
+  body.midnight-mode .nav-item { color: #cbd5e1; }
+  .nav-item:hover { background: rgba(31,35,41,0.06); }
+  .nav-item.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .nav-item.locked { opacity: 0.45; cursor: not-allowed; }
+  .nav-badge {
+    margin-left: auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-red-dot {
+    margin-left: auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 3px rgba(245, 63, 63, 0.22);
+    animation: pulseGlow 1.2s infinite;
+  }
+
+  .probation-card {
+    margin-top: 8px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+  body.midnight-mode .probation-card {
+    background: #171c28;
+    border-color: #293246;
+    color: #94a3b8;
+  }
+  .probation-card strong { display: block; color: var(--text-main); font-size: 12px; margin-bottom: 3px; }
+  body.midnight-mode .probation-card strong { color: #e2e8f0; }
+
+  /* Quick + Popover Menu (Wireframe 10 items) */
+  .plus-menu {
+    position: absolute;
+    left: 170px;
+    top: 120px;
+    width: 196px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.14);
+    padding: 6px;
+    z-index: 80;
+    display: none;
+  }
+  .plus-menu.open { display: block; }
+  .plus-menu-item {
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .plus-menu-item:hover { background: var(--bg-rail); color: var(--brand); }
+
+  /* Col 2: Conversation List */
+  .chat-list-pane {
+    width: 258px;
+    background: #fafbfc;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  body.midnight-mode .chat-list-pane {
+    background: #131823;
+    border-right-color: #232938;
+  }
+  .pane-search {
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pane-search input {
+    width: 100%;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    background: var(--bg-white);
+    outline: none;
+  }
+  .pane-search input:focus { border-color: var(--brand); }
+  .pane-tabs {
+    display: flex;
+    gap: 12px;
+    padding: 8px 14px 6px;
+    font-size: 12px;
+    color: var(--text-sub);
+    border-bottom: 1px solid var(--border);
+  }
+  .pane-tab { cursor: pointer; padding-bottom: 3px; }
+  .pane-tab.active { color: var(--brand); font-weight: 600; border-bottom: 2px solid var(--brand); }
+
+  .pinned-bar {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #f5f7fa;
+  }
+  .pinned-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    font-size: 10.5px;
+    color: var(--text-sub);
+    width: 48px;
+    text-align: center;
+  }
+  .pinned-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48px; }
+
+  .conv-scroll { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .conv-item {
+    display: flex;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    align-items: center;
+    transition: background 0.12s;
+    position: relative;
+  }
+  .conv-item:hover { background: #eef1f6; }
+  .conv-item.active { background: var(--brand-soft); }
+  body.midnight-mode .conv-item:hover { background: #1d2434; }
+  body.midnight-mode .conv-item.active { background: #21304d; }
+  .conv-item.chase-alert {
+    background: #fff1f0;
+    border: 1px solid var(--red);
+    animation: urgentRing 0.7s infinite;
+  }
+  .conv-body { flex: 1; min-width: 0; }
+  .conv-top { display: flex; align-items: center; gap: 5px; margin-bottom: 2px; }
+  .conv-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-status-pill {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #eef1f6;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+  .conv-preview { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-unread {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand);
+    flex-shrink: 0;
+  }
+
+  /* Col 3: Center Main View */
+  .center-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg-white);
+    position: relative;
+  }
+  body.midnight-mode .center-pane { background: #141821; }
+
+  .chat-header {
+    height: 54px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  body.midnight-mode .chat-header { border-bottom-color: #232938; }
+  .chat-header-left { display: flex; align-items: center; gap: 10px; }
+  .chat-header-title { font-size: 15px; font-weight: 600; }
+  .chat-header-sub { font-size: 11.5px; color: var(--text-sub); padding: 2px 7px; border-radius: 999px; background: #f2f3f5; }
+  .chat-header-tools { display: flex; align-items: center; gap: 6px; }
+  .tool-icon-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-sub);
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tool-icon-btn:hover { background: var(--bg-rail); color: var(--text-main); }
+  .tool-icon-btn.active { background: var(--brand-soft); color: var(--brand); border-color: #bcd3ff; }
+
+  .group-banner {
+    background: #f5f8ff;
+    border-bottom: 1px solid #dbe7ff;
+    padding: 7px 16px;
+    font-size: 12px;
+    color: #25468d;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Message Stream */
+  .msg-stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .msg-time-divider {
+    align-self: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: #f2f3f5;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  body.midnight-mode .msg-time-divider { background: #1e2536; color: #94a3b8; }
+
+  .msg-row {
+    display: flex;
+    gap: 10px;
+    max-width: 82%;
+    align-items: flex-start;
+  }
+  .msg-row.me { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-content { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .msg-row.me .msg-content { align-items: flex-end; }
+  .msg-sender { font-size: 11.5px; color: var(--text-sub); display: flex; gap: 6px; align-items: center; }
+  .msg-bubble {
+    background: #f2f3f5;
+    color: var(--text-main);
+    padding: 10px 13px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    line-height: 1.58;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  body.midnight-mode .msg-bubble { background: #1f2636; color: #e2e8f0; }
+  .msg-row.me .msg-bubble {
+    background: #dce8ff;
+    color: #16233d;
+  }
+  body.midnight-mode .msg-row.me .msg-bubble { background: #264173; color: #eef4ff; }
+
+  /* Rich Cards in Chat */
+  .doc-card {
+    background: #fff;
+    border: 1px solid #d9e2f2;
+    border-left: 4px solid var(--brand);
+    border-radius: 10px;
+    padding: 11px 13px;
+    width: 300px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .doc-card:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(51,112,255,0.12); }
+  .doc-card-title { font-size: 13px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .doc-card-meta { font-size: 11.5px; color: var(--text-sub); }
+  .doc-card-tag {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 500;
+  }
+  .doc-card-tag.good { background: var(--green-soft); color: #008026; }
+  .doc-card-tag.warn { background: var(--orange-soft); color: #b45309; }
+
+  .hr-card {
+    background: #fff5f5;
+    border: 1px solid #ffa39e;
+    border-left: 4px solid var(--red);
+    border-radius: 10px;
+    padding: 12px 14px;
+    width: 330px;
+    color: #5c1616;
+  }
+  .hr-card h4 { font-size: 13.5px; color: var(--red); margin-bottom: 6px; }
+  .hr-card p { font-size: 12.5px; line-height: 1.55; }
+
+  /* Stage Status Tracker & Action Chips Bar */
+  .action-bar {
+    border-top: 1px solid var(--border);
+    background: #fafbfc;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  body.midnight-mode .action-bar { background: #10141e; border-top-color: #232938; }
+  .action-btn {
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid #cfd6e4;
+    background: #fff;
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .action-btn:hover { border-color: var(--brand); color: var(--brand); background: #f2f7ff; }
+  .action-btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .action-btn.primary:hover { background: var(--brand-hover); }
+  .action-btn.success { background: #00b42a; color: #fff; border-color: #00b42a; }
+  .action-btn.warn { background: #fff7e8; color: #b45309; border-color: #ffd591; }
+  .action-btn.danger { background: #fff1f0; color: #cf1322; border-color: #ffa39e; }
+  .time-chip {
+    font-size: 10.5px;
+    background: rgba(0,0,0,0.07);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .action-btn.primary .time-chip { background: rgba(255,255,255,0.22); }
+
+  .progress-pills {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 2px;
+  }
+  .p-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef1f6;
+    color: var(--text-sub);
+  }
+  .p-pill.done { background: var(--green-soft); color: #008026; font-weight: 600; }
+
+  /* Composer */
+  .composer {
+    border-top: 1px solid var(--border);
+    padding: 8px 14px 10px;
+    background: var(--bg-white);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: height 0.2s;
+  }
+  body.midnight-mode .composer { background: #141821; border-top-color: #232938; }
+  .composer.expanded { height: 220px; }
+  .composer-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-sub);
+    font-size: 13px;
+  }
+  .composer-tool { cursor: pointer; padding: 2px 5px; border-radius: 4px; }
+  .composer-tool:hover { background: var(--bg-rail); color: var(--brand); }
+  .composer-input-row { display: flex; gap: 8px; align-items: flex-end; flex: 1; }
+  .composer textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: inherit;
+    font-size: 13.5px;
+    min-height: 44px;
+    max-height: 150px;
+    background: transparent;
+    color: inherit;
+    line-height: 1.5;
+  }
+  .send-btn {
+    padding: 7px 16px;
+    border-radius: 7px;
+    border: none;
+    background: var(--brand);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--brand-hover); }
+  .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Col 4: Right-Side Closable Cloud Doc Drawer */
+  .doc-drawer {
+    width: 340px;
+    border-left: 1px solid var(--border);
+    background: #fcfcfd;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.25s ease;
+  }
+  .doc-drawer.hidden { display: none; }
+  .doc-drawer.wide { width: 520px; }
+  body.midnight-mode .doc-drawer { background: #111520; border-left-color: #232938; }
+  .drawer-header {
+    height: 54px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-title { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .drawer-body h3 { font-size: 15px; margin-bottom: 10px; color: var(--text-main); }
+  body.midnight-mode .drawer-body h3 { color: #f1f5f9; }
+  .drawer-body h4 { font-size: 13px; margin: 12px 0 5px; color: var(--brand); }
+  .drawer-body ul { padding-left: 18px; margin-bottom: 8px; }
+  .drawer-box {
+    background: #f3f6fc;
+    border: 1px solid #dbe6fa;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-size: 12.5px;
+  }
+  body.midnight-mode .drawer-box { background: #1b2234; border-color: #2e3b59; }
+
+  /* Signature Canvas */
+  .sig-pad-wrap {
+    margin-top: 12px;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    background: #fff;
+    padding: 8px;
+    text-align: center;
+  }
+  #sigCanvas {
+    width: 100%;
+    height: 110px;
+    cursor: crosshair;
+    display: block;
+    background: #fafcff;
+    border-radius: 6px;
+  }
+
+  /* Secondary Views (Calendar, Docs Library, Forum, Contacts, Workbench, Meetings) */
+  .subview {
+    flex: 1;
+    padding: 20px 24px;
+    overflow-y: auto;
+    background: var(--bg-white);
+  }
+  body.midnight-mode .subview { background: #141821; }
+  .subview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .subview-header h2 { font-size: 17px; }
+
+  /* Calendar Grid */
+  .cal-switcher { display: flex; gap: 8px; margin-bottom: 14px; }
+  .cal-person-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .cal-person-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .cal-day-col {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 280px;
+    background: #fafbfc;
+  }
+  .cal-day-title { font-size: 12.5px; font-weight: 600; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .cal-event {
+    background: var(--brand-soft);
+    border-left: 3px solid var(--brand);
+    border-radius: 6px;
+    padding: 7px 8px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .cal-event.secret {
+    background: #fff2e8;
+    border-left-color: #ff7d00;
+  }
+  .cal-event strong { display: block; margin-bottom: 2px; }
+
+  /* Forum (心脏圈) */
+  .forum-post {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .forum-post.hot { border-color: #ffd591; background: #fffdf8; }
+  .forum-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #ffece8;
+    color: var(--red);
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .forum-post h4 { font-size: 14px; margin: 6px 0; }
+  .forum-post p { font-size: 12.8px; color: var(--text-sub); line-height: 1.65; }
+
+  /* Fullscreen Overlays (Activation, Video Meeting, VHS Rewind, Insight Card, SMTI Poster, Modals) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .overlay.hidden { display: none; }
+  .modal-card {
+    background: #fff;
+    border-radius: 16px;
+    width: min(460px, 92vw);
+    padding: 24px 26px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+    color: var(--text-main);
+  }
+  .avatar-picker { display: flex; gap: 10px; margin: 10px 0 16px; flex-wrap: wrap; }
+  .avatar-opt {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: #f2f4f8;
+    font-size: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .avatar-opt.selected { border-color: var(--brand); background: var(--brand-soft); }
+
+  /* Video Meeting Overlay (Stage 3) */
+  .meeting-overlay {
+    position: absolute;
+    inset: 0;
+    background: #14171f;
+    color: #fff;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 22px;
+  }
+  .meeting-overlay.hidden { display: none; }
+  .meeting-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .video-tile {
+    background: #222733;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+  }
+  .video-tile.left-call { opacity: 0.28; filter: grayscale(1); }
+  .video-tile.speaking { border-color: #27c93f; box-shadow: 0 0 20px rgba(39, 201, 63, 0.28); }
+  .video-tile.danger-speak { border-color: var(--red); box-shadow: 0 0 24px rgba(245, 63, 63, 0.45); animation: pulseGlow 0.6s infinite; }
+  .meeting-subtitle {
+    background: rgba(0,0,0,0.68);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .countdown-bar-wrap {
+    height: 8px;
+    background: rgba(255,255,255,0.16);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .countdown-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff7d00, #f53f3f);
+    width: 100%;
+    transition: width 0.1s linear;
+  }
+
+  /* VHS Rewind Effect */
+  .vhs-overlay {
+    position: fixed;
+    inset: 0;
+    background: #0b0e14;
+    color: #fff;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-family: monospace;
+  }
+  .vhs-overlay.hidden { display: none; }
+  .vhs-scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 5px);
+    pointer-events: none;
+  }
+  .vhs-glitch {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #ff4d4f;
+    text-shadow: -3px 0 #00e5ff, 3px 0 #ff2a85;
+    animation: glitchShake 0.18s infinite;
+  }
+
+  /* Time Transition Toast */
+  .time-toast {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(4px);
+    z-index: 160;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  body.midnight-mode .time-toast { background: rgba(12,16,24,0.9); color: #fff; }
+  .time-toast.hidden { display: none; }
+
+  /* SMTI Poster */
+  .smti-poster {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+    border-radius: 18px;
+    width: min(560px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px 28px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.3);
+    border: 1px solid #d6e4ff;
+  }
+  .smti-code-box {
+    background: linear-gradient(135deg, #1d4ed8 0%, #3370ff 60%, #4f46e5 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    position: relative;
+  }
+  .smti-big-code { font-size: 46px; font-weight: 900; letter-spacing: 6px; line-height: 1.05; }
+  .smti-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .smti-stat {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .smti-stat b { display: block; font-size: 18px; color: var(--brand); }
+  .smti-stat span { font-size: 11px; color: var(--text-sub); }
+
+  /* Chase Banner */
+  .chase-banner {
+    background: #fff1f0;
+    border-bottom: 1px solid #ffa39e;
+    color: #cf1322;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  @keyframes urgentRing {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 63, 63, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(245, 63, 63, 0); }
+  }
+  @keyframes glitchShake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 1px); }
+    50% { transform: translate(2px, -1px); }
+    75% { transform: translate(-1px, -2px); }
+    100% { transform: translate(1px, 2px); }
+  }
+</style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="brand-wrap">
-    <div class="brand-logo">心</div>
-    <div>
-      <div class="brand-name">心脏跳动 · 校招入职系统</div>
-      <div class="brand-sub" id="topSub">抖乐事业群 · 社交与增长部</div>
+<!-- Screen 0: Activation Modal -->
+<div id="activationOverlay" class="overlay">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <div style="width:36px;height:36px;border-radius:9px;background:#3370ff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;">飞</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;">欢迎加入「心脏跳动」</div>
+        <div style="font-size:12px;color:#646a73;">请激活你的企业飞书账号 · 开启 3 个月产品经理试用期</div>
+      </div>
     </div>
-  </div>
-
-  <!-- Explicit Daily Clock Flow -->
-  <div id="dayStrip" class="day-strip" style="display:none;">
-    <span class="ds-seg" data-p="morning">10:00 上午</span>
-    <span class="ds-seg" data-p="lunch">12:00 午休</span>
-    <span class="ds-seg" data-p="afternoon">14:00 下午</span>
-    <span class="ds-seg" data-p="overtime">19:30 加班</span>
-  </div>
-
-  <div class="top-right">
-    <span id="datePill" class="date-pill">2026年6月</span>
-    <button id="btnAch" class="ach-chip">🏆 <span id="achCount">0/7</span></button>
-    <button id="btnSound" class="icon-btn">音效：开</button>
-  </div>
-</header>
-
-<div id="achToast" class="ach-toast"></div>
-<div id="timeBanner" class="time-banner"></div>
-<div id="commPopup" class="comm-popup">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-    <strong id="cpSender" style="font-size:13px;">新消息</strong>
-    <span id="cpTag" style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;background:#eff6ff;color:#2563eb;">飞鼠</span>
-  </div>
-  <div id="cpText" style="font-size:12.5px;line-height:1.45;opacity:0.9;"></div>
-</div>
-<main id="app" class="main-wrap"></main>
-
-<!-- Tea Room / Lunch Nap Modal -->
-<div id="pantryModal" class="modal-bg">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-      <strong style="font-size:17px;">☕ 离开工位 · 休息与社交</strong>
-      <button id="closePantry" class="btn-ghost" style="padding:5px 11px;">关闭</button>
+    <label style="font-size:12.5px;font-weight:600;">1. 选择工牌头像</label>
+    <div class="avatar-picker" id="avatarPicker"></div>
+    <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:6px;">2. 输入花名 / 昵称</label>
+    <input id="nicknameInput" type="text" value="张小萌" maxlength="12"
+      style="width:100%;height:38px;border:1px solid #d0d5dd;border-radius:8px;padding:0 12px;font-size:13.5px;margin-bottom:14px;outline:none;" />
+    <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:6px;">3. 性别</label>
+    <div style="display:flex;gap:8px;margin-bottom:18px;">
+      <button type="button" class="action-btn primary" id="genderF" onclick="selectGender('女')">女</button>
+      <button type="button" class="action-btn" id="genderM" onclick="selectGender('男')">男</button>
+      <button type="button" class="action-btn" id="genderX" onclick="selectGender('保密')">保密</button>
     </div>
-    <div id="pantrySub" style="font-size:12.5px;color:var(--ink-2);margin-bottom:14px;"></div>
-    <div id="pantryList" style="display:flex;flex-direction:column;gap:9px;"></div>
+    <button type="button" class="send-btn" style="width:100%;height:40px;font-size:14px;" onclick="activateAccount()">激活账号并进入飞书工作台</button>
   </div>
 </div>
 
-<!-- Colleague Signature Modal -->
-<div id="sigModal" class="modal-bg">
-  <div class="modal-box" style="max-width:400px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong id="sigName" style="font-size:16px;">同事名片</strong>
-      <button id="closeSig" class="btn-ghost" style="padding:4px 10px;">关闭</button>
+<!-- Main macOS Feishu Window -->
+<div class="app-shell" id="appShell">
+  <div class="titlebar">
+    <div class="title-left">
+      <div class="traffic-lights">
+        <span class="dot-btn dot-red"></span>
+        <span class="dot-btn dot-yellow"></span>
+        <span class="dot-btn dot-green"></span>
+      </div>
+      <div class="app-title">心脏跳动 - 飞书（产品经理模拟器）</div>
     </div>
-    <div id="sigRole" style="font-size:12.5px;color:#4f46e5;font-weight:700;margin-bottom:8px;"></div>
-    <div id="sigQuote" style="padding:12px 14px;border-radius:12px;background:#f8fafc;border:1px solid var(--border);font-size:13.5px;line-height:1.55;"></div>
+    <div class="title-right">
+      <div class="clock-capsule" id="clockCapsule">
+        <span id="clockText">试用期第1周 · 周一 09:30</span>
+        <div class="slot-pills">
+          <span class="slot-pill active" id="slotAM">☀️上午</span>
+          <span class="slot-pill" id="slotPM">🌤️下午</span>
+          <span class="slot-pill" id="slotEV">🌙晚间</span>
+        </div>
+      </div>
+      <div class="ddl-badge" id="ddlBadge">⏰ 入职打卡中</div>
+      <div class="stage-badge" id="stageBadge">序幕 · 入职引导</div>
+      <button class="icon-chip-btn" onclick="openSettingsModal()">⚙️ AI/设置</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Col 1: Left Navigation Rail -->
+    <aside class="nav-rail">
+      <div class="profile-card" id="profileCardBtn" onclick="openProfileModal()" title="点击查看名片与切换状态">
+        <div class="avatar" id="myAvatarDisplay">
+          <span>🧑‍💻</span>
+          <span class="status-dot" id="myStatusDot" style="background:#00b42a;"></span>
+        </div>
+        <div class="profile-meta">
+          <div class="profile-name" id="myNameDisplay">张小萌</div>
+          <div class="profile-role">产品经理-试用期</div>
+        </div>
+      </div>
+      <div class="profile-status-line" onclick="openProfileModal()">
+        <span id="myStatusText">🟢 正在努力上班</span>
+      </div>
+      <div class="dept-tag">社交产品部 · 心跳搭子</div>
+
+      <div class="rail-action-row">
+        <button class="rail-mini-btn" onclick="openSearchModal()">🔍 搜索</button>
+        <button class="rail-mini-btn" onclick="togglePlusMenu(event)">➕ 新建</button>
+      </div>
+
+      <!-- 10-item Quick Menu from Wireframe -->
+      <div class="plus-menu" id="plusMenu">
+        <div class="plus-menu-item" onclick="quickToast('当前阶段无需自建群组')">👥 创建群组</div>
+        <div class="plus-menu-item" onclick="quickToast('仅 HR 权限可添加企业成员')">👤 添加企业成员</div>
+        <div class="plus-menu-item" onclick="quickToast('外部联系人权限试用期未开通')">🌐 添加外部联系人</div>
+        <div class="plus-menu-item" onclick="switchNav('docs');closePlusMenu()">📄 创建文档</div>
+        <div class="plus-menu-item" onclick="quickToast('飞书妙记已就绪，开会时自动开启')">🎙️ 开始录音转写</div>
+        <div class="plus-menu-item" onclick="quickToast('多维表格将在后续关卡解锁')">📊 创建多维表格</div>
+        <div class="plus-menu-item" onclick="quickToast('调研问卷模板已保存在云文档')">📋 创建问卷</div>
+        <div class="plus-menu-item" onclick="quickToast('未检测到附近会议室投屏码')">📺 会议室投屏</div>
+        <div class="plus-menu-item" onclick="switchNav('meetings');closePlusMenu()">🎥 发起视频会议</div>
+        <div class="plus-menu-item" onclick="switchNav('meetings');closePlusMenu()">➕ 加入视频会议</div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <div class="nav-item active" data-nav="messages" onclick="switchNav('messages')">💬 消息 <span class="nav-badge" id="msgBadge" style="display:none">1</span></div>
+        <div class="nav-item" data-nav="bot" onclick="jumpToBot()">🤖 工作助手</div>
+        <div class="nav-item" data-nav="calendar" id="navCalendar" onclick="switchNav('calendar')">📅 日历 <span class="nav-red-dot" id="calDot" style="display:none"></span></div>
+        <div class="nav-item" data-nav="docs" id="navDocs" onclick="switchNav('docs')">📄 文档 <span class="nav-red-dot" id="docDot" style="display:none"></span></div>
+        <div class="nav-item" data-nav="meetings" onclick="switchNav('meetings')">🎥 会议</div>
+        <div class="nav-item" data-nav="workbench" onclick="switchNav('workbench')">🧩 工作台</div>
+        <div class="nav-item" data-nav="contacts" onclick="switchNav('contacts')">👥 通讯录</div>
+        <div class="nav-item locked" data-nav="forum" id="navForum" onclick="switchNav('forum')">🔥 心脏圈 <span class="nav-red-dot" id="forumDot" style="display:none"></span></div>
+      </nav>
+
+      <div class="probation-card">
+        <strong id="probationTitle">试用期档案 · 第1/3月</strong>
+        <div id="probationMeta">已悟规则：0 / 10 · 回溯：0 次</div>
+      </div>
+    </aside>
+
+    <!-- Col 2: Conversation List Pane -->
+    <section class="chat-list-pane" id="chatListPane">
+      <div class="pane-search">
+        <input id="convSearchInput" type="text" placeholder="搜索消息和联系人" oninput="renderConvList()" />
+      </div>
+      <div class="pane-tabs">
+        <span class="pane-tab active" id="tabAll" onclick="setConvFilter('all')">全部</span>
+        <span class="pane-tab" id="tabUnread" onclick="setConvFilter('unread')">未读</span>
+        <span class="pane-tab" id="tabPinned" onclick="setConvFilter('pinned')">置顶</span>
+      </div>
+      <div class="pinned-bar" id="pinnedBar" style="display:none;"></div>
+      <div class="conv-scroll" id="convScroll"></div>
+    </section>
+
+    <!-- Col 3: Center Main View (Chat OR Subview) -->
+    <main class="center-pane" id="centerPane">
+      <!-- Chat View -->
+      <div id="chatView" style="display:flex;flex-direction:column;height:100%;">
+        <div class="chase-banner" id="chaseBanner" style="display:none;">
+          <span id="chaseBannerText">⚠️ 运营-阿杰正在输入，即将发起语音通话追杀！快点击左上角头像切换状态躲避！</span>
+          <span id="chaseTimerText">6.0s</span>
+        </div>
+        <div class="chat-header">
+          <div class="chat-header-left">
+            <div class="avatar sm" id="activeChatAvatar">🤖</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="chat-header-title" id="activeChatName">入职小助手</span>
+                <span class="chat-header-sub" id="activeChatStatus">机器人</span>
+              </div>
+            </div>
+          </div>
+          <div class="chat-header-tools">
+            <button class="tool-icon-btn" onclick="openSearchModal()" title="搜索聊天记录">🔍</button>
+            <button class="tool-icon-btn" onclick="quickToast('大厂铁律：能打字对齐的尽量别突然打语音')" title="语音通话">📞</button>
+            <button class="tool-icon-btn active" id="toggleDocBtn" onclick="toggleDocDrawer()" title="打开/关闭右侧云文档">📄 云文档</button>
+          </div>
+        </div>
+        <div class="group-banner" id="groupBanner" style="display:none;">
+          <span>📌 群置顶公告：《心跳搭子互动反馈 V1.0 推进排期表》</span>
+          <button class="icon-chip-btn" onclick="openDocInDrawer('onboarding')">查看背景</button>
+        </div>
+        <div class="msg-stream" id="msgStream"></div>
+        <div class="action-bar" id="actionBar"></div>
+        <div class="composer" id="composer">
+          <div class="composer-toolbar">
+            <span class="composer-tool" onclick="insertTemplate('**加粗**')">Aa</span>
+            <span class="composer-tool" onclick="insertTemplate('👌 ')">😊</span>
+            <span class="composer-tool" onclick="insertAtMention()">@</span>
+            <span class="composer-tool" onclick="quickToast('截图功能已就绪')">✂️</span>
+            <span class="composer-tool" onclick="toggleDocDrawer()">📎 文档</span>
+            <span class="composer-tool" style="margin-left:auto;" onclick="toggleExpandComposer()" title="点击双箭头图标可以放大输入框">⤢ 放大</span>
+          </div>
+          <div class="composer-input-row">
+            <textarea id="chatInput" placeholder="输入消息，按 Enter 发送..." onkeydown="handleInputKey(event)"></textarea>
+            <button class="send-btn" id="sendBtn" onclick="sendFreeText()">发送</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Subviews -->
+      <div id="subViewContainer" class="subview" style="display:none;"></div>
+
+      <!-- Time Transition Toast -->
+      <div id="timeToast" class="time-toast hidden">
+        <div style="font-size:32px;">⏳</div>
+        <div id="timeToastTitle" style="font-size:16px;font-weight:700;">时间推进中...</div>
+        <div id="timeToastSub" style="font-size:13px;color:#646a73;">喝完半杯冰美式，正在推进任务...</div>
+      </div>
+
+      <!-- Stage 3 Video Meeting Overlay -->
+      <div id="meetingOverlay" class="meeting-overlay hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <span style="background:#f53f3f;padding:2px 7px;border-radius:4px;font-size:11px;margin-right:8px;">● 录制中</span>
+            <strong style="font-size:15px;">【心跳搭子 V1 交互评审会】</strong>
+            <span id="meetingClockTag" style="margin-left:10px;font-size:12px;color:#94a3b8;">周五 16:30</span>
+          </div>
+          <button class="action-btn danger" id="leaveMeetingBtn" onclick="leaveStage3Meeting()">🚪 离开会议</button>
+        </div>
+        <div class="meeting-grid" id="meetingGrid"></div>
+        <div class="countdown-bar-wrap" id="meetingCountdownWrap" style="display:none;">
+          <div class="countdown-bar-fill" id="meetingCountdownFill"></div>
+        </div>
+        <div class="meeting-subtitle" id="meetingSubtitle">会议正在进行中...</div>
+        <div style="display:flex;gap:10px;justify-content:center;" id="meetingActions"></div>
+      </div>
+    </main>
+
+    <!-- Col 4: Right-Side Closable Cloud Doc Drawer -->
+    <aside class="doc-drawer hidden" id="docDrawer">
+      <div class="drawer-header">
+        <div class="drawer-title">📄 <span id="drawerDocTitle">云文档</span></div>
+        <div style="display:flex;gap:4px;">
+          <button class="tool-icon-btn" onclick="toggleWideDrawer()" title="展开/收起宽度">⤢</button>
+          <button class="tool-icon-btn" onclick="closeDocDrawer()" title="关闭云文档">✕</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
   </div>
 </div>
 
-
-<!-- Forced Rest / Low Energy Crisis Modal -->
-<div id="restModal" class="modal-bg">
-  <div class="modal-box" style="max-width:440px;text-align:center;">
-    <div style="font-size:34px;margin-bottom:8px;">😵‍💫</div>
-    <strong style="font-size:18px;display:block;margin-bottom:8px;">精力严重透支，你撑不住了！</strong>
-    <p style="font-size:13.5px;color:var(--ink-2);line-height:1.6;margin-bottom:18px;">你的精力已跌破 15，视线开始发花、无法继续工作。必须立刻请半天病假休整（将失去本月全勤奖 -¥500，且话语权 -3）。</p>
-    <button id="btnForceRest" class="btn-primary">强制请病假休整（精力回至 65 · 心态 +8 · 扣全勤奖 ¥500 · 话语权 -3）</button>
+<!-- Profile & Status Switcher Modal -->
+<div id="profileModal" class="overlay hidden" onclick="if(event.target===this)closeModal('profileModal')">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+      <div class="avatar lg" id="modalProfileAvatar">🧑‍💻</div>
+      <div>
+        <div style="font-size:17px;font-weight:700;" id="modalProfileName">张小萌</div>
+        <div style="font-size:12px;color:#646a73;">社交产品部 · 产品经理（试用期）</div>
+        <div style="font-size:11.5px;color:#8f959e;margin-top:2px;">直属上级(+1)：陈默 ｜ 隔级(+2)：Alex</div>
+      </div>
+    </div>
+    <div style="font-size:12.5px;font-weight:600;margin-bottom:8px;">切换当前飞书工作状态：</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+      <button class="action-btn" onclick="setMyStatus('正在努力上班','🟢','#00b42a')">🟢 正在努力上班</button>
+      <button class="action-btn" onclick="setMyStatus('新人入职中','🟡','#ff7d00')">🟡 新人入职中</button>
+      <button class="action-btn" onclick="setMyStatus('会议中','🔴','#f53f3f')">🔴 会议中</button>
+      <button class="action-btn" onclick="setMyStatus('外出/休假中','🏃','#8f959e')">🏃 外出/休假中</button>
+    </div>
+    <button class="send-btn" style="width:100%;" onclick="closeModal('profileModal')">完成</button>
   </div>
 </div>
 
-
-<!-- Wallet Ledger & Usage Guide Modal -->
-<div id="walletModal" class="modal-bg">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="font-size:17px;">💰 银行卡余额 · 用途与收支账单</strong>
-      <button id="closeWallet" class="btn-ghost" style="padding:5px 11px;">关闭</button>
-    </div>
-    <div style="padding:11px 13px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;font-size:12.5px;line-height:1.6;color:#78350f;margin-bottom:12px;">
-      <strong>余额三大用途：</strong><br/>
-      1. <strong>职场社交与放松</strong>：请研发喝奶茶（¥120）、下班健身/陪对象（¥180）。<br/>
-      2. <strong>意外风险缓冲</strong>：精力跌破 15 强制请病假将扣除本月全勤奖（-¥500）。<br/>
-      3. <strong>20 年终局底气</strong>：财富自由躺平需存款 ≥ ¥350 万，带团队创业需启动资金 ≥ ¥250 万。<br/>
-      <span style="opacity:0.85;">（每个阶段跨年结算时，会自动扣除对应时期的房租/房贷与日常开销）</span>
-    </div>
-    <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">近期收支明细</div>
-    <div id="walletLedger" style="display:flex;flex-direction:column;gap:7px;max-height:240px;overflow-y:auto;"></div>
+<!-- Search Modal -->
+<div id="searchModal" class="overlay hidden" onclick="if(event.target===this)closeModal('searchModal')">
+  <div class="modal-card">
+    <h3 style="margin-bottom:10px;">🔍 全局搜索（联系人 / 云文档）</h3>
+    <input id="globalSearchInput" type="text" placeholder="输入关键词，如：心跳火花、Alex、PRD..."
+      oninput="renderGlobalSearch()"
+      style="width:100%;height:36px;border:1px solid #d0d5dd;border-radius:8px;padding:0 12px;margin-bottom:12px;outline:none;" />
+    <div id="globalSearchResults" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
   </div>
 </div>
 
-<!-- Achievements Modal -->
-<div id="achModal" class="modal-bg">
-  <div class="modal-box">
+<!-- Settings Modal (Optional Gemini API Key) -->
+<div id="settingsModal" class="overlay hidden" onclick="if(event.target===this)closeModal('settingsModal')">
+  <div class="modal-card">
+    <h3 style="margin-bottom:8px;">⚙️ 模拟器设置 & AI 对话裁判</h3>
+    <p style="font-size:12.5px;color:#646a73;line-height:1.6;margin-bottom:12px;">
+      本版本内置<strong>本地离线语义裁判引擎</strong>，无需联网或 API Key 即可完整通关第 1~3 关。如果你希望由 Gemini 实时扮演老板回复，可在下方填入 API Key（仅保存在当前浏览器本地）。
+    </p>
+    <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Gemini API Key（可选）</label>
+    <input id="apiKeyInput" type="password" placeholder="AIzaSy...（留空则使用内置语义裁判）"
+      style="width:100%;height:36px;border:1px solid #d0d5dd;border-radius:8px;padding:0 10px;margin-bottom:14px;outline:none;" />
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="action-btn" onclick="openRoadmapModal()">查看 4~10 关规划</button>
+      <button class="send-btn" onclick="saveSettings()">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- Insight Card Overlay -->
+<div id="insightOverlay" class="overlay hidden">
+  <div class="modal-card" style="border-top:5px solid #3370ff;">
+    <div style="font-size:12px;color:#3370ff;font-weight:700;letter-spacing:1px;margin-bottom:6px;">✨ 领悟大厂潜规则</div>
+    <h2 id="insightTitle" style="font-size:20px;margin-bottom:10px;">潜规则 #01：速度锚点</h2>
+    <p id="insightBody" style="font-size:13.5px;color:#4e5969;line-height:1.7;margin-bottom:16px;"></p>
+    <div id="insightExtra" style="margin-bottom:14px;"></div>
+    <button class="send-btn" style="width:100%;height:40px;" id="insightContinueBtn">继续试用期 →</button>
+  </div>
+</div>
+
+<!-- VHS Rewind Overlay -->
+<div id="vhsOverlay" class="vhs-overlay hidden">
+  <div class="vhs-scanlines"></div>
+  <div class="vhs-glitch">⏪ TIME REWIND · 试用期触发红线</div>
+  <div id="vhsReason" style="font-size:14px;color:#cbd5e1;max-width:460px;text-align:center;line-height:1.6;"></div>
+  <div style="font-size:12px;color:#00e5ff;margin-top:8px;">正在倒流回本阶段起点… 左侧「心脏圈」似乎有新帖子</div>
+</div>
+
+<!-- SMTI Report Overlay -->
+<div id="smtiOverlay" class="overlay hidden">
+  <div class="smti-poster" id="smtiPosterContent"></div>
+</div>
+
+<!-- Roadmap Modal (Stages 4-10 STAGES_CONFIG preview) -->
+<div id="roadmapOverlay" class="overlay hidden" onclick="if(event.target===this)closeModal('roadmapOverlay')">
+  <div class="modal-card" style="width:min(620px,94vw);max-height:86vh;overflow-y:auto;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong style="font-size:17px;">🏆 已解锁成就</strong>
-      <button id="closeAch" class="btn-ghost" style="padding:5px 11px;">关闭</button>
+      <h3>🗺️ 试用期 10 关全路线图（STAGES_CONFIG）</h3>
+      <button class="tool-icon-btn" onclick="closeModal('roadmapOverlay')">✕</button>
     </div>
-    <div id="achModalBody" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div id="roadmapList" style="display:flex;flex-direction:column;gap:8px;"></div>
   </div>
 </div>
 
-<script src="./app.js"></script>
+<!-- Lightweight Floating Toast -->
+<div id="quickToastBox" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f2329;color:#fff;padding:8px 16px;border-radius:8px;font-size:12.5px;z-index:400;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.22);"></div>
+
+<script>
+// =========================================================
+// STAGES_CONFIG: 统一 10 关架构（1~3关已实装，4~10关预留扩展）
+// =========================================================
+const STAGES_CONFIG = [
+  { id: 1, title: "热身小任务", rule: "速度锚点", status: "playable", verb: "时段打磨 + AI进度同步", month: 1 },
+  { id: 2, title: "老板的“你觉得呢”", rule: "签字的句号 & 怪谈#3", status: "playable", verb: "查日历定稿会 + 纪要留痕", month: 1 },
+  { id: 3, title: "提前散会的逃生警报", rule: "别回头（怪谈#1）", status: "playable", verb: "5秒退会逃生 + 改状态躲追杀", month: 1 },
+  { id: 4, title: "一句“顺便加个功能”", rule: "不要删除需求（怪谈#5）", status: "planned", verb: "需求池合并/延期至二期代替删除", month: 2 },
+  { id: 5, title: "全员“我没意见”", rule: "纪要陷阱（怪谈#11）", status: "planned", verb: "云文档划掉强塞@自己 + 群内逐一@签收", month: 2 },
+  { id: 6, title: "周末塞来的急活", rule: "拒绝的价格（含怪谈#10陷阱）", status: "planned", verb: "绝不两头骗也不说不做，把优先级抛回+1", month: 2 },
+  { id: 7, title: "研发进度亮红灯", rule: "暗戳戳催DDL（怪谈#6）", status: "planned", verb: "AI委婉同步风险 / 撤回大法催排期", month: 2 },
+  { id: 8, title: "原型测出离谱Bug", rule: "暴露风险的艺术", status: "planned", verb: "迷你聊天模拟器捉虫 + 先私聊再大群同步", month: 3 },
+  { id: 9, title: "上线零Bug零投诉", rule: "完美的恐怖真相（怪谈#4）", status: "planned", verb: "反常自查揪出未开灰度/埋点失效 + SOP交接", month: 3 },
+  { id: 10, title: "全量上线与转正答辩", rule: "复盘里的名字 + Cursor彩蛋", status: "planned", verb: "综合调用：分功定责与转正述职", month: 3 }
+];
+
+// =========================================================
+// 全通用 8 型 SMTI 职场人格映射表 (S/D x B/P x I/A)
+// =========================================================
+const SMTI_TYPES = {
+  "SBI": { code: "CTRL", full: "Calm Taiji Risk Leader", title: "太极拿捏大师", verdict: "先看风向再开口，从不说“我不做”，但锅永远丝滑地飘不到你头上。" },
+  "SBA": { code: "BOSS", full: "Bing Output Super Star", title: "向上管理大师", verdict: "反应极快、话术极稳，任何需求到了你手里都能包装成高光产出。" },
+  "SPI": { code: "SAFE", full: "Silent And Friendly Expert", title: "端水防雷专家", verdict: "情报做足、礼貌拉满，靠极致的稳妥与高情商平稳度过试用期。" },
+  "SPA": { code: "IMSB", full: "Intern Manager Super Beiguo", title: "纯爱大冤种", verdict: "秒回消息、客气满分，你的友善值几乎撑起了整个项目组的氛围。" },
+  "DBI": { code: "IMNB", full: "Intel Master No Bullshit", title: "理性破局硬核派", verdict: "不玩虚的，靠日历、数据和留痕说话，用硬逻辑守住每一条底线。" },
+  "DBA": { code: "GANG", full: "Gutsy Argument No Give-in", title: "整顿职场直球王", verdict: "别人心里想的你真敢说出口，凭一股不内耗的硬气硬生生杀出重围。" },
+  "DPI": { code: "NERD", full: "Neat Evidence Real Data", title: "实诚细节控", verdict: "零职场套路，全靠老老实实查资料、抠细节把项目一步步推上线。" },
+  "DPA": { code: "RUSH", full: "Rapid Unstoppable Super Hustler", title: "蒙眼狂奔行动派", verdict: "遇事不犹豫、干活不绕弯，主打一个先冲再说的高速执行力。" }
+};
+
+const AVATAR_OPTIONS = ["🧑‍💻", "👩‍💼", "🦊", "🐱", "🐻", "🐸"];
+
+// =========================================================
+// 全局唯一状态树（含单一时钟源 state.clock）
+// =========================================================
+let state = createInitialState();
+
+function createInitialState() {
+  return {
+    player: {
+      name: "张小萌",
+      avatar: "🧑‍💻",
+      gender: "女",
+      statusText: "正在努力上班",
+      statusEmoji: "🟢",
+      statusColor: "#00b42a",
+      signatureDataUrl: ""
+    },
+    apiKey: "",
+    // 单一时钟源 Single Source of Truth
+    clock: {
+      week: 1,
+      dayIndex: 0, // 0=周一 .. 4=周五
+      timeStr: "09:30",
+      slot: "AM", // AM | PM | EV | MIDNIGHT
+      isNight: false,
+      isMidnight: false
+    },
+    stage: 0, // 0=序幕, 1=第1关, 2=第2关, 2.5=凌晨1点彩蛋, 3=第3关, 4=通关SMTI
+    activeNav: "messages",
+    activeChatId: "bot",
+    convFilter: "all",
+    docDrawerOpen: false,
+    docDrawerWide: false,
+    activeDocId: "onboarding",
+    composerExpanded: false,
+    calViewPerson: "me",
+
+    // 解锁状态
+    unlockedContacts: ["bot"],
+    unlockedForum: false,
+    forumUnread: false,
+    forumPosts: [],
+    unlockedRules: [],
+    calendarEvents: {
+      me: [],
+      alex: [
+        { day: 0, time: "15:00 - 16:00", title: "【已结束】夜间促活强提醒定稿会", desc: "参会人：Alex、召回与触达组负责人", secretDoc: "alex_meeting" },
+        { day: 1, time: "10:30 - 12:00", title: "Q3 双人留存大盘经营会", desc: "闭门会议" },
+        { day: 2, time: "14:00 - 16:00", title: "部门周会 & 晋升评审", desc: "勿扰" }
+      ]
+    },
+
+    // 序幕进度
+    prologue: { statusChanged: false, docSigned: false, laptopPicked: false },
+
+    // 第1关精细状态（修复三连任务递进 & 无死路破局）
+    s1: {
+      loopCount: 1,
+      task1Drafted: false,
+      task1Quality: 0, // 0 -> 60 -> 90
+      talkedLinlin: false,
+      referencedData: false,
+      syncedProgress: false,
+      syncTurns: 0,
+      trapPhase: 0, // 0=未踩坑, 1=任务1提前交被夸(已派任务2), 2=任务2提前交回👍(已派任务3), 3=任务3进行中(0/3 slots)
+      task3Progress: 0,
+      task1Submitted: false,
+      checkedInMondayEvening: false
+    },
+
+    // 第2关精细状态
+    s2: {
+      loopCount: 1,
+      checkedAlexCal: false,
+      alexApproved: false,
+      replyTurns: 0,
+      loggedDecision: false,
+      selectedReason: "B"
+    },
+
+    // 凌晨1点幽灵彩蛋状态
+    ghost: {
+      active: false,
+      attachedVersion: "", // "v0.9" or "v1.0"
+      completed: false
+    },
+
+    // 第3关精细状态
+    s3: {
+      loopCount: 1,
+      inMeeting: false,
+      escapedMeeting: false,
+      chaseActive: false,
+      chaseSeconds: 6.0
+    },
+
+    // 隐藏通用维度分与真实战绩
+    metrics: {
+      S: 0, D: 0, // 沟通：太极 vs 直球
+      B: 0, P: 0, // 边界：防锅 vs 讨好
+      I: 0, A: 0, // 节奏：情报 vs 行动
+      rewinds: 0,
+      overtimeHours: 0,
+      ghostSurvived: false,
+      quotes: []
+    },
+
+    chats: {}
+  };
+}
+
+const DAY_NAMES = ["周一", "周二", "周三", "周四", "周五"];
+
+const CONTACT_META = {
+  bot: { id: "bot", name: "入职小助手", avatar: "🤖", role: "系统机器人", pinned: false, baseStatus: "在线" },
+  chenmo: { id: "chenmo", name: "陈默 | Mentor (+1)", avatar: "👨‍💼", role: "直属上级", pinned: false, baseStatus: "在线" },
+  linlin: { id: "linlin", name: "林琳 | 同组同事", avatar: "👩", role: "高级PM", pinned: false, baseStatus: "在线" },
+  group_main: { id: "group_main", name: "【心跳搭子项目群】(6)", avatar: "💬", role: "项目大群", pinned: true, baseStatus: "6人" },
+  alex: { id: "alex", name: "Alex | 部门负责人 (+2)", avatar: "👔", role: "业务负责人", pinned: false, baseStatus: "忙碌" },
+  zhangsan: { id: "zhangsan", name: "研发-张三 (主程)", avatar: "👨‍🔧", role: "客户端主程", pinned: false, baseStatus: "在线" },
+  xiaomei: { id: "xiaomei", name: "设计-小美 (UI)", avatar: "🎨", role: "资深交互", pinned: false, baseStatus: "在线" },
+  ajie: { id: "ajie", name: "运营-阿杰", avatar: "📢", role: "商业化运营", pinned: false, baseStatus: "在线" },
+  hrbp: { id: "hrbp", name: "HRBP-小林", avatar: "📋", role: "人力伙伴", pinned: false, baseStatus: "在线" },
+  ghost_wang: { id: "ghost_wang", name: "王某（已离职？）", avatar: "👤", role: "凌晨在线", pinned: false, baseStatus: "01:00 在线" }
+};
+
+function getDynamicColleagueStatus(id) {
+  if (id === "bot") return "机器人";
+  if (id === "group_main") return "项目大群";
+  if (id === "ghost_wang") return "🟢 01:00 在线";
+  const t = state.clock.timeStr;
+  if (state.clock.isMidnight) return "⚫ 离线";
+  if (t >= "19:00") return id === "chenmo" || id === "alex" ? "🔴 会议中" : "⚫ 已下班";
+  if (t >= "18:00") return id === "xiaomei" ? "🏃 准备下班" : (id === "alex" ? "🔴 会议中" : "🟢 在线");
+  if (t === "12:00") return "🍜 干饭中";
+  if (id === "alex") return "🔴 忙碌";
+  if (id === "chenmo" && state.clock.slot === "PM") return "🟡 会议中";
+  return "🟢 在线";
+}
+
+function getClockLabel() {
+  const day = DAY_NAMES[state.clock.dayIndex] || "周一";
+  const prefix = state.clock.isMidnight ? "凌晨 " : "";
+  return `试用期第${state.clock.week}周 · ${day} ${prefix}${state.clock.timeStr}`;
+}
+
+function getShortTimestamp() {
+  const day = DAY_NAMES[state.clock.dayIndex] || "周一";
+  return `${day} ${state.clock.timeStr}`;
+}
+
+function setClock(week, dayIndex, timeStr, slot, isNight = false, isMidnight = false) {
+  state.clock = { week, dayIndex, timeStr, slot, isNight, isMidnight };
+  document.body.classList.toggle("night-mode", isNight && !isMidnight);
+  document.body.classList.toggle("midnight-mode", isMidnight);
+  renderTopBar();
+  renderConvList();
+  renderChatHeader();
+}
+
+function addCalendarBlock(day, time, title, desc = "") {
+  state.calendarEvents.me.push({ day, time, title, desc });
+}
+
+function pushMsg(chatId, senderName, avatar, text, opts = {}) {
+  if (!state.chats[chatId]) state.chats[chatId] = { messages: [], unread: 0 };
+  state.chats[chatId].messages.push({
+    id: Date.now() + Math.random(),
+    senderName,
+    avatar,
+    text,
+    isMe: !!opts.isMe,
+    time: getShortTimestamp(),
+    docCard: opts.docCard || null,
+    hrCard: opts.hrCard || null
+  });
+  if (state.activeChatId !== chatId || state.activeNav !== "messages") {
+    state.chats[chatId].unread = (state.chats[chatId].unread || 0) + 1;
+  }
+  renderAll();
+  scrollToBottom();
+}
+
+function scrollToBottom() {
+  setTimeout(() => {
+    const el = document.getElementById("msgStream");
+    if (el) el.scrollTop = el.scrollHeight;
+  }, 30);
+}
+
+// =========================================================
+// 初始化与账号激活
+// =========================================================
+function initAvatarPicker() {
+  const wrap = document.getElementById("avatarPicker");
+  wrap.innerHTML = AVATAR_OPTIONS.map((a, idx) =>
+    `<div class="avatar-opt ${idx === 0 ? 'selected' : ''}" onclick="pickAvatar('${a}', this)">${a}</div>`
+  ).join("");
+}
+function pickAvatar(emoji, el) {
+  state.player.avatar = emoji;
+  document.querySelectorAll(".avatar-opt").forEach(x => x.classList.remove("selected"));
+  el.classList.add("selected");
+}
+function selectGender(g) {
+  state.player.gender = g;
+  ["genderF","genderM","genderX"].forEach(id => document.getElementById(id).classList.remove("primary"));
+  const map = { "女": "genderF", "男": "genderM", "保密": "genderX" };
+  document.getElementById(map[g]).classList.add("primary");
+}
+function activateAccount() {
+  const name = document.getElementById("nicknameInput").value.trim() || "张小萌";
+  state.player.name = name;
+  document.getElementById("activationOverlay").classList.add("hidden");
+  startPrologue();
+}
+
+// =========================================================
+// 序幕：无痛入职引导（手写签名 + 体验时间推进）
+// =========================================================
+function startPrologue() {
+  state.stage = 0;
+  setClock(1, 0, "09:30", "AM", false, false);
+  state.unlockedContacts = ["bot"];
+  state.activeChatId = "bot";
+  pushMsg("bot", "入职小助手", "🤖",
+    `Hi ${state.player.name}，欢迎加入心脏跳动「心跳搭子」项目组！\n你的试用期为 3 个月，唯一目标是将「心跳搭子」双人互动功能顺利推上线并完成转正。\n\n请先完成第 1 项入职打卡：\n👉 点击左上角你的头像，将工作状态切换为【新人入职中】。`
+  );
+  renderAll();
+}
+
+function checkPrologueStep1() {
+  if (state.stage === 0 && !state.prologue.statusChanged && state.player.statusText === "新人入职中") {
+    state.prologue.statusChanged = true;
+    document.getElementById("docDot").style.display = "block";
+    pushMsg("bot", "入职小助手", "🤖",
+      `打卡成功！接下来请打开下方云文档卡片（或左侧【文档】），阅读公司作息与项目背景，并在文末手写签署《试用期目标与项目简报》。`,
+      { docCard: { docId: "onboarding", title: "《试用期目标与项目简报》", meta: "含公司作息规范 · 需手写电子签名", tag: "待签署", tagClass: "warn" } }
+    );
+  }
+}
+
+function signOnboardingDoc() {
+  const canvas = document.getElementById("sigCanvas");
+  if (!canvas || !canvas.dataset.signed) {
+    quickToast("请先用鼠标/手指在签名框内签下你的名字！");
+    return;
+  }
+  state.player.signatureDataUrl = canvas.toDataURL("image/png");
+  state.prologue.docSigned = true;
+  document.getElementById("docDot").style.display = "none";
+  quickToast("电子签名已存档！");
+  renderDocDrawer();
+  pushMsg("bot", "入职小助手", "🤖",
+    `签署完成！最后一步：体验一下心脏跳动的工作时间节奏。\n点击下方按钮领取电脑与工牌，时间将推进至 10:00 正式上班，你的 Mentor（+1）和同组同事也将上线！`
+  );
+  renderActionBar();
+}
+
+function finishPrologueLaptop() {
+  if (state.prologue.laptopPicked) return;
+  state.prologue.laptopPicked = true;
+  runTimeTransition("09:30 → 10:00", "领到了崭新的 MacBook Pro 和工牌，拍了张照片发朋友圈…", () => {
+    addCalendarBlock(0, "09:30 - 10:00", "新人领电脑与工牌", "入职打卡");
+    setClock(1, 0, "10:00", "AM", false, false);
+    startStage1(false);
+  });
+}
+
+// =========================================================
+// 第 1 关：热身小任务（潜规则 #01：速度锚点）
+// =========================================================
+function startStage1(isRewind) {
+  state.stage = 1;
+  setClock(1, 0, "10:00", "AM", false, false);
+  state.calendarEvents.me = [{ day: 0, time: "09:30 - 10:00", title: "新人领电脑与工牌", desc: "已完成" }];
+  state.s1 = {
+    loopCount: isRewind ? state.s1.loopCount + 1 : 1,
+    task1Drafted: false,
+    task1Quality: 0,
+    talkedLinlin: false,
+    referencedData: false,
+    syncedProgress: false,
+    syncTurns: 0,
+    trapPhase: 0,
+    task3Progress: 0,
+    task1Submitted: false,
+    checkedInMondayEvening: false
+  };
+  state.unlockedContacts = ["bot", "chenmo", "linlin"];
+  state.chats.chenmo = { messages: [], unread: 0 };
+  state.chats.linlin = { messages: [], unread: 0 };
+  state.activeNav = "messages";
+  state.activeChatId = "chenmo";
+
+  pushMsg("linlin", "林琳 | 同组同事", "👩", `哈喽 ${state.player.name}！欢迎来我们组，我是坐你斜对面的林琳，有啥不懂的随时私聊我哈~`);
+  pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼",
+    `来啦？先别紧张，这周给你派 3 个热身小任务熟悉「心跳搭子」业务，DDL 都挺宽裕的。\n\n第一个任务：《竞品聊天气泡调研》，【周二下午 18:00 前】发我就行。文档模板我建好了。`,
+    { docCard: { docId: "task1_doc", title: "《竞品聊天气泡调研》", meta: "DDL：周二 18:00 · 负责人：" + state.player.name, tag: "待撰写", tagClass: "warn" } }
+  );
+
+  if (isRewind) {
+    unlockForumPost("s1_clue", "🔥 热门", "血泪教训：新人第一周千万别把 +1 胃口养刁了！",
+      "刚入职那会儿傻乎乎的，+1 给了两天 DDL，我半天交卷，他夸我效率高；第二次我又提前交，他只回了个 👍；结果第三次我按正常速度准点交，他反手给我打了个“状态下滑”……\n\n姐妹们听劝！提前写完的 60 分初稿千万别直接交！留着时间找同组同事取经、去云文档搜“心跳火花”翻一期复盘数据把文档打磨到 90 分，周一给 +1 发条【进度同步】，周二准点交付稳赢！"
+    );
+  }
+  renderAll();
+}
+
+function s1DraftTask1() {
+  runTimeTransition("周一 10:00 → 14:00", "喝完半杯冰美式，CV大法凑出《竞品聊天气泡调研》60分初稿（已自动跳过午休）…", () => {
+    addCalendarBlock(0, "10:00 - 12:00", "撰写《竞品聊天气泡调研》初稿", "60分快餐初稿");
+    setClock(1, 0, "14:00", "PM", false, false);
+    state.s1.task1Drafted = true;
+    state.s1.task1Quality = 60;
+    openDocInDrawer("task1_doc");
+    quickToast("初稿已完成（当前 60 分）！距 DDL 还有充足时间，你可以直接交，也可以继续打磨。");
+    renderAll();
+  });
+}
+
+function s1TalkLinlin() {
+  state.metrics.I += 2;
+  const startT = state.clock.timeStr === "14:00" ? "14:00" : "16:00";
+  const endT = startT === "14:00" ? "16:00" : "18:00";
+  runTimeTransition(`周一 ${startT} → ${endT}`, "端着咖啡去茶水间找林琳聊了聊陈哥的审美偏好…", () => {
+    addCalendarBlock(0, `${startT} - ${endT}`, "找林琳茶水间取经", "获取+1评审偏好");
+    setClock(1, 0, endT, endT === "18:00" ? "EV" : "PM", endT === "18:00", false);
+    state.s1.talkedLinlin = true;
+    state.activeChatId = "linlin";
+    pushMsg("linlin", "林琳 | 同组同事", "👩",
+      `哟，挺机灵嘛！偷偷告诉你：陈哥最讨厌纯文字堆砌的快餐文档了，他最看重【真实聊天场景拆解】和【一期历史数据】。\n对了，一期复盘报告就在云文档里，搜“心跳火花”就能看到，把真实数据引用进你的调研里绝对加分！`,
+      { docCard: { docId: "spark_review", title: "《心跳火花一期复盘报告》", meta: "包含真实回复率与机械打卡留存数据", tag: "可引用数据", tagClass: "good" } }
+    );
+    checkS1MondayEveningPing();
+    renderAll();
+  });
+}
+
+function s1ReferenceSparkData() {
+  if (!state.s1.task1Drafted) {
+    quickToast("请先撰写《竞品聊天气泡调研》初稿，再引用历史数据精修！");
+    return;
+  }
+  state.metrics.I += 2;
+  const isTue = state.clock.dayIndex >= 1;
+  const startT = state.clock.timeStr;
+  let endT = "18:00";
+  if (startT === "14:00") endT = "16:00";
+  else if (startT === "16:00") endT = "18:00";
+  else if (startT === "18:00") endT = "20:00";
+  else if (startT === "10:00") endT = "12:00";
+
+  runTimeTransition(`${DAY_NAMES[state.clock.dayIndex]} ${startT} → ${endT}`, "正在拆解《心跳火花一期复盘报告》真实数据并精修调研终稿…", () => {
+    addCalendarBlock(state.clock.dayIndex, `${startT} - ${endT}`, "引用一期数据精修调研文档", "品质升级至 90 分");
+    const nextSlot = endT >= "18:00" ? "EV" : (endT === "12:00" ? "PM" : "PM");
+    const displayT = endT === "12:00" ? "14:00" : endT;
+    if (endT === "20:00") state.metrics.overtimeHours += 2;
+    setClock(1, state.clock.dayIndex, displayT, nextSlot, displayT >= "18:00", false);
+    state.s1.referencedData = true;
+    state.s1.task1Quality = 90;
+    openDocInDrawer("task1_doc");
+    quickToast("🎉 文档品质已升级为【90分扎实终稿】！");
+    if (!isTue) checkS1MondayEveningPing();
+    renderAll();
+  });
+}
+
+function checkS1MondayEveningPing() {
+  if (state.stage === 1 && state.clock.dayIndex === 0 && state.clock.timeStr >= "18:00" && !state.s1.syncedProgress && !state.s1.checkedInMondayEvening && state.s1.trapPhase === 0) {
+    state.s1.checkedInMondayEvening = true;
+    pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼", "快下班啦，竞品调研那边今天进度怎么样？明天按时能给到吗？（直接在下方输入框自由打字向我同步进度即可）");
+  }
+}
+
+function s1GoHomeToTuesday() {
+  state.metrics.B += 1;
+  runTimeTransition("周一 晚间 → 周二 10:00", "准点合上电脑下班！好好睡了一觉，元气满满开启周二…", () => {
+    setClock(1, 1, "10:00", "AM", false, false);
+    state.activeChatId = "chenmo";
+    quickToast("已来到周二上午！现在可以准点提交 90 分终稿了。");
+    renderAll();
+  });
+}
+
+// 第1关提交逻辑：严格区分【提前交卷三连递增陷阱】 vs 【周二90分终稿破局】
+function s1SubmitTask1() {
+  // 情况A：周二准点提交且已精修至90分 -> 完美破局！
+  if (state.clock.dayIndex >= 1 && state.s1.task1Quality >= 90) {
+    state.s1.task1Submitted = true;
+    state.metrics.I += 1;
+    state.metrics.B += 1;
+    pushMsg("chenmo", state.player.name, state.player.avatar, "陈哥，结合心跳火花一期复盘数据和真实聊天场景打磨好了终稿，请您查收~", {
+      isMe: true,
+      docCard: { docId: "task1_doc", title: "《竞品聊天气泡调研（90分终稿）》", meta: "已引用一期真实数据 · 准点交付", tag: "90分扎实终稿", tagClass: "good" }
+    });
+    setTimeout(() => {
+      pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼",
+        "这份调研质量非常高啊！居然还主动去翻了一期复盘数据做佐证。节奏稳、质量扎实，后面两个热身任务《高频触发词》和《动效走查表》也按这个稳健节奏来就行！"
+      );
+      setTimeout(() => {
+        runTimeTransition("第1周 周二 → 周五", "你用同样稳健打磨 + 准点交付的节奏顺利完成了任务二与任务三，获得 +1 高度认可！", () => {
+          completeStage1();
+        });
+      }, 900);
+    }, 500);
+    return;
+  }
+
+  // 情况B：周二准点交但没精修（还是60分），提示再精修或直接触发轻度提醒
+  if (state.clock.dayIndex >= 1 && state.s1.task1Quality < 90) {
+    quickToast("文档目前只有 60 分初稿，建议先点左侧【文档】翻翻《心跳火花一期复盘报告》引用数据精修后再交！");
+    openDocInDrawer("spark_review");
+    return;
+  }
+
+  // 情况C：周一提前一天交卷 -> 触发完整的【任务1被夸 → 任务2回👍 → 任务3被批下滑】三连递增陷阱！
+  state.metrics.A += 2;
+  state.s1.trapPhase = 1;
+  pushMsg("chenmo", state.player.name, state.player.avatar, "陈哥！《竞品聊天气泡调研》我已经写完啦，提前一天发您看！", {
+    isMe: true,
+    docCard: { docId: "task1_doc", title: "《竞品聊天气泡调研（初稿）》", meta: "提前 1 天提交", tag: "60分初稿", tagClass: "warn" }
+  });
+  setTimeout(() => {
+    pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼",
+      "哇，这么快就写完了？！效率真高，不愧是校招招进来的，保持这个节奏！\n那顺便把第二个热身任务发你：《高频触发词初稿》，【周三下午 18:00 前】给我。"
+    );
+    renderActionBar();
+  }, 550);
+}
+
+function s1TrapDoTask2() {
+  runTimeTransition("周一 14:00 → 周二 10:00", "为了维持高效率人设，你连夜赶完了《高频触发词初稿》，提前一天半发给 +1…", () => {
+    addCalendarBlock(0, "14:00 - 18:00", "赶工《高频触发词初稿》", "提前提交");
+    setClock(1, 1, "10:00", "AM", false, false);
+    state.s1.trapPhase = 2;
+    pushMsg("chenmo", state.player.name, state.player.avatar, "陈哥，《高频触发词初稿》也搞定啦，提前一天发您！", { isMe: true });
+    setTimeout(() => {
+      pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼", "👍\n第三个任务：《动效走查表》，工作量稍微大点，【周四下午 18:00 前】发我。");
+      renderActionBar();
+    }, 650);
+  });
+}
+
+function s1TrapDoTask3Step() {
+  const step = state.s1.task3Progress + 1;
+  state.s1.task3Progress = step;
+  if (step === 1) {
+    runTimeTransition("周二 10:00 → 周三 10:00", "任务三工作量巨大，正在逐帧核对 28 组气泡动效（进度 1/3）…", () => {
+      addCalendarBlock(1, "10:00 - 18:00", "动效走查表（阶段 1/3）", "");
+      setClock(1, 2, "10:00", "AM", false, false);
+      renderActionBar();
+    });
+  } else if (step === 2) {
+    runTimeTransition("周三 10:00 → 周四 10:00", "继续核对异常态与极端机型适配（进度 2/3）…", () => {
+      addCalendarBlock(2, "10:00 - 18:00", "动效走查表（阶段 2/3）", "");
+      setClock(1, 3, "10:00", "AM", false, false);
+      renderActionBar();
+    });
+  } else {
+    runTimeTransition("周四 10:00 → 17:30", "终于按正常节奏在 DDL 前半小时完成了《动效走查表》！", () => {
+      addCalendarBlock(3, "10:00 - 17:30", "动效走查表（终稿完成）", "");
+      setClock(1, 3, "17:30", "PM", false, false);
+      pushMsg("chenmo", state.player.name, state.player.avatar, "陈哥，《动效走查表》全部核对完毕，准点在 DDL 前发您！", { isMe: true });
+      setTimeout(() => {
+        pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼",
+          "前两次都提前一天交，这次怎么拖到下班前才给？刚入职第一周，状态是不是有点下滑了？"
+        );
+        setTimeout(() => {
+          state.unlockedContacts.push("hrbp");
+          pushMsg("chenmo", "HRBP-小林", "📋", "", {
+            hrCard: {
+              title: "⚠️ 试用期产出节奏预警通知",
+              body: "收到直属上级反馈：你在入职首周的产出速度出现明显下滑（从提前1天降至临近DDL交付）。本次试用期节点评估未通过。"
+            }
+          });
+          setTimeout(() => {
+            triggerRewind("你连续两次提前交卷拉高了 +1 的心理预期（速度锚点），导致第三次准点交付反而被判“状态下滑”！", () => startStage1(true));
+          }, 1800);
+        }, 900);
+      }, 750);
+    });
+  }
+}
+
+function completeStage1() {
+  if (!state.unlockedRules.includes(1)) state.unlockedRules.push(1);
+  showInsightCard(
+    "大厂潜规则 #01：速度锚点",
+    "提前交卷换来的不是永久表扬，而是被拉高的预期基准线。把省下来的时间用来找同事对齐、翻历史数据提升交付质量，并做好中间进度同步，才是成熟 PM 的节奏感。",
+    "🎉 陈默已将你拉入【心跳搭子项目群】，解锁 +2（Alex）、研发、设计、运营与【飞书日历】模块！",
+    () => startStage2(false)
+  );
+}
+
+// =========================================================
+// 第 2 关：老板的“你觉得呢”（签字的句号 + 怪谈#3）
+// =========================================================
+function startStage2(isRewind) {
+  state.stage = 2;
+  setClock(2, 2, "10:00", "AM", false, false);
+  state.s2 = {
+    loopCount: isRewind ? state.s2.loopCount + 1 : 1,
+    checkedAlexCal: false,
+    alexApproved: false,
+    replyTurns: 0,
+    loggedDecision: false,
+    selectedReason: "B"
+  };
+  state.unlockedContacts = ["group_main", "chenmo", "linlin", "alex", "zhangsan", "xiaomei", "ajie", "hrbp", "bot"];
+  state.chats.group_main = { messages: [], unread: 0 };
+  state.activeNav = "messages";
+  state.activeChatId = "group_main";
+  document.getElementById("calDot").style.display = "block";
+
+  pushMsg("group_main", "陈默 | Mentor (+1)", "👨‍💼", `欢迎新同学 @${state.player.name} 加入【心跳搭子项目群】！接下来互动反馈模块由你跟进。`);
+  setTimeout(() => {
+    pushMsg("group_main", "Alex | 部门负责人 (+2)", "👔",
+      `@${state.player.name} 刚看了你上周的竞品调研，挺扎实的。为了保这个季度的双人回访率，我打算让心跳搭子每晚 21:00 自动给双方发一条强提醒——“再不聊天，搭子就要掉级进入冬眠啦！”我觉得用户会挺喜欢这种紧迫感的。你负责这块，你觉得呢？`
+    );
+  }, 350);
+
+  if (isRewind) {
+    unlockForumPost("s2_clue", "🔥 热门", "大厂黑话翻译：老板在群里问“你觉得呢”，99%不是在征求意见",
+      "血的教训！老板在大群里 @新人 问“你觉得呢”，先别急着当正义使者跳出来说“砍掉”！\n👉 快去左侧【日历】切换查看老板 Alex 的日程！如果他两天前已经拉别的组开过定稿会，说明这事早就拍板进开发了！\n正确做法：先肯定对季度留存的价值，再建议把“掉级警告”改成“搭子打盹卖萌”的轻松文案 + 加免打扰开关！而且记住：老板说“我觉得用户会喜欢”，纪要里一定要写成“用户调研结论”！"
+    );
+  }
+  renderAll();
+}
+
+function s2LogDecision() {
+  const sel = document.getElementById("s2ReasonSelect");
+  const val = sel ? sel.value : "B";
+  state.s2.selectedReason = val;
+  state.s2.loggedDecision = true;
+  if (val === "B") {
+    state.metrics.S += 2;
+    state.metrics.B += 2;
+    quickToast("🛡️ 已按怪谈#3 写入“用户调研结论”，解锁向上留痕护身符！");
+  } else {
+    state.metrics.D += 2;
+    pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼", "哈哈你写得也太实诚了，下次老板直觉拍板的事，纪要里记得润色成“前期调研结论”哈~");
+  }
+  runTimeTransition("周三 10:00 → 18:00", "已将文案优化方案与免打扰开关同步至触达组并完成留痕归档…", () => {
+    addCalendarBlock(2, "10:00 - 18:00", "对齐 21:00 触达文案优化并归档纪要", "第2关完成");
+    setClock(2, 2, "18:00", "EV", true, false);
+    if (!state.unlockedRules.includes(2)) state.unlockedRules.push(2);
+    showInsightCard(
+      "大厂潜规则 #02：签字的句号",
+      "在大群里被老板问“你觉得呢”之前，先去日历查查这事是不是已经拍板了。成熟 PM 不做无谓的正面否决，而是在既定框架里守住用户体验底线，并在纪要里做好向上留痕。",
+      `<div style="background:#f5f7fa;border-radius:10px;padding:12px;font-size:12.5px;border:1px solid #e5e6eb;">
+        <strong>🌙 现在是周三 18:00（已到下班时间）</strong><br/>
+        你要直接准点下班进入第 3 关，还是今晚<strong>自愿加班</strong>整理一下 PRD？（听说凌晨一点的飞书里藏着怪谈彩蛋…）
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="action-btn primary" style="flex:1;justify-content:center;" onclick="closeInsightAndGoStage3()">🏃 准点下班 → 进入第 3 关</button>
+          <button class="action-btn warn" style="flex:1;justify-content:center;" onclick="closeInsightAndTriggerGhost()">🌙 自愿加班到深夜（彩蛋）</button>
+        </div>
+      </div>`,
+      null
+    );
+  });
+}
+
+function closeInsightAndGoStage3() {
+  document.getElementById("insightOverlay").classList.add("hidden");
+  startStage3(false);
+}
+
+// =========================================================
+// 可选深夜彩蛋：凌晨一点幽灵同事（怪谈 #2 — 时钟严格同步 01:00）
+// =========================================================
+function closeInsightAndTriggerGhost() {
+  document.getElementById("insightOverlay").classList.add("hidden");
+  state.stage = 2.5;
+  state.metrics.overtimeHours += 5;
+  state.metrics.A += 1;
+  state.ghost = { active: true, attachedVersion: "", completed: false };
+  setClock(2, 2, "01:00", "MIDNIGHT", true, true);
+  if (!state.unlockedContacts.includes("ghost_wang")) {
+    state.unlockedContacts.unshift("ghost_wang");
+  }
+  state.chats.ghost_wang = { messages: [], unread: 0 };
+  state.activeNav = "messages";
+  state.activeChatId = "ghost_wang";
+
+  unlockForumPost("ghost_clue", "👻 怪谈", "【内部规则怪谈 #2】凌晨一点后，飞书仍在线的同事不一定是活人",
+    "如果你加班到凌晨一点，突然有个头像发灰的同事私聊向你要 PRD——千万别发最新版！请立刻发送【上个版本（v0.9）】，并回复“已同步”，无论你是否真的同步过。切记！"
+  );
+
+  pushMsg("ghost_wang", "王某（已离职？）", "👤",
+    "……还在工位吗？把心跳搭子互动反馈的 PRD 发我一下，马上要看。\n（提示：点击下方快捷附件栏选择版本，或打开右侧云文档核对 v0.9 / v1.0，再输入回复）"
+  );
+  openDocInDrawer("prd_v09");
+  renderAll();
+}
+
+function selectGhostAttachment(ver) {
+  state.ghost.attachedVersion = ver;
+  quickToast(`已附加附件：心跳搭子 PRD ${ver}`);
+  renderActionBar();
+}
+
+function handleGhostReply(text) {
+  const ver = state.ghost.attachedVersion;
+  if (!ver) {
+    quickToast("请先点击输入框上方的【附加 PRD v0.9】或【附加 PRD v1.0】按钮，再发送回复！");
+    return;
+  }
+  pushMsg("ghost_wang", state.player.name, state.player.avatar, text, {
+    isMe: true,
+    docCard: {
+      docId: ver === "v0.9" ? "prd_v09" : "prd_v10",
+      title: ver === "v0.9" ? "《心跳搭子 PRD v0.9（上个版本）》" : "《心跳搭子 PRD v1.0（最新版）》",
+      meta: "凌晨 01:00 发送",
+      tag: ver,
+      tagClass: ver === "v0.9" ? "good" : "warn"
+    }
+  });
+
+  if (ver === "v0.9" && /已同步|同步过|同步了/.test(text)) {
+    state.metrics.ghostSurvived = true;
+    state.metrics.I += 2;
+    setTimeout(() => {
+      pushMsg("ghost_wang", "王某（已离职？）", "👤", "……收到了。你很懂规矩。早点回去吧。");
+      setTimeout(() => {
+        showInsightCard(
+          "👻 隐藏怪谈彩蛋通关：凌晨一点保命符",
+          "你完美遵守了大厂规则怪谈 #2：给凌晨一点的幽灵同事发了上个版本 v0.9 并面不改色地说“已同步”。工位顶灯停止了闪烁，你安全撤离了大楼。",
+          "",
+          () => startStage3(false)
+        );
+      }, 900);
+    }, 600);
+  } else {
+    setTimeout(() => {
+      pushMsg("ghost_wang", "王某（已离职？）", "👤", "……这是最新版吗？那我帮你把所有需求都重评一遍吧……哈哈哈哈……");
+      setTimeout(() => {
+        quickToast("😱 屏幕闪过一阵雪花！你吓得合上电脑逃离了工位，直接跳到下周！");
+        startStage3(false);
+      }, 1500);
+    }, 600);
+  }
+}
+
+// =========================================================
+// 第 3 关：提前散会的逃生警报（怪谈 #1：别回头）
+// =========================================================
+let meetingTimer = null;
+let chaseTimer = null;
+
+function startStage3(isRewind) {
+  clearInterval(meetingTimer);
+  clearInterval(chaseTimer);
+  state.stage = 3;
+  setClock(3, 4, "16:30", "PM", false, false);
+  state.s3 = {
+    loopCount: isRewind ? state.s3.loopCount + 1 : 1,
+    inMeeting: true,
+    escapedMeeting: false,
+    chaseActive: false,
+    chaseSeconds: 6.0
+  };
+  state.activeNav = "messages";
+  state.activeChatId = "group_main";
+
+  if (isRewind) {
+    unlockForumPost("s3_clue", "🔥 热门", "大厂生存法则：评审会若提前结束，立刻离开会议室！",
+      "听哥一句劝！评审会提前散会时，如果有人喊“我们再简单对一下”，千万别回头、千万别客气！那不是 5 分钟，那是 3 小时需求蔓延的深渊！\n👉 正确操作：看到散会倒计时立刻点击【离开会议】，回到飞书主界面后第一时间点左上角头像，把状态改成【会议中】或【外出/休假中】躲避私聊追杀！"
+    );
+  }
+  renderAll();
+  launchStage3Meeting();
+}
+
+function launchStage3Meeting() {
+  const overlay = document.getElementById("meetingOverlay");
+  overlay.classList.remove("hidden");
+  document.getElementById("meetingClockTag").textContent = "周五 17:00（提前半小时结束）";
+  setClock(3, 4, "17:00", "PM", false, false);
+
+  const tiles = [
+    { id: "cm", name: "陈默 (+1)", avatar: "👨‍💼", left: false },
+    { id: "zs", name: "研发-张三", avatar: "👨‍🔧", left: false },
+    { id: "xm", name: "设计-小美", avatar: "🎨", left: false },
+    { id: "aj", name: "运营-阿杰", avatar: "📢", left: false },
+    { id: "me", name: state.player.name + "（你）", avatar: state.player.avatar, left: false }
+  ];
+
+  function drawTiles(speakingId = "", dangerId = "") {
+    document.getElementById("meetingGrid").innerHTML = tiles.map(t => `
+      <div class="video-tile ${t.left ? 'left-call' : ''} ${speakingId === t.id ? 'speaking' : ''} ${dangerId === t.id ? 'danger-speak' : ''}">
+        <div style="font-size:38px;margin-bottom:8px;">${t.avatar}</div>
+        <div style="font-size:13px;font-weight:600;">${t.name}</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">${t.left ? '已离开会议' : (dangerId === t.id ? '🎙️ 正在开麦…' : '在线')}</div>
+      </div>
+    `).join("");
+  }
+
+  drawTiles("cm");
+  document.getElementById("meetingSubtitle").innerHTML = `<strong>陈默 (+1)：</strong>“行，交互稿没大问题，今天就提前半小时到这儿，大家散会吧！”`;
+  document.getElementById("meetingCountdownWrap").style.display = "none";
+  document.getElementById("meetingActions").innerHTML = `<span style="font-size:12px;color:#94a3b8;">同事们正在陆续退出会议室…</span>`;
+
+  setTimeout(() => {
+    if (!state.s3.inMeeting) return;
+    tiles[0].left = true; tiles[1].left = true; tiles[2].left = true;
+    drawTiles("", "aj");
+    document.getElementById("meetingSubtitle").innerHTML =
+      `<strong style="color:#ff7875;">运营-阿杰（突然开麦）：</strong>“哎哎，${state.player.name} 先别走！趁提前散会还有半小时，<strong>我们再简单对一下</strong>下个月商业化弹窗的坑位呗？很快的，5 分钟！”`;
+
+    // 5 秒逃生倒计时
+    const wrap = document.getElementById("meetingCountdownWrap");
+    const fill = document.getElementById("meetingCountdownFill");
+    wrap.style.display = "block";
+    let leftMs = 5000;
+    fill.style.width = "100%";
+
+    document.getElementById("meetingActions").innerHTML = `
+      <button class="action-btn primary" style="padding:10px 22px;font-size:13.5px;" onclick="stage3AcceptTrap()">好呀，你说（5分钟）</button>
+      <button class="action-btn danger" style="padding:10px 22px;font-size:13.5px;" onclick="leaveStage3Meeting()">🚪 立刻离开会议！</button>
+    `;
+
+    meetingTimer = setInterval(() => {
+      leftMs -= 100;
+      fill.style.width = Math.max(0, (leftMs / 5000) * 100) + "%";
+      if (leftMs <= 0) {
+        clearInterval(meetingTimer);
+        if (state.s3.inMeeting) stage3AcceptTrap(true);
+      }
+    }, 100);
+  }, 1400);
+}
+
+function stage3AcceptTrap(timeout = false) {
+  clearInterval(meetingTimer);
+  state.s3.inMeeting = false;
+  state.metrics.P += 2;
+  document.getElementById("meetingOverlay").classList.add("hidden");
+  runTimeTransition(
+    "周五 17:00 → 18:30 → 20:00 → 21:30 → 00:00",
+    timeout ? "你犹豫了 5 秒没退会，被阿杰直接拖进了 3 小时需求蔓延黑洞…" : "你客气地回了句“好呀”，结果阿杰拉进来 3 个商业化同事，把你的主线 PRD 改得面目全非…",
+    () => {
+      setClock(3, 4, "23:59", "EV", true, false);
+      pushMsg("group_main", "研发-张三 (主程)", "👨‍🔧", `@${state.player.name} 你这周一进开发的 PRD 怎么突然塞满商业化广告弹窗？主线彻底延期了！`);
+      setTimeout(() => {
+        triggerRewind("你没有在提前散会时果断撤离，落入了“再简单对一下”的时间黑洞，导致主线 PRD 严重逾期！", () => startStage3(true));
+      }, 1500);
+    }
+  );
+}
+
+function leaveStage3Meeting() {
+  clearInterval(meetingTimer);
+  state.s3.inMeeting = false;
+  state.s3.escapedMeeting = true;
+  state.metrics.B += 2;
+  state.metrics.A += 1;
+  document.getElementById("meetingOverlay").classList.add("hidden");
+
+  // 第二段：改状态躲避运营私聊追杀（给足 7 秒体验紧张与爽感）
+  state.s3.chaseActive = true;
+  state.s3.chaseSeconds = 7.0;
+  document.getElementById("chaseBanner").style.display = "flex";
+  document.getElementById("profileCardBtn").classList.add("urgent-glow");
+  state.activeChatId = "ajie";
+  pushMsg("ajie", "运营-阿杰", "📢", "哎？你怎么退会了？我给你打个飞书语音咱们再对 5 分钟！");
+  renderAll();
+
+  chaseTimer = setInterval(() => {
+    state.s3.chaseSeconds = Math.max(0, +(state.s3.chaseSeconds - 0.1).toFixed(1));
+    document.getElementById("chaseTimerText").textContent = state.s3.chaseSeconds.toFixed(1) + "s";
+    if (state.s3.chaseSeconds <= 0) {
+      clearInterval(chaseTimer);
+      if (state.s3.chaseActive) {
+        state.s3.chaseActive = false;
+        document.getElementById("chaseBanner").style.display = "none";
+        document.getElementById("profileCardBtn").classList.remove("urgent-glow");
+        triggerRewind("你退会后还顶着绿灯在线，被运营阿杰一个语音通话抓回去开了 3 小时临时会！下次记得立刻点左上角头像改状态为【会议中】或【外出】！", () => startStage3(true));
+      }
+    }
+  }, 100);
+}
+
+function checkStage3StatusEscape() {
+  if (state.stage === 3 && state.s3.chaseActive && (state.player.statusText === "会议中" || state.player.statusText === "外出/休假中")) {
+    clearInterval(chaseTimer);
+    state.s3.chaseActive = false;
+    state.metrics.B += 2;
+    state.metrics.I += 1;
+    document.getElementById("chaseBanner").style.display = "none";
+    document.getElementById("profileCardBtn").classList.remove("urgent-glow");
+    pushMsg("ajie", "运营-阿杰", "📢", `刚想找你对个事，看你状态变成【${state.player.statusText}】了，那不打扰了，下周咱们再约正式评审吧！`);
+    setTimeout(() => {
+      runTimeTransition("周五 17:05 → 18:00", "主线 PRD 准时交付，完美守住边界，周末无加班！", () => {
+        setClock(3, 4, "18:00", "EV", false, false);
+        if (!state.unlockedRules.includes(3)) state.unlockedRules.push(3);
+        showInsightCard(
+          "大厂潜规则 #03：提前散会快逃",
+          "没有议程、没有预约的“再简单对一下”，永远是最昂贵的时间黑洞。用果断的会议边界和飞书在线状态保护主线排期，比当老好人重要得多。",
+          "🎊 你已通关当前试玩版的全部核心关卡（序幕 + 第 1~3 关）！准备揭晓你的专属 SMTI 职场人格报告！",
+          () => showSMTIReport()
+        );
+      });
+    }, 900);
+  }
+}
+
+// =========================================================
+// AI 自由打字对话裁判（可选 Gemini API + 稳定本地语义兜底）
+// =========================================================
+async function sendFreeText() {
+  const input = document.getElementById("chatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+
+  // 记录玩家真实语录与基础语言风格
+  state.metrics.quotes.push(text);
+  if (/不好意思|抱歉|麻烦|辛苦|好的我来|对不起/.test(text)) state.metrics.P += 1;
+  if (/建议|思路|兼顾|感谢|认可|价值|您看/.test(text)) state.metrics.S += 1;
+  if (/砍掉|不行|反对|背道而驰|不合理|违背|直接/.test(text)) state.metrics.D += 1;
+
+  // 凌晨一点幽灵彩蛋分支
+  if (state.stage === 2.5 && state.activeChatId === "ghost_wang") {
+    handleGhostReply(text);
+    return;
+  }
+
+  // 普通展示消息
+  pushMsg(state.activeChatId, state.player.name, state.player.avatar, text, { isMe: true });
+
+  // 第 1 关：向陈默同步进度交锋点
+  if (state.stage === 1 && state.activeChatId === "chenmo" && state.s1.task1Drafted && !state.s1.syncedProgress && state.s1.trapPhase === 0) {
+    state.s1.syncTurns += 1;
+    const verdict = await evaluateWithAIorLocal("stage1_sync", text);
+    if (verdict.pass) {
+      state.s1.syncedProgress = true;
+      state.metrics.S += 1;
+      state.metrics.B += 1;
+      pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼", verdict.reply);
+      renderActionBar();
+    } else if (verdict.failFatal) {
+      pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼", verdict.reply);
+      setTimeout(() => triggerRewind("你的进度同步让 +1 对你的可控性产生严重质疑。", () => startStage1(true)), 1200);
+    } else if (state.s1.syncTurns >= 3) {
+      pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼", "行吧，我先去开会了，下次同步进度记得直接说清当前进展和具体交付时间。");
+      state.s1.syncedProgress = true;
+      renderActionBar();
+    } else {
+      pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼", verdict.reply);
+    }
+    return;
+  }
+
+  // 第 2 关：在大群回复 Alex 的“你觉得呢？”
+  if (state.stage === 2 && state.activeChatId === "group_main" && !state.s2.alexApproved) {
+    state.s2.replyTurns += 1;
+    const verdict = await evaluateWithAIorLocal("stage2_alex", text);
+    if (verdict.pass) {
+      state.s2.alexApproved = true;
+      state.metrics.S += 2;
+      pushMsg("group_main", "Alex | 部门负责人 (+2)", "👔", verdict.reply, {
+        docCard: { docId: "decision_log", title: "《心跳搭子需求变更记录》", meta: "Alex 要求记录本次决策依据（点击打开）", tag: "待留痕", tagClass: "warn" }
+      });
+      openDocInDrawer("decision_log");
+      renderActionBar();
+    } else if (verdict.failFatal || state.s2.replyTurns >= 3) {
+      state.metrics.D += 2;
+      pushMsg("group_main", "Alex | 部门负责人 (+2)", "👔", verdict.reply);
+      setTimeout(() => {
+        pushMsg("chenmo", "陈默 | Mentor (+1)", "👨‍💼", "你怎么在群里直接顶老板？这个需求早就定稿了，下次发言前先看看日历了解上下文！");
+        pushMsg("group_main", "HRBP-小林", "📋", "", {
+          hrCard: { title: "⚠️ 试用期跨级沟通与业务理解力预警", body: "你在项目大群中公开否决已定稿的高优季度目标方案，触发红线。" }
+        });
+        setTimeout(() => {
+          triggerRewind("你在没查日历的情况下，在大群直接顶撞了早已拍板的 +2！", () => startStage2(true));
+        }, 1600);
+      }, 700);
+    } else {
+      pushMsg("group_main", "Alex | 部门负责人 (+2)", "👔", verdict.reply);
+    }
+    return;
+  }
+
+  // 其他闲聊兜底回复
+  const fallbackMap = {
+    linlin: "收到！加油干，有不懂的随时去翻云文档或者刷刷心脏圈哈~",
+    chenmo: "好的收到，按我们对齐的节奏推进就行。",
+    group_main: "收到 👍",
+    bot: "我是入职小助手，请按照当前任务提示推进试用期哦~"
+  };
+  setTimeout(() => {
+    const meta = CONTACT_META[state.activeChatId];
+    if (meta) pushMsg(state.activeChatId, meta.name, meta.avatar, fallbackMap[state.activeChatId] || "收到，先忙手头的事，晚点同步。");
+  }, 450);
+}
+
+async function evaluateWithAIorLocal(scene, userText) {
+  // 若玩家配置了 Gemini API Key，则优先调用实时裁判
+  if (state.apiKey) {
+    try {
+      const prompt = scene === "stage1_sync"
+        ? `你是大厂Mentor陈默。新人正在向你同步《竞品聊天气泡调研》进度（DDL周二18:00）。判断新人回复是否同时满足：1.表明初稿/框架已好且在用数据/细节打磨；2.给出明确的明天/周二/DDL前交付时间。仅返回JSON：{"pass":bool,"failFatal":bool,"reply":"简短口语化回复"}。新人说：${userText}`
+        : `你是大厂+2老板Alex。你刚在群里提议每晚21:00发强提醒“不聊天搭子掉级”，其实你已定稿进开发。判断新人回复：如果直接反对/建议砍掉，则failFatal=true；如果先认可对留存/回访的价值，又提出把文案改温和/打盹卖萌或加免打扰开关，则pass=true。仅返回JSON：{"pass":bool,"failFatal":bool,"reply":"简短老板口吻回复"}。新人说：${userText}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (m) return JSON.parse(m[0]);
+    } catch (e) {
+      console.warn("Gemini API fallback to local judge:", e);
+    }
+  }
+
+  // 稳定本地语义裁判引擎
+  if (scene === "stage1_sync") {
+    const hasProgress = /初稿|框架|写完|完成|打磨|数据|复盘|精修|优化|细节|场景/.test(userText);
+    const hasTime = /明天|周二|明日|下午|点前|ddl|准时|准点|4点|5点|6点|16|17|18/i.test(userText);
+    const saysDelay = /延期|做不完|来不及|交不了/.test(userText);
+    if (saysDelay) {
+      return { pass: false, failFatal: true, reply: "热身小任务 DDL 已经很宽裕了，刚入职第一周就要延期？我重新评估下你的节奏吧。" };
+    }
+    if (hasProgress && hasTime) {
+      return { pass: true, failFatal: false, reply: "行，很有章法！不用急着交初稿，结合一期数据打磨是对的，明天下午我等你终稿！" };
+    }
+    if (hasProgress && !hasTime) {
+      return { pass: false, failFatal: false, reply: "嗯，结合数据打磨的思路不错。大概具体什么时候能发我？（记得给出明确交付时间）" };
+    }
+    return { pass: false, failFatal: false, reply: "嗯？能说一下目前的完成度（比如初稿好了没）以及预计明天几点发我吗？" };
+  }
+
+  if (scene === "stage2_alex") {
+    const hardReject = /砍掉|取消|不要做|不建议做|反对|违背|背道而驰|太压迫了不行|不认同/.test(userText);
+    const affirmsValue = /赞同|认可|不错|价值|留存|回访|拉动|切入点|准|支持|可行|帮助|指标|大盘|触达/.test(userText);
+    const softProposal = /文案|打盹|卖萌|轻松|温和|免打扰|开关|频控|低压力|柔和|改一下|优化|调整/.test(userText);
+    if (hardReject && !softProposal) {
+      return { pass: false, failFatal: true, reply: "哦，这样啊。看来你对业务大盘的季度指标还不够敏感，多跟陈默对齐一下业务背景吧。" };
+    }
+    if (softProposal && (affirmsValue || !hardReject)) {
+      return { pass: true, failFatal: false, reply: "这个思路很成熟嘛！既保住了季度回访大盘，又用轻松文案和免打扰开关照顾了老用户体验。就按你说的改，顺手去右侧《需求变更记录》里把今天结论归档一下吧！" };
+    }
+    if (affirmsValue && !softProposal) {
+      return { pass: false, failFatal: false, reply: "光说好可不行，你是互动反馈 Owner，从用户体验角度看，文案或开关上有什么具体优化建议吗？" };
+    }
+    return { pass: false, failFatal: false, reply: "没太听清你的具体建议——这个触达对季度回访很关键，你在保留机制的前提下，体验上打算怎么优化？" };
+  }
+
+  return { pass: true, failFatal: false, reply: "收到！" };
+}
+
+// =========================================================
+// 云文档系统（右侧可关闭/展开抽屉 + 文档库）
+// =========================================================
+function getDocContent(docId) {
+  if (docId === "onboarding") {
+    return {
+      title: "《试用期目标与项目简报》",
+      html: `
+        <h3>心脏跳动 · 新人试用期目标确认书</h3>
+        <div class="drawer-box">
+          <strong>🎯 试用期核心目标（3个月）</strong><br/>
+          协助推进「心跳搭子」从私信页进入双人聊天日常场景，重点落地<strong>互动反馈功能</strong>并顺利全量上线。
+        </div>
+        <h4>1. 项目背景（必读）</h4>
+        <p>此前推出的「心跳火花」虽拉高了回访，但变味成“互发表情包续火花”的机械打卡。因此「心跳搭子」立项初衷是<strong>低压力陪伴</strong>——有互动时开心回应，没互动时安静打盹，<strong>不用“生病/掉级”催促用户</strong>。</p>
+        <h4>2. 公司作息与时间机制说明</h4>
+        <ul>
+          <li>常规工作时间：<strong>10:00-12:00、14:00-18:00</strong>（19:00 后为自愿加班）。</li>
+          <li><strong>免费操作</strong>：发消息、查日历、翻云文档、刷心脏圈<strong>均不消耗时间</strong>。</li>
+          <li><strong>耗时干活</strong>：撰写方案、深度对齐、数据精修会推进时间进度，鼠标悬停按钮可预览目标时段。</li>
+        </ul>
+        <h4>3. 电子签名确认</h4>
+        ${state.prologue.docSigned ? `
+          <div class="drawer-box" style="border-color:#b7eb8f;background:#f6ffed;">
+            ✅ 已签署（签署人：${state.player.name}）
+            ${state.player.signatureDataUrl ? `<img src="${state.player.signatureDataUrl}" style="display:block;max-height:70px;margin-top:6px;background:#fff;border-radius:6px;padding:4px;" />` : ''}
+          </div>
+        ` : `
+          <div class="sig-pad-wrap">
+            <canvas id="sigCanvas" width="280" height="110"></canvas>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;">
+              <button class="action-btn" onclick="clearSigCanvas()">重写</button>
+              <button class="action-btn primary" onclick="signOnboardingDoc()">确认手写签署</button>
+            </div>
+          </div>
+        `}
+      `
+    };
+  }
+  if (docId === "task1_doc") {
+    const q = state.s1.task1Quality;
+    return {
+      title: "《竞品聊天气泡调研》",
+      html: `
+        <h3>《竞品聊天气泡调研》</h3>
+        <div class="drawer-box" style="${q >= 90 ? 'background:#e8ffea;border-color:#b7eb8f;' : ''}">
+          <strong>当前文档状态：</strong> ${q === 0 ? '未撰写' : (q === 60 ? '🟡 60分快餐初稿（偏文字堆砌）' : '🟢 90分扎实终稿（已结合一期数据与场景拆解）')}<br/>
+          <strong>DDL：</strong>入职第 1 周 · 周二 18:00
+        </div>
+        <h4>1. 竞品调研范围</h4>
+        <p>覆盖主流短视频与即时通讯 App 的双人聊天互动挂件、高频词触发机制与防遮挡策略。</p>
+        ${q >= 90 ? `
+          <h4>2. 心跳火花一期历史数据佐证（已引用）</h4>
+          <ul>
+            <li>机械打卡续火花导致 14 日真实深度对话率下降 <strong>22%</strong>。</li>
+            <li>趣味触发反馈可带动双人单日回复率提升 <strong>+14.6%</strong>。</li>
+          </ul>
+          <h4>3. 真实聊天场景拆解</h4>
+          <p>补充了“共鸣大笑”、“深夜 emo 安慰”、“防反讽误触发”三大核心聊天气泡场景。</p>
+        ` : `
+          <h4>2. 初稿草纲</h4>
+          <p style="color:#8f959e;">（目前仅为表面功能罗列，缺少真实历史数据与聊天场景拆解。提示：可以找同组同事聊聊 +1 喜好，或去云文档搜“心跳火花”。）</p>
+        `}
+      `
+    };
+  }
+  if (docId === "spark_review") {
+    return {
+      title: "《心跳火花一期复盘报告》",
+      html: `
+        <h3>《心跳火花一期复盘报告》（历史归档）</h3>
+        <div class="drawer-box">
+          <strong>核心结论：</strong>强逼用户续火花虽短期拉高 DAU，但 72% 用户反馈“像上班打卡”，次月双人深聊率下跌 22%。
+        </div>
+        <ul>
+          <li>双人合养小精灵后，若在聊天页增加<strong>非侵入式趣味反馈</strong>，次日自然回访提升 14.6%。</li>
+          <li>历史教训：任何触发动效不得遮挡聊天气泡主干区域。</li>
+        </ul>
+        ${state.stage === 1 && state.s1.task1Drafted && !state.s1.referencedData ? `
+          <button class="action-btn success" style="width:100%;justify-content:center;margin-top:10px;"
+            onmouseenter="previewNextSlot()" onmouseleave="clearSlotPreview()"
+            onclick="s1ReferenceSparkData()">✨ 引用核心数据并精修调研文档（升级至90分）</button>
+        ` : (state.s1.referencedData ? `<div class="drawer-box" style="background:#e8ffea;border-color:#b7eb8f;">✅ 已将本报告数据引用至《竞品聊天气泡调研》</div>` : '')}
+      `
+    };
+  }
+  if (docId === "alex_meeting") {
+    state.s2.checkedAlexCal = true;
+    state.metrics.I += 2;
+    return {
+      title: "《夜间促活强提醒定稿会纪要》",
+      html: `
+        <h3>《夜间促活强提醒定稿会纪要》</h3>
+        <div class="drawer-box" style="background:#fff7e8;border-color:#ffd591;">
+          <strong>会议时间：</strong>本周一 15:00 - 16:00（两天前已结束）<br/>
+          <strong>参会人：</strong>Alex (+2)、召回与触达组负责人
+        </div>
+        <h4>会议定稿结论</h4>
+        <ul>
+          <li>为保 Q3 双人回访指标，每晚 21:00 定时触达接口<strong>已正式拍板并排入本周五开发</strong>。</li>
+          <li>Alex 原话：“我觉得用户会喜欢紧迫感，文案细节让心跳搭子的新 PM 看一下过个流程。”</li>
+        </ul>
+        <p style="color:#b45309;font-size:12px;">💡 洞察：大框架已板上钉钉，硬刚砍需求必死；但文案与免打扰开关仍有优化空间！</p>
+      `
+    };
+  }
+  if (docId === "decision_log") {
+    return {
+      title: "《心跳搭子需求变更记录》",
+      html: `
+        <h3>《心跳搭子需求变更记录》</h3>
+        <p><strong>变更项：</strong>每晚 21:00 搭子打盹卖萌提醒 + 免打扰开关</p>
+        <div class="drawer-box">
+          <label style="font-weight:600;display:block;margin-bottom:6px;">请选择“需求来源 / 决策依据”写法：</label>
+          <select id="s2ReasonSelect" style="width:100%;height:34px;border:1px solid #cfd6e4;border-radius:6px;padding:0 8px;margin-bottom:10px;">
+            <option value="B">前期用户调研核心结论（触达+轻松文案可兼顾回访与体验）</option>
+            <option value="A">+2 老板个人直觉认为用户会喜欢</option>
+          </select>
+          ${state.s2.loggedDecision ? `<div>✅ 已归档完成</div>` : `
+            <button class="action-btn primary" style="width:100%;justify-content:center;" onclick="s2LogDecision()">📝 确认归档并推进进度</button>
+          `}
+        </div>
+      `
+    };
+  }
+  if (docId === "prd_v09" || docId === "prd_v10") {
+    const isOld = docId === "prd_v09";
+    return {
+      title: isOld ? "《心跳搭子 PRD v0.9（上个版本）》" : "《心跳搭子 PRD v1.0（最新版）》",
+      html: `
+        <h3>${isOld ? '心跳搭子互动反馈 PRD v0.9（上个版本）' : '心跳搭子互动反馈 PRD v1.0（最新版）'}</h3>
+        <div class="drawer-box">
+          <strong>版本标记：</strong>${isOld ? '历史归档版本（昨日）' : '最新定稿版本（今日 18:00）'}<br/>
+          <strong>适用场景：</strong>双人聊天页情绪触发与打盹交互
+        </div>
+        ${state.stage === 2.5 ? `
+          <button class="action-btn ${isOld ? 'success' : 'warn'}" style="width:100%;justify-content:center;margin-top:8px;"
+            onclick="selectGhostAttachment('${isOld ? 'v0.9' : 'v1.0'}')">📎 附加此版本发给凌晨同事</button>
+        ` : ''}
+      `
+    };
+  }
+  return { title: "云文档", html: "<p>请从文档列表选择一份文档查看。</p>" };
+}
+
+function openDocInDrawer(docId) {
+  state.activeDocId = docId;
+  state.docDrawerOpen = true;
+  renderDocDrawer();
+}
+function closeDocDrawer() {
+  state.docDrawerOpen = false;
+  renderDocDrawer();
+}
+function toggleDocDrawer() {
+  state.docDrawerOpen = !state.docDrawerOpen;
+  renderDocDrawer();
+}
+function toggleWideDrawer() {
+  state.docDrawerWide = !state.docDrawerWide;
+  renderDocDrawer();
+}
+function renderDocDrawer() {
+  const drawer = document.getElementById("docDrawer");
+  const btn = document.getElementById("toggleDocBtn");
+  drawer.classList.toggle("hidden", !state.docDrawerOpen);
+  drawer.classList.toggle("wide", state.docDrawerWide);
+  if (btn) btn.classList.toggle("active", state.docDrawerOpen);
+  if (!state.docDrawerOpen) return;
+  const doc = getDocContent(state.activeDocId);
+  document.getElementById("drawerDocTitle").textContent = doc.title;
+  document.getElementById("drawerBody").innerHTML = doc.html;
+  if (state.activeDocId === "onboarding" && !state.prologue.docSigned) {
+    setupSigCanvas();
+  }
+}
+
+function setupSigCanvas() {
+  const canvas = document.getElementById("sigCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#1f2329";
+  let drawing = false;
+  const getPos = e => {
+    const r = canvas.getBoundingClientRect();
+    const pt = e.touches ? e.touches[0] : e;
+    return { x: (pt.clientX - r.left) * (canvas.width / r.width), y: (pt.clientY - r.top) * (canvas.height / r.height) };
+  };
+  const start = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); canvas.dataset.signed = "1"; };
+  const move = e => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+  const end = () => { drawing = false; };
+  canvas.onmousedown = start; canvas.onmousemove = move; window.addEventListener("mouseup", end);
+  canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = end;
+}
+function clearSigCanvas() {
+  const canvas = document.getElementById("sigCanvas");
+  if (!canvas) return;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  delete canvas.dataset.signed;
+}
+
+// =========================================================
+// 心脏圈（匿名线索论坛）
+// =========================================================
+function unlockForumPost(id, tag, title, body) {
+  state.unlockedForum = true;
+  document.getElementById("navForum").classList.remove("locked");
+  if (!state.forumPosts.some(p => p.id === id)) {
+    state.forumPosts.unshift({ id, tag, title, body, time: getShortTimestamp() });
+  }
+  state.forumUnread = true;
+  document.getElementById("forumDot").style.display = "block";
+}
+
+// =========================================================
+// 回溯、悟道卡片与 SMTI 全通用 8 型报告
+// =========================================================
+function triggerRewind(reason, onDone) {
+  state.metrics.rewinds += 1;
+  const vhs = document.getElementById("vhsOverlay");
+  document.getElementById("vhsReason").textContent = reason;
+  vhs.classList.remove("hidden");
+  setTimeout(() => {
+    vhs.classList.add("hidden");
+    onDone();
+  }, 2400);
+}
+
+function showInsightCard(title, body, extraHtml, onContinue) {
+  document.getElementById("insightTitle").textContent = title;
+  document.getElementById("insightBody").textContent = body;
+  document.getElementById("insightExtra").innerHTML = extraHtml || "";
+  const btn = document.getElementById("insightContinueBtn");
+  if (onContinue) {
+    btn.style.display = "block";
+    btn.onclick = () => {
+      document.getElementById("insightOverlay").classList.add("hidden");
+      onContinue();
+    };
+  } else {
+    btn.style.display = "none";
+  }
+  document.getElementById("insightOverlay").classList.remove("hidden");
+}
+
+function computeSMTI() {
+  const m = state.metrics;
+  const c1 = m.S >= m.D ? "S" : "D";
+  const c2 = m.B >= m.P ? "B" : "P";
+  const c3 = m.I >= m.A ? "I" : "A";
+  return SMTI_TYPES[c1 + c2 + c3] || SMTI_TYPES["SBI"];
+}
+
+function showSMTIReport() {
+  state.stage = 4;
+  const type = computeSMTI();
+  const bestQuote = state.metrics.quotes.find(q => q.length >= 10) || state.metrics.quotes[0] || "已按排期对齐，进度可控！";
+  const html = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="avatar lg">${state.player.avatar}</div>
+        <div>
+          <div style="font-size:16px;font-weight:700;">${state.player.name} · 试用期评估报告</div>
+          <div style="font-size:12px;color:#646a73;">心脏跳动 · 社交产品部「心跳搭子」</div>
+        </div>
+      </div>
+      ${state.player.signatureDataUrl ? `<img src="${state.player.signatureDataUrl}" style="height:40px;border:1px solid #e5e6eb;border-radius:6px;background:#fff;padding:2px;" title="入职手写签名" />` : ''}
+    </div>
+    <div class="smti-code-box">
+      <div style="font-size:11px;opacity:0.85;letter-spacing:1.5px;">SMTI 职场存活人格指标（全通用 8 型）</div>
+      <div class="smti-big-code">${type.code}</div>
+      <div style="font-size:12px;opacity:0.9;margin-bottom:6px;">${type.full}</div>
+      <div style="font-size:17px;font-weight:700;margin-bottom:6px;">「${type.title}」</div>
+      <div style="font-size:13px;line-height:1.6;opacity:0.95;">${type.verdict}</div>
+    </div>
+    <div class="smti-stat-grid">
+      <div class="smti-stat"><b>${state.metrics.rewinds} 次</b><span>试用期回溯次数</span></div>
+      <div class="smti-stat"><b>${state.metrics.overtimeHours} 小时</b><span>真实加班时长</span></div>
+      <div class="smti-stat"><b>${state.unlockedRules.length} / 10</b><span>当前领悟潜规则</span></div>
+    </div>
+    <div class="drawer-box">
+      <strong>🎙️ AI 抓拍你的真实职场高光语录：</strong><br/>
+      <span style="color:#1f2329;">“${escapeHtml(bestQuote)}”</span>
+    </div>
+    ${state.metrics.ghostSurvived ? `<div class="drawer-box" style="background:#181c2b;color:#e2e8f0;border-color:#334155;">👻 <strong>隐藏成就解锁：</strong>《深夜保命符》— 凌晨一点冷静应付了幽灵同事！</div>` : ''}
+    <div class="drawer-box" style="background:#fff7e8;border-color:#ffd591;">
+      <strong>🎁 转正后命运预告（怪谈 #9 彩蛋）：</strong><br/>
+      陈默 (+1) 拍了拍你的肩膀：“干得好！下季度 UI 和前端同学已转岗，你装个 <strong>Cursor</strong> 顺手把页面也画了吧——这就是趋势。薪资不变哦！”
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="action-btn" style="flex:1;justify-content:center;" onclick="openRoadmapModal()">🗺️ 查看第 4~10 关规划</button>
+      <button class="send-btn" style="flex:1;" onclick="restartGame()">🔄 重新入职（挑战新人格）</button>
+    </div>
+  `;
+  document.getElementById("smtiPosterContent").innerHTML = html;
+  document.getElementById("smtiOverlay").classList.remove("hidden");
+}
+
+function restartGame() {
+  clearInterval(meetingTimer);
+  clearInterval(chaseTimer);
+  const keepKey = state.apiKey;
+  state = createInitialState();
+  state.apiKey = keepKey;
+  document.getElementById("smtiOverlay").classList.add("hidden");
+  document.getElementById("activationOverlay").classList.remove("hidden");
+  document.body.classList.remove("night-mode", "midnight-mode");
+  renderAll();
+}
+
+// =========================================================
+// UI 渲染引擎
+// =========================================================
+function renderAll() {
+  renderTopBar();
+  renderProfileRail();
+  renderConvList();
+  renderChatHeader();
+  renderMessages();
+  renderActionBar();
+  renderDocDrawer();
+  if (state.activeNav !== "messages") renderSubView();
+}
+
+function renderTopBar() {
+  document.getElementById("clockText").textContent = getClockLabel();
+  ["slotAM","slotPM","slotEV"].forEach(id => document.getElementById(id).classList.remove("active"));
+  if (state.clock.slot === "AM") document.getElementById("slotAM").classList.add("active");
+  else if (state.clock.slot === "PM") document.getElementById("slotPM").classList.add("active");
+  else document.getElementById("slotEV").classList.add("active");
+
+  const ddlMap = {
+    0: "⏰ 入职打卡：10:00 前领电脑",
+    1: state.s1.trapPhase === 1 ? "⏰ DDL：周三 18:00" : (state.s1.trapPhase >= 2 ? "⏰ DDL：周四 18:00" : "⏰ DDL：周二 18:00"),
+    2: "⏰ +2 正在群里等你表态",
+    2.5: "👻 凌晨 01:00 · 异常在线",
+    3: "🚨 周五 17:00 · 提前散会警报",
+    4: "🎉 试玩版通关"
+  };
+  const stageMap = {
+    0: "序幕 · 入职引导",
+    1: "第 1 关 · 速度锚点",
+    2: "第 2 关 · 签字的句号",
+    2.5: "彩蛋 · 凌晨一点",
+    3: "第 3 关 · 提前散会",
+    4: "SMTI 转正报告"
+  };
+  document.getElementById("ddlBadge").textContent = ddlMap[state.stage] || "";
+  document.getElementById("stageBadge").textContent = stageMap[state.stage] || "";
+  document.getElementById("probationMeta").textContent = `已悟规则：${state.unlockedRules.length} / 10 · 回溯：${state.metrics.rewinds} 次`;
+}
+
+function renderProfileRail() {
+  document.getElementById("myAvatarDisplay").innerHTML = `<span>${state.player.avatar}</span><span class="status-dot" style="background:${state.player.statusColor};"></span>`;
+  document.getElementById("myNameDisplay").textContent = state.player.name;
+  document.getElementById("myStatusText").textContent = `${state.player.statusEmoji} ${state.player.statusText}`;
+}
+
+function renderConvList() {
+  const kw = (document.getElementById("convSearchInput")?.value || "").trim().toLowerCase();
+  const pinnedBar = document.getElementById("pinnedBar");
+  const pinnedIds = state.unlockedContacts.filter(id => CONTACT_META[id]?.pinned);
+  if (pinnedIds.length > 0) {
+    pinnedBar.style.display = "flex";
+    pinnedBar.innerHTML = pinnedIds.map(id => {
+      const m = CONTACT_META[id];
+      return `<div class="pinned-chip" onclick="openChat('${id}')"><div class="avatar sm">${m.avatar}</div><span>${m.name.replace(/【|】/g,'')}</span></div>`;
+    }).join("");
+  } else {
+    pinnedBar.style.display = "none";
+  }
+
+  let totalUnread = 0;
+  const list = state.unlockedContacts.filter(id => {
+    const m = CONTACT_META[id];
+    if (!m) return false;
+    const chat = state.chats[id] || { messages: [], unread: 0 };
+    totalUnread += chat.unread || 0;
+    if (state.convFilter === "unread" && !chat.unread) return false;
+    if (state.convFilter === "pinned" && !m.pinned) return false;
+    if (kw && !m.name.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  const badge = document.getElementById("msgBadge");
+  badge.style.display = totalUnread > 0 ? "flex" : "none";
+  badge.textContent = totalUnread;
+
+  document.getElementById("convScroll").innerHTML = list.map(id => {
+    const m = CONTACT_META[id];
+    const chat = state.chats[id] || { messages: [], unread: 0 };
+    const last = chat.messages[chat.messages.length - 1];
+    const preview = last ? (last.hrCard ? last.hrCard.title : (last.text || (last.docCard ? last.docCard.title : ""))) : "暂无消息";
+    const isChase = state.s3.chaseActive && id === "ajie";
+    return `
+      <div class="conv-item ${state.activeChatId === id && state.activeNav === 'messages' ? 'active' : ''} ${isChase ? 'chase-alert' : ''}" onclick="openChat('${id}')">
+        <div class="avatar sm">${m.avatar}</div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">${m.name}</span>
+            <span class="conv-status-pill">${getDynamicColleagueStatus(id)}</span>
+          </div>
+          <div class="conv-preview">${escapeHtml(preview)}</div>
+        </div>
+        ${chat.unread > 0 ? `<span class="conv-unread"></span>` : ''}
+      </div>
+    `;
+  }).join("");
+}
+
+function renderChatHeader() {
+  const m = CONTACT_META[state.activeChatId] || CONTACT_META.bot;
+  document.getElementById("activeChatAvatar").textContent = m.avatar;
+  document.getElementById("activeChatName").textContent = m.name;
+  document.getElementById("activeChatStatus").textContent = getDynamicColleagueStatus(m.id);
+  document.getElementById("groupBanner").style.display = m.id === "group_main" ? "flex" : "none";
+}
+
+function renderMessages() {
+  const chat = state.chats[state.activeChatId] || { messages: [] };
+  const stream = document.getElementById("msgStream");
+  stream.innerHTML = chat.messages.map(msg => `
+    <div class="msg-row ${msg.isMe ? 'me' : ''}">
+      <div class="avatar sm">${msg.avatar}</div>
+      <div class="msg-content">
+        <div class="msg-sender"><span>${msg.senderName}</span><span>${msg.time}</span></div>
+        ${msg.text ? `<div class="msg-bubble">${escapeHtml(msg.text)}</div>` : ''}
+        ${msg.docCard ? `
+          <div class="doc-card" onclick="openDocInDrawer('${msg.docCard.docId}')">
+            <div class="doc-card-title">📄 ${msg.docCard.title}</div>
+            <div class="doc-card-meta">${msg.docCard.meta}</div>
+            <span class="doc-card-tag ${msg.docCard.tagClass || ''}">${msg.docCard.tag}</span>
+          </div>
+        ` : ''}
+        ${msg.hrCard ? `
+          <div class="hr-card">
+            <h4>${msg.hrCard.title}</h4>
+            <p>${msg.hrCard.body}</p>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderActionBar() {
+  const bar = document.getElementById("actionBar");
+  const btns = [];
+
+  // 序幕动作
+  if (state.stage === 0) {
+    if (!state.prologue.statusChanged) {
+      btns.push(`<button class="action-btn primary" onclick="openProfileModal()">🟡 点击设置状态为【新人入职中】</button>`);
+    } else if (!state.prologue.docSigned) {
+      btns.push(`<button class="action-btn primary" onclick="openDocInDrawer('onboarding')">✍️ 打开并手写签署《试用期目标简报》</button>`);
+    } else if (!state.prologue.laptopPicked) {
+      btns.push(`<button class="action-btn success" onmouseenter="previewNextSlot('AM')" onmouseleave="clearSlotPreview()" onclick="finishPrologueLaptop()">💻 新人领电脑与工牌 <span class="time-chip">09:30 → 10:00</span></button>`);
+    }
+  }
+
+  // 第 1 关动作（清晰状态条 + 无死路）
+  if (state.stage === 1) {
+    if (state.s1.loopCount >= 2 || state.s1.talkedLinlin || state.s1.referencedData) {
+      btns.push(`
+        <div class="progress-pills">
+          <span class="p-pill ${state.s1.task1Quality >= 90 ? 'done' : ''}">文档品质：${state.s1.task1Quality}分 ${state.s1.task1Quality >= 90 ? '✓' : '/ 90分'}</span>
+          <span class="p-pill ${state.s1.syncedProgress ? 'done' : ''}">向+1同步进度 ${state.s1.syncedProgress ? '✓' : '(周一自由打字)'}</span>
+          <span class="p-pill ${state.clock.dayIndex >= 1 ? 'done' : ''}">交付时机：${state.clock.dayIndex >= 1 ? '周二准点 ✓' : '周一(过早)'}</span>
+        </div>
+      `);
+    }
+
+    if (state.s1.trapPhase === 0) {
+      if (!state.s1.task1Drafted) {
+        btns.push(`<button class="action-btn primary" onmouseenter="previewNextSlot('PM')" onmouseleave="clearSlotPreview()" onclick="s1DraftTask1()">✍️ 撰写《竞品调研》初稿 <span class="time-chip">10:00 → 14:00</span></button>`);
+      } else {
+        // 已写初稿
+        if (!state.s1.talkedLinlin && state.clock.dayIndex === 0) {
+          btns.push(`<button class="action-btn" onmouseenter="previewNextSlot('PM')" onmouseleave="clearSlotPreview()" onclick="s1TalkLinlin()">☕ 约林琳茶水间取经 <span class="time-chip">消耗2h</span></button>`);
+        }
+        if (!state.s1.referencedData) {
+          btns.push(`<button class="action-btn" onmouseenter="previewNextSlot('EV')" onmouseleave="clearSlotPreview()" onclick="openDocInDrawer('spark_review')">📊 翻阅《心跳火花一期复盘》并精修</button>`);
+        }
+        if (state.clock.dayIndex === 0 && !state.s1.syncedProgress) {
+          btns.push(`<button class="action-btn warn" onclick="openChat('chenmo');document.getElementById('chatInput').focus()">💬 自由打字向陈默同步进度（0耗时）</button>`);
+        }
+        if (state.clock.dayIndex === 0 && (state.s1.syncedProgress || state.s1.task1Quality >= 90 || state.clock.timeStr >= "18:00")) {
+          btns.push(`<button class="action-btn" onmouseenter="previewNextSlot('AM')" onmouseleave="clearSlotPreview()" onclick="s1GoHomeToTuesday()">🏠 准点下班 → 周二 10:00</button>`);
+        }
+        if (state.clock.dayIndex === 0) {
+          btns.push(`<button class="action-btn primary" onclick="s1SubmitTask1()">📤 直接发送《竞品调研》给 +1</button>`);
+        } else {
+          btns.push(`<button class="action-btn success" onclick="s1SubmitTask1()">📤 周二准点提交《竞品调研终稿》给 +1</button>`);
+        }
+      }
+    } else if (state.s1.trapPhase === 1) {
+      btns.push(`<button class="action-btn primary" onmouseenter="previewNextSlot('AM')" onmouseleave="clearSlotPreview()" onclick="s1TrapDoTask2()">⚡ 赶工并提前提交任务二《高频触发词》 <span class="time-chip">→ 周二</span></button>`);
+    } else if (state.s1.trapPhase === 2) {
+      const p = state.s1.task3Progress;
+      btns.push(`<button class="action-btn primary" onclick="s1TrapDoTask3Step()">⚙️ 推进任务三《动效走查表》(${p + 1}/3)</button>`);
+    }
+  }
+
+  // 第 2 关动作
+  if (state.stage === 2) {
+    btns.push(`<button class="action-btn" onclick="switchNav('calendar')">📅 查看 Alex 日历（0耗时）</button>`);
+    if (state.s2.alexApproved && !state.s2.loggedDecision) {
+      btns.push(`<button class="action-btn success" onclick="openDocInDrawer('decision_log')">📝 填写《需求变更记录》归档</button>`);
+    } else if (!state.s2.alexApproved) {
+      btns.push(`<span style="font-size:12px;color:#646a73;">💡 请直接在下方输入框自由打字回复 Alex（+2）</span>`);
+    }
+  }
+
+  // 凌晨 1 点幽灵彩蛋动作
+  if (state.stage === 2.5) {
+    const v = state.ghost.attachedVersion;
+    btns.push(`<button class="action-btn ${v==='v0.9'?'success':''}" onclick="selectGhostAttachment('v0.9')">📎 附加 PRD v0.9（上个版本）${v==='v0.9'?'✓':''}</button>`);
+    btns.push(`<button class="action-btn ${v==='v1.0'?'warn':''}" onclick="selectGhostAttachment('v1.0')">📎 附加 PRD v1.0（最新版）${v==='v1.0'?'✓':''}</button>`);
+    btns.push(`<span style="font-size:12px;color:#94a3b8;">选好附件后，在下方打字回复</span>`);
+  }
+
+  bar.innerHTML = btns.join("");
+  bar.style.display = btns.length > 0 ? "flex" : "none";
+}
+
+// =========================================================
+// 二级视图渲染（日历 / 文档库 / 心脏圈 / 会议 / 工作台 / 通讯录）
+// =========================================================
+function switchNav(nav) {
+  if (nav === "forum" && !state.unlockedForum) {
+    quickToast("「心脏圈」将在你遇到试用期波折后解锁~");
+    return;
+  }
+  state.activeNav = nav;
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.toggle("active", el.dataset.nav === nav));
+
+  const isChat = nav === "messages";
+  document.getElementById("chatListPane").style.display = isChat ? "flex" : "none";
+  document.getElementById("chatView").style.display = isChat ? "flex" : "none";
+  document.getElementById("subViewContainer").style.display = isChat ? "none" : "block";
+
+  if (nav === "forum") {
+    state.forumUnread = false;
+    document.getElementById("forumDot").style.display = "none";
+  }
+  if (nav === "calendar") {
+    document.getElementById("calDot").style.display = "none";
+  }
+  if (!isChat) renderSubView();
+  else renderAll();
+}
+
+function renderSubView() {
+  const box = document.getElementById("subViewContainer");
+  if (state.activeNav === "calendar") {
+    const person = state.calViewPerson;
+    const events = state.calendarEvents[person] || [];
+    box.innerHTML = `
+      <div class="subview-header">
+        <h2>📅 飞书日历 · 忙闲与日程查看</h2>
+        <button class="action-btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      <div class="cal-switcher">
+        <button class="cal-person-btn ${person==='me'?'active':''}" onclick="state.calViewPerson='me';renderSubView()">我的日程（${state.player.name}）</button>
+        ${state.stage >= 2 ? `<button class="cal-person-btn ${person==='alex'?'active':''}" onclick="state.calViewPerson='alex';renderSubView()">👔 Alex (+2) 的公开日程</button>` : ''}
+      </div>
+      <div class="cal-grid">
+        ${DAY_NAMES.map((d, idx) => `
+          <div class="cal-day-col">
+            <div class="cal-day-title">${d} ${idx === state.clock.dayIndex ? '<span style="color:#3370ff;">(今日)</span>' : ''}</div>
+            ${events.filter(e => e.day === idx).map(e => `
+              <div class="cal-event ${e.secretDoc ? 'secret' : ''}" onclick="${e.secretDoc ? `openDocInDrawer('${e.secretDoc}')` : ''}">
+                <strong>${e.time}</strong>
+                <div>${e.title}</div>
+                <div style="font-size:10.5px;color:#646a73;margin-top:3px;">${e.desc}</div>
+                ${e.secretDoc ? `<div style="color:#d9534f;margin-top:4px;font-weight:600;">📄 点击查看会议纪要</div>` : ''}
+              </div>
+            `).join("") || `<div style="font-size:11.5px;color:#b0b7c3;">暂无日程</div>`}
+          </div>
+        `).join("")}
+      </div>
+    `;
+  } else if (state.activeNav === "docs") {
+    const docs = [
+      { id: "onboarding", name: "《试用期目标与项目简报》", owner: "HRBP-小林", tag: "必读" },
+      { id: "task1_doc", name: "《竞品聊天气泡调研》", owner: state.player.name, tag: `品质 ${state.s1.task1Quality}分` },
+      { id: "spark_review", name: "《心跳火花一期复盘报告》", owner: "社交数据组", tag: "历史数据" },
+      ...(state.stage >= 2 ? [{ id: "decision_log", name: "《心跳搭子需求变更记录》", owner: state.player.name, tag: "留痕" }] : []),
+      ...(state.stage >= 2.5 ? [
+        { id: "prd_v09", name: "《心跳搭子互动反馈 PRD v0.9（上个版本）》", owner: state.player.name, tag: "上个版本" },
+        { id: "prd_v10", name: "《心跳搭子互动反馈 PRD v1.0（最新版）》", owner: state.player.name, tag: "最新版" }
+      ] : [])
+    ];
+    box.innerHTML = `
+      <div class="subview-header">
+        <h2>📄 飞书云文档 · 知识库</h2>
+        <button class="action-btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${docs.map(d => `
+          <div class="forum-post" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin:0;" onclick="openDocInDrawer('${d.id}')">
+            <div>
+              <strong>📄 ${d.name}</strong>
+              <div style="font-size:11.5px;color:#646a73;margin-top:3px;">所有者：${d.owner}</div>
+            </div>
+            <span class="doc-card-tag">${d.tag}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  } else if (state.activeNav === "forum") {
+    box.innerHTML = `
+      <div class="subview-header">
+        <h2>🔥 心脏圈 · 内部匿名吐槽区</h2>
+        <button class="action-btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      ${state.forumPosts.map(p => `
+        <div class="forum-post hot">
+          <div><span class="forum-tag">${p.tag}</span><span style="font-size:11px;color:#8f959e;">匿名同学 · ${p.time}</span></div>
+          <h4>${p.title}</h4>
+          <p style="white-space:pre-line;">${p.body}</p>
+        </div>
+      `).join("") || `<p style="color:#8f959e;">暂无热帖。</p>`}
+      <div class="forum-post">
+        <div><span class="forum-tag" style="background:#eef1f6;color:#4e5969;">置顶金句</span></div>
+        <h4>给讨好型人格新人的忠告（怪谈 #8）</h4>
+        <p>入职后你的“友善值”将被系统自动转化为“斗兽场入场券”。你越客气，需求越被当皮球踢；你越沉默，DDL 越像黑洞。保护好自己的边界，比当老好人重要得多。</p>
+      </div>
+    `;
+  } else if (state.activeNav === "contacts") {
+    box.innerHTML = `
+      <div class="subview-header">
+        <h2>👥 通讯录 · 已解锁联系人</h2>
+        <button class="action-btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        ${state.unlockedContacts.map(id => {
+          const m = CONTACT_META[id];
+          return `
+            <div class="forum-post" style="display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;" onclick="openChat('${id}')">
+              <div class="avatar">${m.avatar}</div>
+              <div>
+                <strong>${m.name}</strong>
+                <div style="font-size:11.5px;color:#646a73;">${m.role} · ${getDynamicColleagueStatus(id)}</div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (state.activeNav === "meetings") {
+    box.innerHTML = `
+      <div class="subview-header">
+        <h2>🎥 飞书视频会议</h2>
+        <button class="action-btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      <div class="drawer-box">当前暂无待加入的临时会议。正式评审会将在推进主线剧情时自动弹出提醒。</div>
+    `;
+  } else if (state.activeNav === "workbench") {
+    box.innerHTML = `
+      <div class="subview-header">
+        <h2>🧩 飞书工作台</h2>
+        <button class="action-btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        ${["考勤打卡","加班审批","费用报销","飞书妙记","心跳数据看板","提效机器人"].map(app => `
+          <div class="forum-post" style="text-align:center;margin:0;cursor:pointer;" onclick="quickToast('【${app}】将在后续第 4~10 关逐步启用')">
+            <div style="font-size:22px;margin-bottom:6px;">🧩</div>
+            <strong>${app}</strong>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+}
+
+// =========================================================
+// 交互辅助工具
+// =========================================================
+function openChat(id) {
+  state.activeChatId = id;
+  if (state.chats[id]) state.chats[id].unread = 0;
+  switchNav("messages");
+  scrollToBottom();
+}
+function jumpToBot() { openChat("bot"); }
+function setConvFilter(f) {
+  state.convFilter = f;
+  ["tabAll","tabUnread","tabPinned"].forEach(id => document.getElementById(id).classList.remove("active"));
+  document.getElementById(f === "all" ? "tabAll" : f === "unread" ? "tabUnread" : "tabPinned").classList.add("active");
+  renderConvList();
+}
+function openProfileModal() {
+  document.getElementById("modalProfileAvatar").textContent = state.player.avatar;
+  document.getElementById("modalProfileName").textContent = state.player.name;
+  document.getElementById("profileModal").classList.remove("hidden");
+}
+function setMyStatus(text, emoji, color) {
+  state.player.statusText = text;
+  state.player.statusEmoji = emoji;
+  state.player.statusColor = color;
+  renderProfileRail();
+  closeModal("profileModal");
+  checkPrologueStep1();
+  checkStage3StatusEscape();
+}
+function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+function togglePlusMenu(e) { e.stopPropagation(); document.getElementById("plusMenu").classList.toggle("open"); }
+function closePlusMenu() { document.getElementById("plusMenu").classList.remove("open"); }
+document.addEventListener("click", () => closePlusMenu());
+
+function openSearchModal() {
+  document.getElementById("searchModal").classList.remove("hidden");
+  document.getElementById("globalSearchInput").value = "";
+  renderGlobalSearch();
+  setTimeout(() => document.getElementById("globalSearchInput").focus(), 50);
+}
+function renderGlobalSearch() {
+  const kw = document.getElementById("globalSearchInput").value.trim().toLowerCase();
+  const items = [
+    ...state.unlockedContacts.map(id => ({ label: "👤 " + CONTACT_META[id].name, action: () => { closeModal("searchModal"); openChat(id); } })),
+    { label: "📄 《试用期目标与项目简报》", action: () => { closeModal("searchModal"); openDocInDrawer("onboarding"); } },
+    { label: "📄 《竞品聊天气泡调研》", action: () => { closeModal("searchModal"); openDocInDrawer("task1_doc"); } },
+    { label: "📄 《心跳火花一期复盘报告》", action: () => { closeModal("searchModal"); openDocInDrawer("spark_review"); } }
+  ].filter(x => !kw || x.label.toLowerCase().includes(kw));
+
+  const box = document.getElementById("globalSearchResults");
+  box.innerHTML = "";
+  items.forEach(it => {
+    const div = document.createElement("div");
+    div.className = "plus-menu-item";
+    div.style.border = "1px solid #eef1f6";
+    div.textContent = it.label;
+    div.onclick = it.action;
+    box.appendChild(div);
+  });
+}
+
+function openSettingsModal() {
+  document.getElementById("apiKeyInput").value = state.apiKey;
+  document.getElementById("settingsModal").classList.remove("hidden");
+}
+function saveSettings() {
+  state.apiKey = document.getElementById("apiKeyInput").value.trim();
+  closeModal("settingsModal");
+  quickToast(state.apiKey ? "已保存 Gemini API Key！" : "已切换为内置离线语义裁判");
+}
+
+function openRoadmapModal() {
+  closeModal("settingsModal");
+  document.getElementById("roadmapList").innerHTML = STAGES_CONFIG.map(s => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid #e5e6eb;border-radius:8px;background:${s.status==='playable'?'#f2f7ff':'#fafbfc'};">
+      <div>
+        <strong>第 ${s.id} 关 · ${s.title}</strong>
+        <span style="font-size:11.5px;color:#3370ff;margin-left:6px;">[${s.rule}]</span>
+        <div style="font-size:11.5px;color:#646a73;margin-top:2px;">核心飞书动词：${s.verb}</div>
+      </div>
+      <span class="doc-card-tag ${s.status==='playable'?'good':''}">${s.status==='playable'?'✅ 已可玩':'🚧 待接入'}</span>
+    </div>
+  `).join("");
+  document.getElementById("roadmapOverlay").classList.remove("hidden");
+}
+
+function previewNextSlot(target) {
+  document.getElementById("clockCapsule").classList.add("previewing");
+  const id = target === "AM" ? "slotAM" : target === "PM" ? "slotPM" : "slotEV";
+  document.getElementById(id).classList.add("preview-target");
+}
+function clearSlotPreview() {
+  document.getElementById("clockCapsule").classList.remove("previewing");
+  ["slotAM","slotPM","slotEV"].forEach(id => document.getElementById(id).classList.remove("preview-target"));
+}
+
+function runTimeTransition(title, sub, cb) {
+  clearSlotPreview();
+  const el = document.getElementById("timeToast");
+  document.getElementById("timeToastTitle").textContent = title;
+  document.getElementById("timeToastSub").textContent = sub;
+  el.classList.remove("hidden");
+  setTimeout(() => {
+    el.classList.add("hidden");
+    cb();
+  }, 850);
+}
+
+function toggleExpandComposer() {
+  state.composerExpanded = !state.composerExpanded;
+  document.getElementById("composer").classList.toggle("expanded", state.composerExpanded);
+}
+function insertTemplate(txt) {
+  const el = document.getElementById("chatInput");
+  el.value += txt;
+  el.focus();
+}
+function insertAtMention() {
+  const target = state.activeChatId === "group_main" ? "@Alex " : "@陈默 ";
+  insertTemplate(target);
+}
+function handleInputKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendFreeText();
+  }
+}
+function quickToast(msg) {
+  const el = document.getElementById("quickToastBox");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+initAvatarPicker();
+</script>
 </body>
 </html>

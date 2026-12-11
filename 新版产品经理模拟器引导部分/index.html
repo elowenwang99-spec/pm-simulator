@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>心脏跳动 - 飞书（产品经理模拟器 · 序幕与底层交互版）</title>
+<style>
+  :root {
+    --bg-outer: linear-gradient(135deg, #e8eef8 0%, #f3f5fa 50%, #e5ecf7 100%);
+    --bg-shell: #ffffff;
+    --bg-titlebar: #f5f6f7;
+    --bg-rail: #f0f2f6;
+    --bg-list: #fafbfc;
+    --bg-card: #ffffff;
+    --bg-subtle: #f4f6f9;
+    --bg-bubble-other: #f2f3f5;
+    --bg-bubble-me: #dce8ff;
+    --text-bubble-me: #15233d;
+    --border: #e5e6eb;
+    --border-soft: #eef0f4;
+    --text-main: #1f2329;
+    --text-sub: #646a73;
+    --text-muted: #8f959e;
+    --brand: #3370ff;
+    --brand-hover: #245bdb;
+    --brand-soft: #e8f1ff;
+    --green: #00b42a;
+    --green-soft: #e8ffea;
+    --orange: #ff7d00;
+    --orange-soft: #fff7e8;
+    --red: #f53f3f;
+    --red-soft: #ffece8;
+    --shadow-win: 0 22px 64px rgba(15, 23, 42, 0.16);
+    --shadow-pop: 0 14px 38px rgba(15, 23, 42, 0.16);
+  }
+
+  body.night-mode {
+    --bg-outer: linear-gradient(135deg, #0d111a 0%, #141b29 50%, #0f1522 100%);
+    --bg-shell: #151a24;
+    --bg-titlebar: #10141d;
+    --bg-rail: #111620;
+    --bg-list: #131924;
+    --bg-card: #1b2230;
+    --bg-subtle: #1d2535;
+    --bg-bubble-other: #222b3d;
+    --bg-bubble-me: #244075;
+    --text-bubble-me: #eef4ff;
+    --border: #273145;
+    --border-soft: #20283a;
+    --text-main: #e6ecf5;
+    --text-sub: #9aa6ba;
+    --text-muted: #707d94;
+    --brand: #4e83ff;
+    --brand-hover: #3b71f7;
+    --brand-soft: rgba(78, 131, 255, 0.18);
+    --green-soft: rgba(0, 180, 42, 0.16);
+    --orange-soft: rgba(255, 125, 0, 0.16);
+    --red-soft: rgba(245, 63, 63, 0.18);
+    --shadow-win: 0 28px 80px rgba(0, 0, 0, 0.6);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg-outer);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background 0.55s ease, color 0.35s ease;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(143, 149, 158, 0.32); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(143, 149, 158, 0.55); }
+
+  /* macOS Feishu Shell */
+  .app-shell {
+    width: min(1400px, 97vw);
+    height: min(870px, 94vh);
+    background: var(--bg-shell);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-win);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    transition: background 0.45s ease, border-color 0.45s ease;
+  }
+
+  /* Titlebar + Single Clock Source */
+  .titlebar {
+    height: 44px;
+    background: var(--bg-titlebar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    flex-shrink: 0;
+    user-select: none;
+    gap: 12px;
+    transition: background 0.45s ease;
+  }
+  .title-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .traffic-lights { display: flex; gap: 7px; }
+  .tl-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .tl-red { background: #ff5f56; }
+  .tl-yellow { background: #ffbd2e; }
+  .tl-green { background: #27c93f; }
+  .app-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mode-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .title-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .clock-capsule {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+  }
+  .clock-capsule.tick-flash {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(51, 112, 255, 0.2);
+  }
+  .slot-pills { display: flex; gap: 3px; }
+  .slot-pill {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .slot-pill.active {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 600;
+  }
+  .night-tag {
+    display: none;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #2f3b5c;
+    color: #c7d6ff;
+  }
+  body.night-mode .night-tag { display: inline-block; }
+
+  /* Subtle top-right settings button */
+  .stealth-settings-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.65;
+    transition: all 0.15s;
+  }
+  .stealth-settings-btn:hover {
+    opacity: 1;
+    background: var(--bg-subtle);
+    border-color: var(--border);
+    color: var(--text-main);
+  }
+
+  /* Time Milestone Banner (Non-intrusive popup) */
+  .time-milestone-popup {
+    position: absolute;
+    top: 54px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: var(--bg-card);
+    border: 1px solid var(--brand);
+    box-shadow: 0 10px 30px rgba(51, 112, 255, 0.18);
+    border-radius: 999px;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 180;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .time-milestone-popup.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .time-milestone-popup .tm-time {
+    background: var(--brand-soft);
+    color: var(--brand);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+  }
+
+  /* 4-Column Workspace */
+  .workspace {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+  }
+
+  /* Col 1: Left Navigation Rail */
+  .nav-rail {
+    width: 182px;
+    background: var(--bg-rail);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 10px;
+    flex-shrink: 0;
+    user-select: none;
+    position: relative;
+    transition: background 0.45s ease;
+  }
+  .profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+    border: 1px solid transparent;
+  }
+  .profile-trigger:hover { background: var(--brand-soft); }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .avatar.sm { width: 34px; height: 34px; font-size: 16px; }
+  .avatar.lg { width: 52px; height: 52px; font-size: 26px; }
+  .status-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--bg-rail);
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+  }
+  .avatar-unread-badge {
+    position: absolute;
+    top: -4px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ff2d2d;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bg-list);
+    box-shadow: 0 2px 6px rgba(255, 45, 45, 0.45);
+    animation: popIn 0.28s ease;
+  }
+
+  .profile-meta { min-width: 0; flex: 1; }
+  .profile-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile-status-mini { font-size: 11px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .dept-chip {
+    margin: 4px 6px 10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    font-size: 10.5px;
+    color: var(--text-sub);
+    line-height: 1.4;
+  }
+
+  .rail-quick-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .rail-mini-btn {
+    flex: 1;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.15s;
+  }
+  .rail-mini-btn:hover { border-color: var(--brand); color: var(--brand); }
+
+  .plus-menu {
+    position: absolute;
+    left: 176px;
+    top: 122px;
+    width: 196px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-pop);
+    padding: 6px;
+    z-index: 90;
+    display: none;
+  }
+  .plus-menu.open { display: block; }
+  .plus-menu-item {
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .plus-menu-item:hover { background: var(--bg-subtle); color: var(--brand); }
+
+  .nav-list { display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8.5px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .nav-item:hover { background: rgba(128, 140, 160, 0.12); }
+  .nav-item.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .nav-badge {
+    margin-left: auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ff2d2d;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-dot {
+    margin-left: auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff2d2d;
+    box-shadow: 0 0 0 3px rgba(255, 45, 45, 0.22);
+  }
+
+  .probation-footer-card {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+  .probation-footer-card strong {
+    display: block;
+    color: var(--text-main);
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+
+  /* Col 2: Conversation List */
+  .conv-pane {
+    width: 266px;
+    background: var(--bg-list);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: background 0.45s ease;
+  }
+  .conv-search { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); }
+  .conv-search input {
+    width: 100%;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    outline: none;
+  }
+  .conv-search input:focus { border-color: var(--brand); }
+  .conv-tabs {
+    display: flex;
+    gap: 14px;
+    padding: 8px 14px 6px;
+    font-size: 12px;
+    color: var(--text-sub);
+    border-bottom: 1px solid var(--border);
+  }
+  .conv-tab { cursor: pointer; padding-bottom: 3px; }
+  .conv-tab.active { color: var(--brand); font-weight: 600; border-bottom: 2px solid var(--brand); }
+
+  .conv-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .conv-item {
+    display: flex;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    align-items: center;
+    transition: background 0.14s, border-color 0.2s;
+    border: 1px solid transparent;
+    position: relative;
+  }
+  .conv-item:hover { background: rgba(128, 140, 160, 0.12); }
+  .conv-item.active { background: var(--brand-soft); }
+  .conv-item.flash-alert {
+    animation: msgFlashPulse 1.15s ease-in-out infinite;
+    border-color: rgba(255, 45, 45, 0.55);
+  }
+  .conv-body { flex: 1; min-width: 0; }
+  .conv-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
+  .conv-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-time { font-size: 10.5px; color: var(--text-muted); flex-shrink: 0; }
+  .conv-subrow { display: flex; align-items: center; gap: 5px; }
+  .conv-status-pill {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    color: var(--text-sub);
+    flex-shrink: 0;
+  }
+  .conv-preview {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Col 3: Center Main View */
+  .center-pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg-shell);
+    position: relative;
+    transition: background 0.45s ease;
+  }
+  .chat-header {
+    height: 54px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .chat-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .chat-header-title { font-size: 15px; font-weight: 600; }
+  .chat-header-sub {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+  }
+  .tool-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .tool-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .tool-btn.active { background: var(--brand-soft); color: var(--brand); border-color: var(--brand); font-weight: 600; }
+
+  .msg-stream {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .msg-system-tip {
+    align-self: center;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .msg-row {
+    display: flex;
+    gap: 10px;
+    max-width: 82%;
+    align-items: flex-start;
+  }
+  .msg-row.me { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-content { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .msg-row.me .msg-content { align-items: flex-end; }
+  .msg-sender { font-size: 11.5px; color: var(--text-muted); display: flex; gap: 6px; align-items: center; }
+  .msg-bubble {
+    background: var(--bg-bubble-other);
+    color: var(--text-main);
+    padding: 10px 14px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    line-height: 1.62;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .msg-row.me .msg-bubble {
+    background: var(--bg-bubble-me);
+    color: var(--text-bubble-me);
+  }
+
+  /* Rich Cards inside chat */
+  .rich-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--brand);
+    border-radius: 11px;
+    padding: 12px 14px;
+    width: min(340px, 100%);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+  }
+  .rich-card:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(51, 112, 255, 0.14); }
+  .rich-card.equip { border-left-color: #00b42a; }
+  .rich-card-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .rich-card-meta { font-size: 12px; color: var(--text-sub); line-height: 1.5; }
+  .rich-card-tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .rich-card-tag.done { background: var(--green-soft); color: var(--green); }
+  .rich-card-tag.warn { background: var(--orange-soft); color: var(--orange); }
+
+  /* Inline Redline Banner (3.5s stay in chat before VHS) */
+  .redline-inline-banner {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 118px;
+    background: linear-gradient(135deg, #3b0a0a 0%, #7a1212 100%);
+    color: #fff;
+    border: 1px solid #ff6b6b;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 16px 40px rgba(245, 63, 63, 0.35);
+    z-index: 120;
+    display: none;
+    animation: slideUpIn 0.28s ease;
+  }
+  .redline-inline-banner.show { display: block; }
+  .redline-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .redline-badge { font-size: 12px; font-weight: 800; color: #ffd6d6; letter-spacing: 0.5px; }
+  .redline-timer { font-family: monospace; font-size: 12px; background: rgba(0,0,0,0.35); padding: 2px 8px; border-radius: 999px; color: #ffadad; }
+  .redline-body { font-size: 13px; line-height: 1.6; color: #fff0f0; }
+
+  /* Composer */
+  .composer {
+    border-top: 1px solid var(--border);
+    padding: 9px 15px 12px;
+    background: var(--bg-shell);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: height 0.2s, background 0.45s ease;
+  }
+  .composer.expanded { height: 220px; }
+  .composer-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-sub);
+    font-size: 12.5px;
+  }
+  .composer-tool { cursor: pointer; padding: 2px 6px; border-radius: 5px; }
+  .composer-tool:hover { background: var(--bg-subtle); color: var(--brand); }
+  .composer-row { display: flex; gap: 10px; align-items: flex-end; flex: 1; }
+  .composer textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: inherit;
+    font-size: 13.5px;
+    min-height: 44px;
+    max-height: 150px;
+    background: transparent;
+    color: var(--text-main);
+    line-height: 1.5;
+  }
+  .composer textarea::placeholder { color: var(--text-muted); }
+  .btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600; }
+  .btn.primary:hover { background: var(--brand-hover); color: #fff; }
+  .btn.success { background: var(--green); color: #fff; border-color: var(--green); font-weight: 600; }
+  .btn.danger { background: var(--red); color: #fff; border-color: var(--red); font-weight: 600; }
+
+  /* Col 4: Right-side Cloud Doc Drawer */
+  .doc-drawer {
+    width: 390px;
+    border-left: 1px solid var(--border);
+    background: var(--bg-list);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.25s ease, background 0.45s ease;
+  }
+  .doc-drawer.hidden { display: none; }
+  .doc-drawer.wide { width: 560px; }
+  .drawer-header {
+    height: 54px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .drawer-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .drawer-body h3 { font-size: 16px; margin-bottom: 10px; color: var(--text-main); }
+  .drawer-body h4 { font-size: 13.5px; margin: 14px 0 6px; color: var(--brand); display: flex; align-items: center; gap: 6px; }
+  .drawer-body p { margin-bottom: 8px; color: var(--text-main); }
+  .drawer-body ul { padding-left: 18px; margin-bottom: 8px; }
+  .drawer-body li { margin-bottom: 4px; }
+  .doc-callout {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--brand);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-size: 12.5px;
+  }
+  .doc-callout.green { border-left-color: var(--green); background: var(--green-soft); }
+  .doc-callout.warn { border-left-color: var(--orange); background: var(--orange-soft); }
+
+  /* Signature Pad */
+  .sig-box {
+    margin-top: 12px;
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: var(--bg-card);
+  }
+  #sigCanvas {
+    width: 100%;
+    height: 118px;
+    background: #ffffff;
+    border: 1px solid #e5e6eb;
+    border-radius: 7px;
+    cursor: crosshair;
+    display: block;
+    touch-action: none;
+  }
+
+  /* Subviews (Calendar / Docs / Forum / Workbench) */
+  .subview {
+    flex: 1;
+    padding: 20px 24px;
+    overflow-y: auto;
+    background: var(--bg-shell);
+  }
+  .subview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .subview-header h2 { font-size: 17px; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .cal-col {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 300px;
+    background: var(--bg-list);
+  }
+  .cal-col.today { border-color: var(--brand); box-shadow: 0 0 0 1px rgba(51,112,255,0.2); }
+  .cal-col-head { font-size: 12.5px; font-weight: 700; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+  .cal-event {
+    background: var(--brand-soft);
+    border-left: 3px solid var(--brand);
+    border-radius: 7px;
+    padding: 8px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .cal-event.equip { background: var(--green-soft); border-left-color: var(--green); }
+
+  .list-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px 16px;
+    margin-bottom: 11px;
+    transition: border-color 0.15s;
+  }
+  .list-card.clickable { cursor: pointer; }
+  .list-card.clickable:hover { border-color: var(--brand); }
+  .tag-pill {
+    display: inline-block;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .tag-pill.hot { background: var(--red-soft); color: var(--red); }
+  .tag-pill.news { background: var(--green-soft); color: var(--green); }
+  .tag-pill.vent { background: var(--orange-soft); color: var(--orange); }
+
+  /* Overlays & Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 220;
+    padding: 16px;
+  }
+  .overlay.hidden { display: none; }
+  .modal-card {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: min(480px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px 26px;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.28);
+  }
+  .modal-card.wide { width: min(740px, 95vw); }
+  .form-label { font-size: 12.5px; font-weight: 600; display: block; margin-bottom: 6px; color: var(--text-main); }
+  .form-input, .form-select {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 13px;
+    background: var(--bg-shell);
+    color: var(--text-main);
+    outline: none;
+    margin-bottom: 12px;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--brand); }
+
+  .avatar-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 16px; }
+  .avatar-opt {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: var(--bg-subtle);
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .avatar-opt.selected { border-color: var(--brand); background: var(--brand-soft); transform: scale(1.06); }
+
+  /* Equipment & E-Badge Showcase */
+  .equip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 18px; }
+  @media (max-width: 720px) { .equip-grid { grid-template-columns: 1fr; } }
+  .macbook-card {
+    background: linear-gradient(155deg, #1b1f29 0%, #2a3142 55%, #151922 100%);
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 18px;
+    border: 1px solid #3b465e;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .mac-screen {
+    height: 112px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 48%, #0ea5e9 100%);
+    border: 3px solid #0b0e14;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 6px;
+    box-shadow: inset 0 0 24px rgba(255,255,255,0.2);
+  }
+  .mac-base {
+    height: 10px;
+    width: 106%;
+    margin-left: -3%;
+    background: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
+    border-radius: 0 0 10px 10px;
+    margin-bottom: 12px;
+  }
+  .mac-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11px; color: #cbd5e1; }
+  .mac-spec-pill { background: rgba(255,255,255,0.08); padding: 5px 8px; border-radius: 6px; }
+
+  .badge-preview-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .e-badge {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: #1f2329;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+  }
+  .e-badge-top {
+    padding: 12px 16px;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .e-badge-body { padding: 14px 16px; }
+  .badge-color-dots { display: flex; gap: 8px; margin-bottom: 8px; }
+  .color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s;
+  }
+  .color-dot.active { border-color: var(--text-main); transform: scale(1.12); }
+
+  /* Time Transition Overlay */
+  .time-transition {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    z-index: 190;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 20px;
+  }
+  .time-transition.hidden { display: none; }
+
+  /* VHS Rewind Screen (4.5s) */
+  .vhs-overlay {
+    position: fixed;
+    inset: 0;
+    background: #07090e;
+    color: #f8fafc;
+    z-index: 320;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    padding: 24px;
+  }
+  .vhs-overlay.hidden { display: none; }
+  .vhs-scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 5px);
+    pointer-events: none;
+  }
+  .vhs-title {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #ff4d4f;
+    text-shadow: -3px 0 #00e5ff, 3px 0 #ff2a85;
+    animation: glitchShake 0.2s infinite;
+  }
+  .vhs-summary-box {
+    max-width: 520px;
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255, 77, 79, 0.45);
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: left;
+    line-height: 1.7;
+    font-size: 13px;
+  }
+  .vhs-progress-track {
+    max-width: 520px;
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.14);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .vhs-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #00e5ff, #ff4d4f);
+    width: 100%;
+    transition: width 0.1s linear;
+  }
+
+  /* Settings tabs */
+  .seg-tabs { display: flex; gap: 6px; margin-bottom: 14px; background: var(--bg-subtle); padding: 4px; border-radius: 9px; }
+  .seg-tab {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .seg-tab.active { background: var(--bg-card); color: var(--brand); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+  /* Floating Toast */
+  .toast-box {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2329;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    z-index: 400;
+    display: none;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+  }
+
+  @keyframes msgFlashPulse {
+    0%, 100% { background: rgba(255, 45, 45, 0.12); box-shadow: 0 0 0 0 rgba(255, 45, 45, 0.35); }
+    50% { background: rgba(255, 45, 45, 0.24); box-shadow: 0 0 0 4px rgba(255, 45, 45, 0.05); }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes slideUpIn {
+    0% { transform: translateY(14px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes glitchShake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 1px); }
+    50% { transform: translate(2px, -1px); }
+    75% { transform: translate(-1px, -2px); }
+    100% { transform: translate(1px, 2px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- 0. 账号激活弹窗 -->
+<div id="activationOverlay" class="overlay">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="width:40px;height:40px;border-radius:10px;background:#3370ff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;">飞</div>
+      <div>
+        <div style="font-size:17px;font-weight:800;">欢迎加入「心脏跳动」</div>
+        <div style="font-size:12px;color:var(--text-sub);">抖乐 · 心跳搭子工作组 · 产品经理（3个月试用期）</div>
+      </div>
+    </div>
+
+    <label class="form-label">1. 选择飞书头像</label>
+    <div class="avatar-grid" id="avatarGrid"></div>
+
+    <label class="form-label">2. 填写花名</label>
+    <input id="nicknameInput" class="form-input" type="text" value="林小夏" maxlength="12" placeholder="输入你的大厂花名..." />
+
+    <label class="form-label">3. 选择性别</label>
+    <div style="display:flex;gap:8px;margin-bottom:18px;">
+      <button type="button" class="btn primary" id="genderF" style="flex:1;" onclick="pickGender('女')">女</button>
+      <button type="button" class="btn" id="genderM" style="flex:1;" onclick="pickGender('男')">男</button>
+      <button type="button" class="btn" id="genderX" style="flex:1;" onclick="pickGender('保密')">保密</button>
+    </div>
+
+    <button type="button" class="btn primary" style="width:100%;height:42px;font-size:14px;" onclick="activateAccount()">激活账号并进入飞书</button>
+  </div>
+</div>
+
+<!-- 主飞书桌面端窗口 -->
+<div class="app-shell">
+  <!-- 顶部标题栏 + 单一时钟源 -->
+  <header class="titlebar">
+    <div class="title-left">
+      <div class="traffic-lights">
+        <span class="tl-dot tl-red"></span>
+        <span class="tl-dot tl-yellow"></span>
+        <span class="tl-dot tl-green"></span>
+      </div>
+      <div class="app-title">心脏跳动 - 飞书</div>
+      <span class="mode-pill" id="stageHeaderPill">序幕 · 新人入职</span>
+    </div>
+    <div class="title-right">
+      <div class="clock-capsule" id="clockCapsule">
+        <span id="clockLabel">试用期第1周 · 周五 14:00</span>
+        <div class="slot-pills">
+          <span class="slot-pill" id="slotAM">上午</span>
+          <span class="slot-pill" id="slotNOON">午休</span>
+          <span class="slot-pill active" id="slotPM">下午</span>
+          <span class="slot-pill" id="slotEV">晚间</span>
+        </div>
+        <span class="night-tag">🌙 夜间模式</span>
+      </div>
+      <!-- 右上角低调设置与测试入口 -->
+      <button class="stealth-settings-btn" onclick="openSettingsModal()" title="AI 接入设置与调试台（测试期可见）">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 时间节点微提示弹窗 -->
+  <div id="timeMilestonePopup" class="time-milestone-popup">
+    <span class="tm-time" id="tmTime">14:00</span>
+    <span id="tmText">上班时间到！</span>
+  </div>
+
+  <!-- 四栏工作区 -->
+  <div class="workspace">
+    <!-- Col 1: 左侧导航栏 -->
+    <aside class="nav-rail">
+      <div class="profile-trigger" id="profileTrigger" onclick="openProfileModal()" title="查看个人信息与切换工作状态">
+        <div class="avatar" id="railAvatar">
+          <span>🧑‍💻</span>
+          <span class="status-dot" id="railStatusDot" style="background:#00b42a;"></span>
+        </div>
+        <div class="profile-meta">
+          <div class="profile-name" id="railName">林小夏</div>
+          <div class="profile-status-mini" id="railStatusMini">🟢 正在努力上班</div>
+        </div>
+      </div>
+
+      <div class="dept-chip">
+        <div>抖乐互动娱乐事业群</div>
+        <div style="color:var(--brand);font-weight:600;">心跳搭子工作组</div>
+      </div>
+
+      <div class="rail-quick-row">
+        <button class="rail-mini-btn" onclick="openSearchModal()">🔍 搜索</button>
+        <button class="rail-mini-btn" onclick="togglePlusMenu(event)">➕ 新建</button>
+      </div>
+
+      <div class="plus-menu" id="plusMenu">
+        <div class="plus-menu-item" onclick="closePlusMenu();switchNav('docs')">📄 浏览云文档</div>
+        <div class="plus-menu-item" onclick="closePlusMenu();switchNav('calendar')">📅 查看日程安排</div>
+        <div class="plus-menu-item" onclick="closePlusMenu();switchNav('forum')">🔥 逛逛心脏圈</div>
+        <div class="plus-menu-item" onclick="closePlusMenu();switchNav('workbench')">🧩 打开工作台</div>
+        <div class="plus-menu-item" onclick="closePlusMenu();showToast('创建群组权限将在试用期后续项目开启')">👥 创建项目群</div>
+      </div>
+
+      <nav class="nav-list">
+        <div class="nav-item active" data-nav="messages" onclick="switchNav('messages')">
+          <span>💬 消息</span>
+          <span class="nav-badge" id="navMsgBadge" style="display:none;">0</span>
+        </div>
+        <div class="nav-item" data-nav="calendar" onclick="switchNav('calendar')">
+          <span>📅 日历</span>
+          <span class="nav-dot" id="navCalDot" style="display:none;"></span>
+        </div>
+        <div class="nav-item" data-nav="docs" onclick="switchNav('docs')">
+          <span>📄 云文档</span>
+          <span class="nav-dot" id="navDocDot" style="display:none;"></span>
+        </div>
+        <div class="nav-item" data-nav="forum" onclick="switchNav('forum')">
+          <span>🔥 心脏圈</span>
+        </div>
+        <div class="nav-item" data-nav="workbench" onclick="switchNav('workbench')">
+          <span>🧩 工作台</span>
+        </div>
+      </nav>
+
+      <div class="probation-footer-card">
+        <strong>试用期档案 · 第1天</strong>
+        <div id="onboardingProgressText">入职进度：0 / 4</div>
+      </div>
+    </aside>
+
+    <!-- Col 2: 消息列表 -->
+    <section class="conv-pane" id="convPane">
+      <div class="conv-search">
+        <input id="convSearchInput" type="text" placeholder="搜索联系人或消息..." oninput="renderConvList()" />
+      </div>
+      <div class="conv-tabs">
+        <span class="conv-tab active" id="tabAll" onclick="setConvFilter('all')">全部</span>
+        <span class="conv-tab" id="tabUnread" onclick="setConvFilter('unread')">未读</span>
+        <span class="conv-tab" id="tabPinned" onclick="setConvFilter('pinned')">置顶</span>
+      </div>
+      <div class="conv-scroll" id="convScroll"></div>
+    </section>
+
+    <!-- Col 3: 中央主内容区 -->
+    <main class="center-pane">
+      <!-- 聊天主视图 -->
+      <div id="chatView" style="display:flex;flex-direction:column;height:100%;position:relative;">
+        <div class="chat-header">
+          <div class="chat-header-left">
+            <div class="avatar sm" id="chatHeaderAvatar">🤖</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="chat-header-title" id="chatHeaderName">入职小助手</span>
+                <span class="chat-header-sub" id="chatHeaderStatus">系统机器人</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="tool-btn" id="drawerToggleBtn" onclick="toggleDocDrawer()">📄 云文档</button>
+          </div>
+        </div>
+
+        <div class="msg-stream" id="msgStream"></div>
+
+        <!-- 触发红线后在聊天界面停留 3.5 秒的警示框 -->
+        <div id="redlineInlineBanner" class="redline-inline-banner">
+          <div class="redline-header">
+            <span class="redline-badge" id="redlineTitle">⚠️ 触发职场红线规则</span>
+            <span class="redline-timer" id="redlineCountdown">3.5s 后进入回溯</span>
+          </div>
+          <div class="redline-body" id="redlineBody"></div>
+        </div>
+
+        <!-- 极简无剧透自由打字输入框 -->
+        <div class="composer" id="composer">
+          <div class="composer-toolbar">
+            <span class="composer-tool" onclick="insertText('👌 ')">😊</span>
+            <span class="composer-tool" onclick="insertAt()">@</span>
+            <span class="composer-tool" onclick="toggleDocDrawer()">📄 展开云文档</span>
+            <span class="composer-tool" style="margin-left:auto;" onclick="toggleComposerExpand()">⤢ 放大</span>
+          </div>
+          <div class="composer-row">
+            <textarea id="chatInput" placeholder="输入消息，按 Enter 发送..." onkeydown="handleInputKey(event)"></textarea>
+            <button class="btn primary" id="sendBtn" onclick="handleSend()">发送</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 二级视图容器（日历 / 云文档库 / 心脏圈 / 工作台） -->
+      <div id="subView" class="subview" style="display:none;"></div>
+
+      <!-- 时间推进过渡层 -->
+      <div id="timeTransition" class="time-transition hidden">
+        <div style="font-size:36px;">⏳</div>
+        <div id="ttTitle" style="font-size:18px;font-weight:800;">时间推进中...</div>
+        <div id="ttSub" style="font-size:13px;color:#cbd5e1;max-width:400px;"></div>
+      </div>
+    </main>
+
+    <!-- Col 4: 右侧可随时关闭/展开的云文档抽屉 -->
+    <aside class="doc-drawer hidden" id="docDrawer">
+      <div class="drawer-header">
+        <div class="drawer-title" id="drawerDocTitle">📄 云文档</div>
+        <div style="display:flex;gap:5px;">
+          <button class="tool-btn" style="padding:4px 7px;" onclick="toggleDrawerWide()" title="展开/还原宽度">⤢</button>
+          <button class="tool-btn" style="padding:4px 7px;" onclick="closeDocDrawer()" title="关闭云文档抽屉">✕</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+</div>
+
+<!-- 1. 个人信息与状态弹窗 -->
+<div id="profileModal" class="overlay hidden" onclick="if(event.target===this)closeModal('profileModal')">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+      <div class="avatar lg" id="pmAvatar">🧑‍💻</div>
+      <div style="flex:1;">
+        <div style="font-size:18px;font-weight:800;" id="pmName">林小夏</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">产品经理（试用期） · <span id="pmGender">女</span></div>
+        <div style="font-size:12px;color:var(--brand);margin-top:4px;font-weight:600;">抖乐互动娱乐事业群 · 心跳搭子工作组</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;font-size:12px;">
+      <div style="padding:9px 10px;border-radius:8px;background:var(--bg-subtle);">
+        <div style="color:var(--text-muted);font-size:11px;">所属公司</div>
+        <div style="font-weight:600;margin-top:2px;">心脏跳动（抖乐）</div>
+      </div>
+      <div style="padding:9px 10px;border-radius:8px;background:var(--bg-subtle);">
+        <div style="color:var(--text-muted);font-size:11px;">负责模块</div>
+        <div style="font-weight:600;margin-top:2px;">心跳搭子 · 互动反馈</div>
+      </div>
+    </div>
+
+    <div class="form-label">切换当前工作状态</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;" id="statusBtnGrid">
+      <button class="btn" onclick="setPlayerStatus('正在努力上班','🟢','#00b42a')">🟢 正在努力上班</button>
+      <button class="btn" onclick="setPlayerStatus('新人入职中','🟡','#ff7d00')">🟡 新人入职中</button>
+      <button class="btn" onclick="setPlayerStatus('会议中','🔴','#f53f3f')">🔴 会议中</button>
+      <button class="btn" onclick="setPlayerStatus('外出/休假中','🏃','#8f959e')">🏃 外出/休假中</button>
+    </div>
+
+    <div id="pmBadgePreviewArea" style="display:none;margin-bottom:14px;">
+      <div class="form-label">我的电子工牌</div>
+      <div id="pmBadgeMini"></div>
+    </div>
+
+    <button class="btn primary" style="width:100%;" onclick="closeModal('profileModal')">关闭名片</button>
+  </div>
+</div>
+
+<!-- 2. 领电脑（MacBook M5 Pro）与定制电子工牌弹窗 -->
+<div id="equipModal" class="overlay hidden">
+  <div class="modal-card wide">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div>
+        <h3 style="font-size:18px;">💻 新人领电脑与定制电子工牌</h3>
+        <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">确认领取将体验工作时间推进（周五 14:00 → 14:30）并自动写入飞书日历</div>
+      </div>
+      <button class="tool-btn" onclick="closeModal('equipModal')">✕</button>
+    </div>
+
+    <div class="equip-grid">
+      <!-- 左侧：MacBook M5 Pro -->
+      <div class="macbook-card">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:11px;background:rgba(51,112,255,0.28);color:#bfdbfe;padding:2px 8px;border-radius:999px;font-weight:600;">IT 资产领用</span>
+            <span style="font-size:11px;color:#94a3b8;font-family:monospace;">HB-PM-2026</span>
+          </div>
+          <div class="mac-screen">
+            <div style="font-size:11px;letter-spacing:1.5px;opacity:0.85;">HEARTBEAT OS</div>
+            <div style="font-size:18px;font-weight:800;margin-top:2px;">MacBook M5 Pro</div>
+            <div style="font-size:10.5px;opacity:0.9;margin-top:3px;">心脏跳动 · 产研专属顶配</div>
+          </div>
+          <div class="mac-base"></div>
+        </div>
+        <div class="mac-specs">
+          <div class="mac-spec-pill">⚡ 芯片：M5 Pro (14核)</div>
+          <div class="mac-spec-pill">🧠 内存：36GB 统一内存</div>
+          <div class="mac-spec-pill">💾 存储：1TB 高速 SSD</div>
+          <div class="mac-spec-pill">🎨 配色：深空黑 · 16英寸</div>
+        </div>
+      </div>
+
+      <!-- 右侧：电子工牌实时定制 -->
+      <div class="badge-preview-wrap">
+        <div class="e-badge" id="liveBadgeCard"></div>
+        <div>
+          <div class="form-label" style="margin-bottom:5px;">定制工牌配色</div>
+          <div class="badge-color-dots" id="badgeColorDots"></div>
+          <div class="form-label" style="margin-bottom:4px;">工牌个性标签</div>
+          <input id="badgeMottoInput" class="form-input" style="margin-bottom:0;height:34px;" value="心跳搭子守护者" maxlength="16" oninput="updateBadgeCustom()" />
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn" onclick="closeModal('equipModal')">稍后再领</button>
+      <button class="btn success" style="padding:9px 20px;" onclick="confirmClaimEquipment()">确认领取电脑与工牌（推进时间 → 14:30）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 全局搜索弹窗 -->
+<div id="searchModal" class="overlay hidden" onclick="if(event.target===this)closeModal('searchModal')">
+  <div class="modal-card">
+    <h3 style="margin-bottom:10px;font-size:15px;">🔍 搜索联系人与云文档</h3>
+    <input id="globalSearchInput" class="form-input" placeholder="输入关键词，如：入职须知、陈默、心跳搭子..." oninput="renderGlobalSearch()" />
+    <div id="globalSearchResults" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<!-- 4. 右上角低调设置 & 底层机制测试台 -->
+<div id="settingsModal" class="overlay hidden" onclick="if(event.target===this)closeModal('settingsModal')">
+  <div class="modal-card" style="width:min(540px,95vw);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:16px;">⚙️ 系统设置（测试期前端可见 · 上线后移至后端）</h3>
+      <button class="tool-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+
+    <div class="seg-tabs">
+      <button class="seg-tab active" id="stTabAI" onclick="switchSettingsTab('ai')">🤖 AI 协议与连通性</button>
+      <button class="seg-tab" id="stTabDebug" onclick="switchSettingsTab('debug')">🧪 底层交互验收台</button>
+    </div>
+
+    <!-- AI 接入配置 -->
+    <div id="settingsPanelAI">
+      <label class="form-label">裁判引擎模式</label>
+      <select id="aiProviderSelect" class="form-select" onchange="onProviderChange()">
+        <option value="local">本地语义裁判（默认 · 零成本离线可用）</option>
+        <option value="openai">OpenAI 兼容协议（DeepSeek / 通义 / 豆包 / 智谱 / 自定义）</option>
+        <option value="gemini">Google Gemini API</option>
+      </select>
+
+      <div id="openaiFields" style="display:none;">
+        <label class="form-label">快捷预设</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <button type="button" class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="applyPreset('deepseek')">DeepSeek</button>
+          <button type="button" class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="applyPreset('qwen')">通义千问</button>
+          <button type="button" class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="applyPreset('doubao')">豆包方舟</button>
+          <button type="button" class="btn" style="padding:4px 9px;font-size:11.5px;" onclick="applyPreset('zhipu')">智谱 GLM</button>
+        </div>
+        <label class="form-label">Base URL（含 /v1 或自定义代理地址）</label>
+        <input id="openaiBaseUrl" class="form-input" placeholder="https://api.deepseek.com/v1" />
+        <label class="form-label">模型名称（Model）</label>
+        <input id="openaiModel" class="form-input" placeholder="deepseek-chat" />
+        <label class="form-label">API Key</label>
+        <input id="openaiApiKey" type="password" class="form-input" placeholder="sk-..." />
+      </div>
+
+      <div id="geminiFields" style="display:none;">
+        <label class="form-label">Gemini 模型</label>
+        <input id="geminiModel" class="form-input" value="gemini-2.0-flash" />
+        <label class="form-label">Gemini API Key</label>
+        <input id="geminiApiKey" type="password" class="form-input" placeholder="AIzaSy..." />
+      </div>
+
+      <div id="aiTestStatus" style="font-size:12px;margin-bottom:12px;padding:8px 10px;border-radius:8px;background:var(--bg-subtle);color:var(--text-sub);">
+        当前模式：本地语义裁判（无需 Key，不产生外部请求）
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" onclick="testAIConnection()">🔌 连通性测试</button>
+        <button class="btn primary" onclick="saveAISettings()">保存配置</button>
+      </div>
+    </div>
+
+    <!-- 底层交互测试台 -->
+    <div id="settingsPanelDebug" style="display:none;">
+      <div class="doc-callout" style="margin-top:0;">
+        用于快速验收本版底层交互机制（单一时钟源、作息弹窗与 18:00 夜间模式、新消息叮咚置顶闪烁、3.5s红线 + 4.5s VHS倒带清空重置）。
+      </div>
+
+      <div class="form-label">1. 单一时钟源 & 18:00 自动夜间模式</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        <button class="btn" onclick="debugSetClock('10:00')">10:00 上班</button>
+        <button class="btn" onclick="debugSetClock('12:00')">12:00 午休</button>
+        <button class="btn" onclick="debugSetClock('14:00')">14:00 下午上班</button>
+        <button class="btn" onclick="debugSetClock('18:00')">18:00 下班+夜间</button>
+        <button class="btn" onclick="debugSetClock('19:30')">19:30 自愿加班</button>
+      </div>
+
+      <div class="form-label">2. 新消息提醒测试（置顶 + 亮红数字角标 + 闪烁 + 叮咚，不抢焦点）</div>
+      <div style="margin-bottom:14px;">
+        <button class="btn" onclick="debugIncomingMessage()">🔔 模拟同组同事林琳发来新消息</button>
+      </div>
+
+      <div class="form-label">3. 失败回溯全流程测试（聊天停留 3.5s 红线 + 4.5s VHS 倒带 + 清空本阶段记录）</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn danger" onclick="debugTriggerRewind()">⏪ 触发一次红线回溯演示</button>
+        <button class="btn" onclick="resetEntirePrologue()">🔄 重置序幕重玩</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. VHS 倒带总结屏 (4.5秒) -->
+<div id="vhsOverlay" class="vhs-overlay hidden">
+  <div class="vhs-scanlines"></div>
+  <div class="vhs-title">⏪ TIME REWIND · 正在倒带</div>
+  <div class="vhs-summary-box">
+    <div style="color:#ff7875;font-weight:700;margin-bottom:6px;" id="vhsRuleTitle">触发红线：测试规则</div>
+    <div style="color:#e2e8f0;" id="vhsRuleDesc"></div>
+    <div style="color:#38bdf8;margin-top:10px;font-size:12px;">
+      • 正在清空本阶段所有聊天记录与对话交互状态…<br/>
+      • 正在将单一时钟源回拨至本阶段起点…
+    </div>
+  </div>
+  <div class="vhs-progress-track">
+    <div class="vhs-progress-bar" id="vhsProgressBar"></div>
+  </div>
+  <div style="font-size:12px;color:#94a3b8;" id="vhsCountdownText">4.5s 后恢复起点</div>
+</div>
+
+<!-- 轻量提示 -->
+<div id="toastBox" class="toast-box"></div>
+
+<script>
+// =========================================================
+// 核心常量与基础数据（仅保留底层框架与序幕新手引导）
+// =========================================================
+const DAY_NAMES = ['周一', '周二', '周三', '周四', '周五'];
+const AVATAR_OPTIONS = ['🧑‍💻', '👩‍💼', '🦊', '🐱', '🐻', '🐰', '🐼', '🐸'];
+const BADGE_THEMES = [
+  { id: 'blue', name: '飞书蓝', grad: 'linear-gradient(135deg, #2563eb, #3370ff)' },
+  { id: 'obsidian', name: '极夜黑', grad: 'linear-gradient(135deg, #18181b, #334155)' },
+  { id: 'coral', name: '心跳粉', grad: 'linear-gradient(135deg, #e11d48, #f97316)' },
+  { id: 'emerald', name: '松石绿', grad: 'linear-gradient(135deg, #059669, #0d9488)' }
+];
+
+const CONTACTS = {
+  bot: { id: 'bot', name: '入职小助手', avatar: '🤖', role: '系统机器人', pinned: false },
+  chenmo: { id: 'chenmo', name: '陈默 | Mentor (+1)', avatar: '👨‍💼', role: '心跳搭子带教', pinned: false },
+  linlin: { id: 'linlin', name: '林琳 | 同组同事', avatar: '👩', role: '高级产品经理', pinned: false }
+};
+
+const INITIAL_FORUM_POSTS = [
+  {
+    id: 'f1',
+    tagType: 'news',
+    tagText: '公司新闻',
+    author: '心脏播报君',
+    time: '今天 10:15',
+    title: '抖乐「心跳搭子」二期体验优化立项，互动反馈成核心发力点',
+    body: '伴随双人私聊合养场景渗透率提升，社交产品部已正式启动「心跳搭子」互动反馈优化专项，欢迎新加入工作组的同学一起共建低压力、高共鸣的双人互动体验。',
+    likes: 128,
+    liked: false
+  },
+  {
+    id: 'f2',
+    tagType: 'hot',
+    tagText: '经验贴',
+    author: '匿名老产品 · 社交部',
+    time: '昨天 19:40',
+    title: '给新入职 PM 的三条保命小习惯（亲测好用）',
+    body: '1. 看消息前先瞄一眼对方在线状态，12:00 干饭、18:00 准备下班都是信号；\n2. 重要结论一定在云文档里留痕，好记性不如飞书文档；\n3. 约人开会前先去【日历】看忙闲，别撞在老板闭门会档期上。',
+    likes: 342,
+    liked: false
+  },
+  {
+    id: 'f3',
+    tagType: 'vent',
+    tagText: '个人吐槽',
+    author: '匿名打工人 · B座茶水间',
+    time: '周四 18:05',
+    title: '新发的那批 MacBook M5 Pro 也太香了吧！！',
+    body: '刚看到行政推着一车深空黑 M5 Pro 经过工区，酸了酸了，老员工还在用两年前的机子跑大型原型图……听说这批新人的电子工牌还能自己挑配色和标语，羡慕！',
+    likes: 96,
+    liked: false
+  }
+];
+
+let state = createFreshState();
+let audioCtx = null;
+
+function createFreshState() {
+  return {
+    activated: false,
+    player: {
+      name: '林小夏',
+      avatar: '🧑‍💻',
+      gender: '女',
+      statusText: '正在努力上班',
+      statusEmoji: '🟢',
+      statusColor: '#00b42a',
+      signatureDataUrl: '',
+      badgeTheme: BADGE_THEMES[0].id,
+      badgeMotto: '心跳搭子守护者',
+      empNo: 'HB-2026-0418'
+    },
+    // 单一时钟源：序幕起始为 周五 14:00
+    clock: {
+      week: 1,
+      dayIndex: 4, // 0周一 .. 4周五
+      timeStr: '14:00',
+      slot: 'PM', // AM | NOON | PM | EV
+      isNight: false
+    },
+    activeNav: 'messages',
+    activeChatId: 'bot',
+    convFilter: 'all',
+    docDrawerOpen: false,
+    docDrawerWide: false,
+    activeDocId: 'onboarding_guide',
+    composerExpanded: false,
+    calPerson: 'me',
+
+    unlockedContacts: ['bot'],
+    chats: {}, // chatId -> { messages: [], unread: 0, lastTs: 0, flashing: false }
+    docsUnlocked: ['company_norm', 'project_brief', 'meeting_template'],
+    calendar: {
+      me: [],
+      chenmo: [
+        { day: 0, time: '10:30 - 11:30', title: '心跳搭子周度进度同步', desc: '固定周会' },
+        { day: 2, time: '15:00 - 16:30', title: '抖乐社交大盘双人留存复盘', desc: '闭门会议' },
+        { day: 4, time: '14:00 - 14:30', title: '审阅互动反馈一期遗留数据', desc: '忙碌' },
+        { day: 4, time: '15:00 - 16:00', title: '带教 1v1 · 新人入职破冰', desc: '欢迎新同学加入心跳搭子工作组' }
+      ],
+      linlin: [
+        { day: 4, time: '14:00 - 15:00', title: '私聊场景情绪词库梳理', desc: '专注工作' },
+        { day: 4, time: '16:30 - 17:30', title: '和设计小美过交互细节', desc: '会议室 B3-04' }
+      ]
+    },
+    forumPosts: JSON.parse(JSON.stringify(INITIAL_FORUM_POSTS)),
+
+    // 序幕 4 步打卡状态
+    prologue: {
+      step1StatusDone: false,
+      step2DocUnlocked: false,
+      step2DocSigned: false,
+      step3EquipClaimed: false,
+      step4MentorWelcomed: false,
+      step4MentorReplies: 0,
+      completed: false
+    },
+
+    // AI 配置
+    aiConfig: {
+      provider: 'local', // local | openai | gemini
+      openaiBaseUrl: 'https://api.deepseek.com/v1',
+      openaiModel: 'deepseek-chat',
+      openaiApiKey: '',
+      geminiModel: 'gemini-2.0-flash',
+      geminiApiKey: ''
+    },
+
+    rewinding: false
+  };
+}
+
+// =========================================================
+// Web Audio 轻微「叮咚」提示音
+// =========================================================
+function playDingDong() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    const playTone = (freq, start, dur, gainPeak) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    };
+    playTone(880, now, 0.16, 0.09);        // 叮 (A5)
+    playTone(659.25, now + 0.12, 0.24, 0.08); // 咚 (E5)
+  } catch (e) {
+    // ignore autoplay restriction
+  }
+}
+
+// =========================================================
+// 单一时钟源引擎（顶部、气泡、同事状态、日历、夜间模式全联动）
+// =========================================================
+function timeToMinutes(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function getSlotByTime(timeStr) {
+  const mins = timeToMinutes(timeStr);
+  if (mins < 12 * 60) return 'AM';
+  if (mins < 14 * 60) return 'NOON';
+  if (mins < 18 * 60) return 'PM';
+  return 'EV';
+}
+
+function getDynamicColleagueStatus(id) {
+  if (id === 'bot') return '系统机器人';
+  const mins = timeToMinutes(state.clock.timeStr);
+  if (mins >= 12 * 60 && mins < 14 * 60) return '🍜 干饭中';
+  if (mins >= 18 * 60 && mins < 19 * 60) return id === 'linlin' ? '🏃 准备下班' : '🟢 在线';
+  if (mins >= 19 * 60) return id === 'chenmo' ? '🔴 会议中' : '⚫ 已下班';
+  if (id === 'chenmo' && mins >= 14 * 60 && mins < 14 * 60 + 30) return '🟡 忙碌中';
+  return '🟢 在线';
+}
+
+function getShortTime() {
+  return `${DAY_NAMES[state.clock.dayIndex]} ${state.clock.timeStr}`;
+}
+
+function showMilestoneBanner(timeStr, text) {
+  const box = document.getElementById('timeMilestonePopup');
+  document.getElementById('tmTime').textContent = timeStr;
+  document.getElementById('tmText').textContent = text;
+  box.classList.add('show');
+  clearTimeout(window._milestoneTimer);
+  window._milestoneTimer = setTimeout(() => {
+    box.classList.remove('show');
+  }, 3000);
+}
+
+function setClock(week, dayIndex, timeStr, { silentMilestone = false } = {}) {
+  const slot = getSlotByTime(timeStr);
+  const mins = timeToMinutes(timeStr);
+  const isNight = mins >= 18 * 60;
+  state.clock = { week, dayIndex, timeStr, slot, isNight };
+
+  document.body.classList.toggle('night-mode', isNight);
+
+  const cap = document.getElementById('clockCapsule');
+  cap.classList.add('tick-flash');
+  setTimeout(() => cap.classList.remove('tick-flash'), 650);
+
+  if (!silentMilestone) {
+    if (timeStr === '10:00') showMilestoneBanner('10:00', '☀️ 上班时间到！开启元气满满的上午工作');
+    else if (timeStr === '12:00') showMilestoneBanner('12:00', '🍜 午休时间到！干饭休息两小时（12:00 - 14:00）');
+    else if (timeStr === '14:00') showMilestoneBanner('14:00', '🌤️ 上班时间到！下午工作时段开始');
+    else if (timeStr === '18:00') showMilestoneBanner('18:00', '🌙 可以下班啦！（18:00 - 21:30 可自愿加班 · 已切夜间模式）');
+  }
+
+  renderTopClock();
+  renderConvList();
+  renderChatHeader();
+  if (state.activeNav === 'calendar') renderSubView();
+}
+
+// =========================================================
+// 消息推送机制（置顶 + 亮红未读数字角标 + 闪烁 + 叮咚，绝不抢焦点）
+// =========================================================
+function pushMessage(chatId, senderName, avatar, text, opts = {}) {
+  if (!state.unlockedContacts.includes(chatId)) {
+    state.unlockedContacts.push(chatId);
+  }
+  if (!state.chats[chatId]) {
+    state.chats[chatId] = { messages: [], unread: 0, lastTs: 0, flashing: false };
+  }
+  const chat = state.chats[chatId];
+  chat.messages.push({
+    id: Date.now() + Math.random(),
+    senderName,
+    avatar,
+    text,
+    isMe: !!opts.isMe,
+    time: getShortTime(),
+    card: opts.card || null
+  });
+  chat.lastTs = Date.now() + Math.random();
+
+  const isViewingThisChat = (state.activeNav === 'messages' && state.activeChatId === chatId);
+  if (!opts.isMe && !isViewingThisChat) {
+    chat.unread += 1;
+    chat.flashing = true;
+    playDingDong();
+  } else if (!opts.isMe && isViewingThisChat && !opts.silentSound) {
+    playDingDong();
+  }
+
+  renderConvList();
+  renderNavBadges();
+  if (isViewingThisChat) {
+    renderMessages();
+    scrollToBottom();
+  }
+}
+
+function openChat(chatId) {
+  state.activeChatId = chatId;
+  if (state.chats[chatId]) {
+    state.chats[chatId].unread = 0;
+    state.chats[chatId].flashing = false;
+  }
+  switchNav('messages');
+  scrollToBottom();
+}
+
+// =========================================================
+// 失败回溯机制（聊天停留 3.5s 红线 + 4.5s VHS 倒带 + 彻底清空重置）
+// =========================================================
+function triggerRedlineRewind(ruleTitle, ruleDetail, onResetCallback) {
+  if (state.rewinding) return;
+  state.rewinding = true;
+  switchNav('messages');
+
+  // Step 1: 在当前聊天界面停留 3.5 秒展示红线规则
+  const banner = document.getElementById('redlineInlineBanner');
+  document.getElementById('redlineTitle').textContent = `⚠️ 触发红线 · ${ruleTitle}`;
+  document.getElementById('redlineBody').textContent = ruleDetail;
+  banner.classList.add('show');
+
+  let stayMs = 3500;
+  document.getElementById('redlineCountdown').textContent = '3.5s 后进入回溯';
+  const stayInterval = setInterval(() => {
+    stayMs -= 100;
+    if (stayMs <= 0) {
+      clearInterval(stayInterval);
+      banner.classList.remove('show');
+      startVHSRewindPhase(ruleTitle, ruleDetail, onResetCallback);
+    } else {
+      document.getElementById('redlineCountdown').textContent = `${(stayMs / 1000).toFixed(1)}s 后进入回溯`;
+    }
+  }, 100);
+}
+
+function startVHSRewindPhase(ruleTitle, ruleDetail, onResetCallback) {
+  // Step 2: 4.5 秒 VHS 倒带总结屏
+  const vhs = document.getElementById('vhsOverlay');
+  const bar = document.getElementById('vhsProgressBar');
+  document.getElementById('vhsRuleTitle').textContent = `触发红线：${ruleTitle}`;
+  document.getElementById('vhsRuleDesc').textContent = ruleDetail;
+  bar.style.width = '100%';
+  vhs.classList.remove('hidden');
+
+  const totalMs = 4500;
+  let leftMs = totalMs;
+  document.getElementById('vhsCountdownText').textContent = '4.5s 后恢复本阶段起点';
+
+  const vhsInterval = setInterval(() => {
+    leftMs -= 100;
+    bar.style.width = `${Math.max(0, (leftMs / totalMs) * 100)}%`;
+    if (leftMs <= 0) {
+      clearInterval(vhsInterval);
+      vhs.classList.add('hidden');
+      state.rewinding = false;
+      if (typeof onResetCallback === 'function') onResetCallback();
+    } else {
+      document.getElementById('vhsCountdownText').textContent = `${(leftMs / 1000).toFixed(1)}s 后恢复本阶段起点`;
+    }
+  }, 100);
+}
+
+// 清空本关所有聊天记录与交互状态
+function clearStageChatsAndReset() {
+  state.chats = {};
+  state.unlockedContacts = ['bot'];
+  state.activeChatId = 'bot';
+  state.docDrawerOpen = false;
+  state.calendar.me = [];
+  state.prologue = {
+    step1StatusDone: false,
+    step2DocUnlocked: false,
+    step2DocSigned: false,
+    step3EquipClaimed: false,
+    step4MentorWelcomed: false,
+    step4MentorReplies: 0,
+    completed: false
+  };
+  state.player.statusText = '正在努力上班';
+  state.player.statusEmoji = '🟢';
+  state.player.statusColor = '#00b42a';
+  state.player.signatureDataUrl = '';
+  state.docsUnlocked = ['company_norm', 'project_brief', 'meeting_template'];
+  startPrologueFlow();
+}
+
+// =========================================================
+// 账号激活 & 序幕新手引导（周五 14:00）
+// =========================================================
+function initActivationUI() {
+  const grid = document.getElementById('avatarGrid');
+  grid.innerHTML = AVATAR_OPTIONS.map((a, idx) =>
+    `<div class="avatar-opt ${idx === 0 ? 'selected' : ''}" onclick="pickAvatar('${a}', this)">${a}</div>`
+  ).join('');
+}
+
+function pickAvatar(emoji, el) {
+  state.player.avatar = emoji;
+  document.querySelectorAll('.avatar-opt').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function pickGender(g) {
+  state.player.gender = g;
+  ['genderF', 'genderM', 'genderX'].forEach(id => document.getElementById(id).classList.remove('primary'));
+  const map = { '女': 'genderF', '男': 'genderM', '保密': 'genderX' };
+  document.getElementById(map[g]).classList.add('primary');
+}
+
+function activateAccount() {
+  const val = document.getElementById('nicknameInput').value.trim();
+  state.player.name = val || '林小夏';
+  state.activated = true;
+  document.getElementById('activationOverlay').classList.add('hidden');
+  startPrologueFlow();
+}
+
+function startPrologueFlow() {
+  setClock(1, 4, '14:00', { silentMilestone: false });
+  state.activeNav = 'messages';
+  state.activeChatId = 'bot';
+  state.unlockedContacts = ['bot'];
+
+  // 打卡 1：入职小助手发送消息引导切换状态
+  pushMessage(
+    'bot',
+    '入职小助手',
+    '🤖',
+    `Hi ${state.player.name}，欢迎正式入职「心脏跳动」！\n你已分配至抖乐互动娱乐事业群 · 心跳搭子工作组。\n\n【新人入职打卡 1/4】\n请点击左上角你的个人头像，查看名片信息并将当前状态切换为【新人入职中】。`,
+    { silentSound: false }
+  );
+  renderAll();
+}
+
+function setPlayerStatus(text, emoji, color) {
+  state.player.statusText = text;
+  state.player.statusEmoji = emoji;
+  state.player.statusColor = color;
+  renderRailProfile();
+  closeModal('profileModal');
+  showToast(`状态已切换为：${emoji} ${text}`);
+
+  // 检查打卡 1 完成 → 触发打卡 2（解锁入职须知）
+  if (!state.prologue.step1StatusDone && text === '新人入职中') {
+    state.prologue.step1StatusDone = true;
+    state.prologue.step2DocUnlocked = true;
+    if (!state.docsUnlocked.includes('onboarding_guide')) {
+      state.docsUnlocked.unshift('onboarding_guide');
+    }
+    document.getElementById('navDocDot').style.display = 'block';
+    updateProgressLabel();
+
+    setTimeout(() => {
+      pushMessage(
+        'bot',
+        '入职小助手',
+        '🤖',
+        `状态打卡成功！\n\n【新人入职打卡 2/4】\n已为你解锁《心脏跳动新人入职须知》。请点开左侧【云文档】（或直接点击下方文档卡片），仔细查阅公司规范、试用期目标与作息说明，并在文末完成手写电子签名。`,
+        {
+          card: {
+            type: 'doc',
+            docId: 'onboarding_guide',
+            title: '《心脏跳动新人入职须知》',
+            meta: '包含公司规范、试用期目标、红线与作息规则 · 需手写电子签名',
+            tag: '待签署',
+            tagClass: 'warn'
+          }
+        }
+      );
+    }, 350);
+  }
+}
+
+function confirmOnboardingSign() {
+  const canvas = document.getElementById('sigCanvas');
+  if (!canvas || canvas.dataset.signed !== '1') {
+    showToast('请先在签名框内用鼠标或手指签下你的名字！');
+    return;
+  }
+  state.player.signatureDataUrl = canvas.toDataURL('image/png');
+  state.prologue.step2DocSigned = true;
+  document.getElementById('navDocDot').style.display = 'none';
+  updateProgressLabel();
+  renderDocDrawer();
+  showToast('✅ 电子签名已归档至入职档案');
+
+  // 触发打卡 3：领电脑（MacBook M5 Pro）与定制电子工牌
+  setTimeout(() => {
+    pushMessage(
+      'bot',
+      '入职小助手',
+      '🤖',
+      `《入职须知》签署完成！\n\n【新人入职打卡 3/4】\n你的办公电脑（MacBook M5 Pro）和专属电子工牌已备好。请点击下方卡片前往领取并定制你的工牌，同时体验一下公司的时间推进与日历联动机制。`,
+      {
+        card: {
+          type: 'equip',
+          title: '新人领电脑与工牌（MacBook M5 Pro）',
+          meta: '定制个人电子工牌 · 预计推进时间 14:00 → 14:30 并写入日历',
+          tag: '前往领取',
+          tagClass: 'warn'
+        }
+      }
+    );
+  }, 400);
+}
+
+// 打开领电脑与工牌定制弹窗
+function openEquipModal() {
+  renderBadgeCustomizer();
+  document.getElementById('equipModal').classList.remove('hidden');
+}
+
+function renderBadgeCustomizer() {
+  const dots = document.getElementById('badgeColorDots');
+  dots.innerHTML = BADGE_THEMES.map(t =>
+    `<div class="color-dot ${state.player.badgeTheme === t.id ? 'active' : ''}" style="background:${t.grad};" title="${t.name}" onclick="selectBadgeTheme('${t.id}')"></div>`
+  ).join('');
+  document.getElementById('badgeMottoInput').value = state.player.badgeMotto;
+  document.getElementById('liveBadgeCard').innerHTML = buildBadgeHtml();
+}
+
+function selectBadgeTheme(id) {
+  state.player.badgeTheme = id;
+  renderBadgeCustomizer();
+}
+
+function updateBadgeCustom() {
+  state.player.badgeMotto = document.getElementById('badgeMottoInput').value.trim() || '心跳搭子守护者';
+  document.getElementById('liveBadgeCard').innerHTML = buildBadgeHtml();
+}
+
+function buildBadgeHtml() {
+  const theme = BADGE_THEMES.find(t => t.id === state.player.badgeTheme) || BADGE_THEMES[0];
+  return `
+    <div class="e-badge-top" style="background:${theme.grad};">
+      <div>
+        <div style="font-size:13px;font-weight:800;letter-spacing:0.5px;">HEARTBEAT · 心脏跳动</div>
+        <div style="font-size:10px;opacity:0.88;">抖乐互动娱乐事业群</div>
+      </div>
+      <div style="font-size:10.5px;font-family:monospace;background:rgba(255,255,255,0.22);padding:2px 7px;border-radius:999px;">${state.player.empNo}</div>
+    </div>
+    <div class="e-badge-body">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:48px;height:48px;border-radius:12px;background:#eef4ff;display:flex;align-items:center;justify-content:center;font-size:26px;">${state.player.avatar}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:16px;font-weight:800;color:#1f2329;">${escapeHtml(state.player.name)}</div>
+          <div style="font-size:11.5px;color:#646a73;">产品经理 · 心跳搭子工作组</div>
+          <div style="display:inline-block;margin-top:4px;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#f0f4ff;color:#2563eb;font-weight:600;"># ${escapeHtml(state.player.badgeMotto)}</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #e5e6eb;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:10.5px;color:#8f959e;">电子签名核验</span>
+        ${state.player.signatureDataUrl
+          ? `<img src="${state.player.signatureDataUrl}" style="height:26px;max-width:110px;object-fit:contain;" />`
+          : `<span style="font-size:10.5px;color:#8f959e;">已核验</span>`}
+      </div>
+    </div>
+  `;
+}
+
+function confirmClaimEquipment() {
+  if (state.prologue.step3EquipClaimed) {
+    closeModal('equipModal');
+    return;
+  }
+  closeModal('equipModal');
+  runTimeTransition('周五 14:00 → 14:30', '领到了崭新的 MacBook M5 Pro 与定制电子工牌，正在写入你的飞书日历…', () => {
+    state.prologue.step3EquipClaimed = true;
+    state.calendar.me.push({
+      day: 4,
+      time: '14:00 - 14:30',
+      title: '新人领电脑与工牌（MacBook M5 Pro）',
+      desc: `已定制电子工牌「${state.player.badgeMotto}」· 工号 ${state.player.empNo}`,
+      type: 'equip'
+    });
+    document.getElementById('navCalDot').style.display = 'block';
+    setClock(1, 4, '14:30', { silentMilestone: true });
+    updateProgressLabel();
+
+    pushMessage(
+      'bot',
+      '入职小助手',
+      '🤖',
+      `领取成功！你的 MacBook M5 Pro 已完成绑定，电子工牌已同步至个人名片，第一条日程也已自动写入左侧【日历】。\n\n【新人入职打卡 4/4】\n你的带教（Mentor）马上会联系你，注意留意左侧消息列表的新消息提醒哦！`,
+      {
+        card: {
+          type: 'badge_done',
+          title: '✅ 已领用 MacBook M5 Pro & 定制电子工牌',
+          meta: `点击可随时预览工牌 · 日历已记录 14:00 - 14:30`,
+          tag: '已完成',
+          tagClass: 'done'
+        }
+      }
+    );
+
+    // 0.9秒后由带教陈默发来新消息（触发置顶 + 亮红数字角标 + 闪烁 + 叮咚，不抢焦点）
+    setTimeout(() => {
+      if (!state.prologue.step4MentorWelcomed) {
+        state.prologue.step4MentorWelcomed = true;
+        pushMessage(
+          'chenmo',
+          '陈默 | Mentor (+1)',
+          '👨‍💼',
+          `哈喽 ${state.player.name}，恭喜你加入抖乐「心跳搭子」工作组！我是你的带教陈默。\n\n简单同步一下你接下来的节奏：你现在要经历 3 个月的试用期，试用期考核通过就能顺利转正成为正式员工。在这 3 个月里，你会深度参与「心跳搭子」（抖乐私聊页面的双人合养小精灵）的【互动反馈】功能优化项目。\n\n电脑和账号都搞定了吗？有什么想先了解的，直接打字回复我就行~`
+        );
+      }
+    }, 900);
+  });
+}
+
+// =========================================================
+// 自由打字对话与 AI 双协议接入（OpenAI 兼容 / Gemini / 本地裁判）
+// =========================================================
+async function callAIReply(userText) {
+  const cfg = state.aiConfig;
+  const sysPrompt = `你是大厂「心脏跳动」抖乐社交产品部「心跳搭子」工作组的新人带教（Mentor）陈默。玩家花名是「${state.player.name}」，刚刚完成入职打卡（领了MacBook M5 Pro和工牌，目前是周五14:30）。玩家需要经历3个月试用期完成心跳搭子互动反馈优化项目以转正。请用自然、简洁、真实大厂带教口吻（60~120字以内）回复新人的打招呼或提问，不要剧透任何游戏潜规则或后续关卡，最后顺带提醒对方下午可以继续熟悉飞书日历、云文档和心脏圈，下周一正式开启业务任务。`;
+
+  if (cfg.provider === 'openai' && cfg.openaiApiKey && cfg.openaiBaseUrl) {
+    try {
+      const endpoint = cfg.openaiBaseUrl.replace(/\/+$/, '') + '/chat/completions';
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${cfg.openaiApiKey}`
+        },
+        body: JSON.stringify({
+          model: cfg.openaiModel || 'deepseek-chat',
+          messages: [
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userText }
+          ],
+          temperature: 0.7
+        })
+      });
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content?.trim();
+      if (text) return text;
+    } catch (e) {
+      console.warn('OpenAI compatible call failed, fallback to local:', e);
+    }
+  }
+
+  if (cfg.provider === 'gemini' && cfg.geminiApiKey) {
+    try {
+      const model = cfg.geminiModel || 'gemini-2.0-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.geminiApiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${sysPrompt}\n\n新人说：${userText}` }] }]
+        })
+      });
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (text) return text;
+    } catch (e) {
+      console.warn('Gemini call failed, fallback to local:', e);
+    }
+  }
+
+  // 本地语义裁判兜底
+  if (/互动反馈|心跳搭子|项目|业务|做什么/.test(userText)) {
+    return `嗯，问到点子上了！「心跳搭子」是抖乐私聊里的双人合养小精灵，我们这季度重点优化它的【互动反馈】——让双人聊天时有轻松有趣的陪伴感，又不打扰正常聊天。你可以先去左侧【云文档】看看项目背景，下周一正式上手！`;
+  }
+  if (/转正|试用期|考核|要求/.test(userText)) {
+    return `别太紧张，试用期一共 3 个月，核心就是把「心跳搭子」互动反馈优化稳稳推上线、协作别出大岔子。平时多看看云文档规范、查好日历再约会，有问题随时在飞书找我。`;
+  }
+  if (/电脑|工牌|搞定|好了|收到|明白|谢谢|你好|陈哥|mentor/i.test(userText)) {
+    return `好嘞，效率不错！今天周五下午就先熟悉下飞书的【日历】、【云文档】和【心脏圈】，熟悉下组里的节奏，不用着急干重活。下周一 10:00 我们正式开启试用期第一个项目任务！`;
+  }
+  return `收到！刚入职第一天先把环境熟悉顺手，左侧【云文档】里有公司规范和项目背景，【日历】能看到我和同事的安排，有空也可以刷刷【心脏圈】。下周一正式开干！`;
+}
+
+async function handleSend() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || state.rewinding) return;
+  input.value = '';
+
+  const targetId = state.activeChatId;
+  pushMessage(targetId, state.player.name, state.player.avatar, text, { isMe: true });
+
+  if (targetId === 'chenmo') {
+    if (state.prologue.step4MentorReplies < 3) {
+      state.prologue.step4MentorReplies += 1;
+      const reply = await callAIReply(text);
+      setTimeout(() => {
+        pushMessage('chenmo', '陈默 | Mentor (+1)', '👨‍💼', reply);
+        if (!state.prologue.completed) {
+          state.prologue.completed = true;
+          updateProgressLabel();
+          document.getElementById('stageHeaderPill').textContent = '序幕完成 · 待接入正篇';
+          setTimeout(() => {
+            appendSystemTip('🎉 新手入职引导（4/4）已全部完成！当前版本仅开放底层框架与序幕，你可以继续自由体验日历、云文档、心脏圈、工作台与右上角 ⚙️ 测试台。');
+          }, 450);
+        }
+      }, 420);
+    } else {
+      setTimeout(() => {
+        pushMessage('chenmo', '陈默 | Mentor (+1)', '👨‍💼', '我这边先去过个会啦，下午你先熟悉下云文档和心脏圈，下周一正式开干！');
+      }, 450);
+    }
+    return;
+  }
+
+  if (targetId === 'bot') {
+    setTimeout(() => {
+      const tip = !state.prologue.step1StatusDone
+        ? '请先点击左上角你的头像，把状态改为【新人入职中】哦~'
+        : !state.prologue.step2DocSigned
+        ? '请打开左侧【云文档】查阅《心脏跳动新人入职须知》并在底部手写签名~'
+        : !state.prologue.step3EquipClaimed
+        ? '请点击上方【新人领电脑与工牌】卡片领取 MacBook M5 Pro 并定制工牌~'
+        : '入职小助手打卡任务都已完成啦，记得去和你的带教陈默打个招呼！';
+      pushMessage('bot', '入职小助手', '🤖', tip);
+    }, 350);
+    return;
+  }
+
+  if (targetId === 'linlin') {
+    setTimeout(() => {
+      pushMessage('linlin', '林琳 | 同组同事', '👩', '哈哈欢迎欢迎！有空去刷刷【心脏圈】，里面好多组里前辈留下的干货和吐槽~');
+    }, 450);
+  }
+}
+
+function appendSystemTip(text) {
+  if (!state.chats[state.activeChatId]) return;
+  state.chats[state.activeChatId].messages.push({
+    id: Date.now() + Math.random(),
+    systemTip: true,
+    text
+  });
+  renderMessages();
+  scrollToBottom();
+}
+
+// =========================================================
+// 云文档内容（彻底无分数，完整 7 板块《入职须知》）
+// =========================================================
+const DOCS_META = {
+  onboarding_guide: { id: 'onboarding_guide', title: '《心脏跳动新人入职须知》', category: '入职必读', owner: 'HRBP · 新人中心' },
+  company_norm: { id: 'company_norm', title: '《心脏跳动办公与飞书协同规范》', category: '公司规范', owner: '企业效能部' },
+  project_brief: { id: 'project_brief', title: '《心跳搭子 · 互动反馈优化项目背景》', category: '方案文档', owner: '心跳搭子工作组' },
+  meeting_template: { id: 'meeting_template', title: '《心跳搭子双周同步会议纪要》', category: '会议纪要', owner: '陈默 (+1)' }
+};
+
+function getDocHtml(docId) {
+  if (docId === 'onboarding_guide') {
+    return `
+      <h3>心脏跳动 · 新人入职须知</h3>
+      <div class="doc-callout">
+        <strong>所属业务：</strong>心脏跳动 · 抖乐 · 心跳搭子工作组<br/>
+        <strong>岗位身份：</strong>产品经理（3 个月试用期）
+      </div>
+
+      <h4>1. 公司规范</h4>
+      <ul>
+        <li>日常协作全部以<strong>飞书</strong>为核心载体，重要结论、排期变更与跨组对齐需沉淀至云文档。</li>
+        <li>尊重同事工作边界：发起沟通或约会前，建议先留意对方在线状态与飞书日历忙闲。</li>
+        <li>内部资料严禁外泄；不同版本方案请注意归档留痕。</li>
+      </ul>
+
+      <h4>2. 核心目标与胜利条件</h4>
+      <ul>
+        <li><strong>核心目标：</strong>在 3 个月试用期内，负责「心跳搭子」（抖乐私聊页面的双人合养小精灵）<strong>互动反馈</strong>功能优化的设计与落地推进。</li>
+        <li><strong>胜利条件：</strong>稳健推进各阶段需求落地与跨部门协作，平稳度过 3 个月试用期，即考核通过、正式转正。</li>
+      </ul>
+
+      <h4>3. 失败条件与阶段回溯</h4>
+      <div class="doc-callout warn">
+        在试用期推进过程中，若触碰大厂协作红线或引发严重业务/沟通事故，将触发阶段预警并自动回溯至当前阶段起点，清空本阶段聊天与状态重新挑战。
+      </div>
+
+      <h4>4. 飞书特定节点与核心动作介绍</h4>
+      <ul>
+        <li><strong>个人头像与状态：</strong>点击左上角头像可查看名片并随时切换状态（正在努力上班 / 新人入职中 / 会议中 / 外出/休假中）。</li>
+        <li><strong>消息与右侧文档抽屉：</strong>与同事、带教、上下游沟通；右侧云文档抽屉可随时展开对照查阅。</li>
+        <li><strong>日历：</strong>查看自己与老板/同事的忙闲日程与历史会议记录。</li>
+        <li><strong>心脏圈：</strong>公司内部匿名论坛，常态化开放，可随时查阅经验贴、个人吐槽与公司新闻。</li>
+        <li><strong>工作台：</strong>集成考勤、加班审批、数据看板与提效工具（后续逐步启用）。</li>
+      </ul>
+
+      <h4>5. 作息时间与行动消耗</h4>
+      <ul>
+        <li><strong>工作时间：</strong>上午 <code>10:00 - 12:00</code>、午休 <code>12:00 - 14:00</code>、下午 <code>14:00 - 18:00</code>；<code>18:00</code> 下班，<code>18:00 - 21:30</code> 可自愿加班（18:00 后界面自动切换夜间模式）。</li>
+        <li><strong>免费 vs 耗时：</strong>聊天打字、看云文档、查日历、刷心脏圈均 <strong>0 耗时</strong>；执行实质性工作（写方案、深度对齐、查数据改文档、开会、领用装备）会推进时钟并写入日历。</li>
+      </ul>
+
+      <h4>6. 随机事件说明</h4>
+      <p>在日常办公、临时突发协作或晚间自愿加班时段，可能会遇到意料之外的职场随机插曲，请结合上下文与团队习惯谨慎应对。</p>
+
+      <h4>7. 新人手写电子签名确认</h4>
+      ${state.prologue.step2DocSigned ? `
+        <div class="doc-callout green">
+          <strong>✅ 已完成手写签署</strong>（签署人：${escapeHtml(state.player.name)} · 周五 ${state.clock.timeStr}）
+          <div style="margin-top:8px;background:#fff;border-radius:7px;padding:6px;display:inline-block;">
+            <img src="${state.player.signatureDataUrl}" style="max-height:66px;display:block;" />
+          </div>
+        </div>
+      ` : `
+        <div class="sig-box">
+          <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:6px;">请在下方空白处用鼠标或触屏手写你的花名完成签署：</div>
+          <canvas id="sigCanvas" width="320" height="118"></canvas>
+          <div style="display:flex;justify-content:space-between;margin-top:9px;">
+            <button class="btn" onclick="clearSigCanvas()">重写签名</button>
+            <button class="btn primary" onclick="confirmOnboardingSign()">确认电子签署</button>
+          </div>
+        </div>
+      `}
+    `;
+  }
+
+  if (docId === 'company_norm') {
+    return `
+      <h3>心脏跳动办公与飞书协同规范</h3>
+      <p>为保障抖乐各业务线高效运转，所有同学请遵循以下日常协同约定：</p>
+      <ul>
+        <li><strong>在线状态同步：</strong>开会或外出请及时切换对应状态，减少无效语音打扰。</li>
+        <li><strong>文档沉淀习惯：</strong>需求评审与关键变更须同步更新至云文档，避免口头约定遗漏。</li>
+        <li><strong>消息响应礼仪：</strong>收到新消息会触发置顶提醒，请按优先级及时查收回复。</li>
+      </ul>
+    `;
+  }
+
+  if (docId === 'project_brief') {
+    return `
+      <h3>「心跳搭子」互动反馈优化 · 项目背景</h3>
+      <div class="doc-callout">
+        <strong>产品形态：</strong>抖乐私聊页面中的双人合养小精灵，陪伴好友日常聊天互动。
+      </div>
+      <h4>立项初衷</h4>
+      <p>早期双人互动偏重连续打卡，部分用户反馈压力较大。「心跳搭子」希望转向<strong>低压力、轻共鸣的日常陪伴</strong>——聊天有默契时给出趣味互动反馈，忙碌没空聊时则安静打盹，不制造额外负担。</p>
+      <h4>本季度核心方向</h4>
+      <ul>
+        <li>优化私聊页高频场景下的情绪触发反馈与动效表现。</li>
+        <li>确保互动反馈不遮挡正常聊天气泡，兼顾趣味性与可读性。</li>
+      </ul>
+    `;
+  }
+
+  if (docId === 'meeting_template') {
+    return `
+      <h3>《心跳搭子双周同步会议纪要》</h3>
+      <div class="doc-callout">
+        <strong>时间：</strong>上周五 15:00 - 16:00<br/>
+        <strong>参会人：</strong>陈默 (+1)、林琳、设计小美、研发张三
+      </div>
+      <ul>
+        <li>确认二期核心聚焦「互动反馈」体验升级，新人 PM 入职后由陈默带教接手该模块。</li>
+        <li>待新人熟悉环境与文档后，下周正式启动首批调研与方案梳理。</li>
+      </ul>
+    `;
+  }
+
+  return '<p>暂无文档内容</p>';
+}
+
+function openDocInDrawer(docId) {
+  state.activeDocId = docId;
+  state.docDrawerOpen = true;
+  renderDocDrawer();
+}
+function closeDocDrawer() {
+  state.docDrawerOpen = false;
+  renderDocDrawer();
+}
+function toggleDocDrawer() {
+  state.docDrawerOpen = !state.docDrawerOpen;
+  renderDocDrawer();
+}
+function toggleDrawerWide() {
+  state.docDrawerWide = !state.docDrawerWide;
+  renderDocDrawer();
+}
+
+function renderDocDrawer() {
+  const drawer = document.getElementById('docDrawer');
+  const toggleBtn = document.getElementById('drawerToggleBtn');
+  drawer.classList.toggle('hidden', !state.docDrawerOpen);
+  drawer.classList.toggle('wide', state.docDrawerWide);
+  if (toggleBtn) toggleBtn.classList.toggle('active', state.docDrawerOpen);
+  if (!state.docDrawerOpen) return;
+
+  const meta = DOCS_META[state.activeDocId] || DOCS_META.company_norm;
+  document.getElementById('drawerDocTitle').textContent = `📄 ${meta.title}`;
+  document.getElementById('drawerBody').innerHTML = getDocHtml(meta.id);
+
+  if (meta.id === 'onboarding_guide' && !state.prologue.step2DocSigned) {
+    initSignatureCanvas();
+  }
+}
+
+function initSignatureCanvas() {
+  const canvas = document.getElementById('sigCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#1f2329';
+  let drawing = false;
+
+  const getPos = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const pt = e.touches ? e.touches[0] : e;
+    return {
+      x: (pt.clientX - rect.left) * (canvas.width / rect.width),
+      y: (pt.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  };
+  const start = (e) => {
+    e.preventDefault();
+    drawing = true;
+    canvas.dataset.signed = '1';
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  };
+  const move = (e) => {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  };
+  const end = () => { drawing = false; };
+
+  canvas.onmousedown = start;
+  canvas.onmousemove = move;
+  window.addEventListener('mouseup', end);
+  canvas.ontouchstart = start;
+  canvas.ontouchmove = move;
+  canvas.ontouchend = end;
+}
+
+function clearSigCanvas() {
+  const canvas = document.getElementById('sigCanvas');
+  if (!canvas) return;
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  delete canvas.dataset.signed;
+}
+
+// =========================================================
+// UI 渲染
+// =========================================================
+function renderAll() {
+  renderTopClock();
+  renderRailProfile();
+  updateProgressLabel();
+  renderConvList();
+  renderNavBadges();
+  renderChatHeader();
+  renderMessages();
+  renderDocDrawer();
+  if (state.activeNav !== 'messages') renderSubView();
+}
+
+function renderTopClock() {
+  document.getElementById('clockLabel').textContent = `试用期第${state.clock.week}周 · ${DAY_NAMES[state.clock.dayIndex]} ${state.clock.timeStr}`;
+  ['slotAM', 'slotNOON', 'slotPM', 'slotEV'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const slotMap = { AM: 'slotAM', NOON: 'slotNOON', PM: 'slotPM', EV: 'slotEV' };
+  document.getElementById(slotMap[state.clock.slot]).classList.add('active');
+}
+
+function renderRailProfile() {
+  document.getElementById('railAvatar').innerHTML = `<span>${state.player.avatar}</span><span class="status-dot" style="background:${state.player.statusColor};"></span>`;
+  document.getElementById('railName').textContent = state.player.name;
+  document.getElementById('railStatusMini').textContent = `${state.player.statusEmoji} ${state.player.statusText}`;
+}
+
+function updateProgressLabel() {
+  let count = 0;
+  if (state.prologue.step1StatusDone) count++;
+  if (state.prologue.step2DocSigned) count++;
+  if (state.prologue.step3EquipClaimed) count++;
+  if (state.prologue.completed) count++;
+  document.getElementById('onboardingProgressText').textContent = count === 4 ? '新手入职：已完成 ✅' : `入职进度：${count} / 4`;
+}
+
+function renderNavBadges() {
+  let total = 0;
+  state.unlockedContacts.forEach(id => {
+    total += (state.chats[id]?.unread || 0);
+  });
+  const badge = document.getElementById('navMsgBadge');
+  badge.style.display = total > 0 ? 'flex' : 'none';
+  badge.textContent = total;
+}
+
+function renderConvList() {
+  const kw = (document.getElementById('convSearchInput')?.value || '').trim().toLowerCase();
+
+  // 按最新消息时间戳倒序（新消息自动置顶到最上方）
+  const sorted = [...state.unlockedContacts].sort((a, b) => {
+    const ta = state.chats[a]?.lastTs || 0;
+    const tb = state.chats[b]?.lastTs || 0;
+    return tb - ta;
+  });
+
+  const filtered = sorted.filter(id => {
+    const meta = CONTACTS[id];
+    if (!meta) return false;
+    const chat = state.chats[id] || { messages: [], unread: 0 };
+    if (state.convFilter === 'unread' && chat.unread <= 0) return false;
+    if (state.convFilter === 'pinned' && !meta.pinned) return false;
+    if (kw && !meta.name.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  const box = document.getElementById('convScroll');
+  box.innerHTML = filtered.map(id => {
+    const meta = CONTACTS[id];
+    const chat = state.chats[id] || { messages: [], unread: 0, flashing: false };
+    const last = [...chat.messages].reverse().find(m => !m.systemTip);
+    const preview = last ? (last.text || (last.card ? last.card.title : '')) : '暂无消息';
+    const isActive = state.activeNav === 'messages' && state.activeChatId === id;
+    return `
+      <div class="conv-item ${isActive ? 'active' : ''} ${chat.flashing && chat.unread > 0 ? 'flash-alert' : ''}" onclick="openChat('${id}')">
+        <div class="avatar sm">
+          <span>${meta.avatar}</span>
+          ${chat.unread > 0 ? `<span class="avatar-unread-badge">${chat.unread}</span>` : ''}
+        </div>
+        <div class="conv-body">
+          <div class="conv-top">
+            <span class="conv-name">${meta.name}</span>
+            <span class="conv-time">${last ? last.time.split(' ')[1] || '' : ''}</span>
+          </div>
+          <div class="conv-subrow">
+            <span class="conv-status-pill">${getDynamicColleagueStatus(id)}</span>
+            <span class="conv-preview">${escapeHtml(preview)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('') || `<div style="padding:18px;text-align:center;font-size:12px;color:var(--text-muted);">暂无会话</div>`;
+}
+
+function renderChatHeader() {
+  const meta = CONTACTS[state.activeChatId] || CONTACTS.bot;
+  document.getElementById('chatHeaderAvatar').textContent = meta.avatar;
+  document.getElementById('chatHeaderName').textContent = meta.name;
+  document.getElementById('chatHeaderStatus').textContent = getDynamicColleagueStatus(meta.id);
+}
+
+function renderMessages() {
+  const chat = state.chats[state.activeChatId] || { messages: [] };
+  const stream = document.getElementById('msgStream');
+  stream.innerHTML = chat.messages.map(msg => {
+    if (msg.systemTip) {
+      return `<div class="msg-system-tip">${escapeHtml(msg.text)}</div>`;
+    }
+    let cardHtml = '';
+    if (msg.card) {
+      if (msg.card.type === 'doc') {
+        const isSigned = msg.card.docId === 'onboarding_guide' && state.prologue.step2DocSigned;
+        cardHtml = `
+          <div class="rich-card" onclick="openDocInDrawer('${msg.card.docId}')">
+            <div class="rich-card-title">📄 ${escapeHtml(msg.card.title)}</div>
+            <div class="rich-card-meta">${escapeHtml(msg.card.meta)}</div>
+            <span class="rich-card-tag ${isSigned ? 'done' : (msg.card.tagClass || '')}">${isSigned ? '已签署 ✓' : msg.card.tag}</span>
+          </div>`;
+      } else if (msg.card.type === 'equip' || msg.card.type === 'badge_done') {
+        const claimed = state.prologue.step3EquipClaimed;
+        cardHtml = `
+          <div class="rich-card equip" onclick="openEquipModal()">
+            <div class="rich-card-title">💻 ${escapeHtml(msg.card.title)}</div>
+            <div class="rich-card-meta">${escapeHtml(msg.card.meta)}</div>
+            <span class="rich-card-tag ${claimed ? 'done' : 'warn'}">${claimed ? '已领取 · 点击查看工牌' : '点击领取并定制工牌'}</span>
+          </div>`;
+      }
+    }
+    return `
+      <div class="msg-row ${msg.isMe ? 'me' : ''}">
+        <div class="avatar sm">${msg.avatar}</div>
+        <div class="msg-content">
+          <div class="msg-sender"><span>${escapeHtml(msg.senderName)}</span><span>${msg.time}</span></div>
+          ${msg.text ? `<div class="msg-bubble">${escapeHtml(msg.text)}</div>` : ''}
+          ${cardHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function scrollToBottom() {
+  setTimeout(() => {
+    const el = document.getElementById('msgStream');
+    if (el) el.scrollTop = el.scrollHeight;
+  }, 30);
+}
+
+// =========================================================
+// 二级模块：日历 / 云文档 / 心脏圈（常态化开放）/ 工作台（P1预留）
+// =========================================================
+function switchNav(nav) {
+  state.activeNav = nav;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.nav === nav));
+
+  const isChat = nav === 'messages';
+  document.getElementById('convPane').style.display = isChat ? 'flex' : 'none';
+  document.getElementById('chatView').style.display = isChat ? 'flex' : 'none';
+  document.getElementById('subView').style.display = isChat ? 'none' : 'block';
+
+  if (nav === 'calendar') document.getElementById('navCalDot').style.display = 'none';
+  if (nav === 'docs') document.getElementById('navDocDot').style.display = 'none';
+
+  if (isChat) {
+    renderConvList();
+    renderChatHeader();
+    renderMessages();
+    renderNavBadges();
+  } else {
+    renderSubView();
+  }
+}
+
+function renderSubView() {
+  const box = document.getElementById('subView');
+  if (state.activeNav === 'calendar') {
+    const events = state.calendar[state.calPerson] || [];
+    box.innerHTML = `
+      <div class="subview-header">
+        <div>
+          <h2>📅 飞书日历 · 忙闲日程</h2>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">查阅日历 0 耗时 · 实质性工作会自动写入日程块</div>
+        </div>
+        <button class="btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button class="btn ${state.calPerson === 'me' ? 'primary' : ''}" onclick="state.calPerson='me';renderSubView()">我的日程（${escapeHtml(state.player.name)}）</button>
+        <button class="btn ${state.calPerson === 'chenmo' ? 'primary' : ''}" onclick="state.calPerson='chenmo';renderSubView()">👨‍💼 陈默 | Mentor (+1)</button>
+        <button class="btn ${state.calPerson === 'linlin' ? 'primary' : ''}" onclick="state.calPerson='linlin';renderSubView()">👩 林琳 | 同组同事</button>
+      </div>
+      <div class="cal-grid">
+        ${DAY_NAMES.map((day, idx) => `
+          <div class="cal-col ${idx === state.clock.dayIndex ? 'today' : ''}">
+            <div class="cal-col-head">
+              <span>${day}</span>
+              ${idx === state.clock.dayIndex ? `<span style="color:var(--brand);font-size:11px;">今日 ${state.clock.timeStr}</span>` : ''}
+            </div>
+            ${events.filter(e => e.day === idx).map(e => `
+              <div class="cal-event ${e.type === 'equip' ? 'equip' : ''}">
+                <strong>${e.time}</strong>
+                <div>${escapeHtml(e.title)}</div>
+                <div style="font-size:11px;color:var(--text-sub);margin-top:3px;">${escapeHtml(e.desc)}</div>
+              </div>
+            `).join('') || `<div style="font-size:11.5px;color:var(--text-muted);">暂无日程</div>`}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (state.activeNav === 'docs') {
+    const docs = state.docsUnlocked.map(id => DOCS_META[id]).filter(Boolean);
+    box.innerHTML = `
+      <div class="subview-header">
+        <div>
+          <h2>📄 飞书云文档</h2>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">查看云文档 0 耗时 · 点击任意文档在右侧抽屉打开</div>
+        </div>
+        <button class="btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      ${docs.map(d => `
+        <div class="list-card clickable" style="display:flex;justify-content:space-between;align-items:center;" onclick="openDocInDrawer('${d.id}')">
+          <div>
+            <span class="tag-pill">${d.category}</span>
+            <strong style="font-size:14px;">${d.title}</strong>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:4px;">维护人：${d.owner}</div>
+          </div>
+          <span style="font-size:12px;color:var(--brand);font-weight:600;">
+            ${d.id === 'onboarding_guide' ? (state.prologue.step2DocSigned ? '已签署 ✓' : '待签署 →') : '查看 →'}
+          </span>
+        </div>
+      `).join('')}
+    `;
+  } else if (state.activeNav === 'forum') {
+    box.innerHTML = `
+      <div class="subview-header">
+        <div>
+          <h2>🔥 心脏圈 · 内部匿名论坛</h2>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">常态化开放 · 刷帖 0 耗时 · 经验贴 / 个人吐槽 / 公司新闻</div>
+        </div>
+        <button class="btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      ${state.forumPosts.map(p => `
+        <div class="list-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div>
+              <span class="tag-pill ${p.tagType}">${p.tagText}</span>
+              <span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(p.author)} · ${p.time}</span>
+            </div>
+            <button class="btn" style="padding:3px 10px;font-size:11.5px;" onclick="toggleLikePost('${p.id}')">
+              ${p.liked ? '❤️' : '🤍'} ${p.likes}
+            </button>
+          </div>
+          <h4 style="font-size:14.5px;margin-bottom:6px;">${escapeHtml(p.title)}</h4>
+          <p style="font-size:13px;color:var(--text-sub);white-space:pre-line;line-height:1.68;">${escapeHtml(p.body)}</p>
+        </div>
+      `).join('')}
+    `;
+  } else if (state.activeNav === 'workbench') {
+    const apps = [
+      { icon: '📍', name: '考勤打卡', desc: '工作日 10:00 - 18:00 弹性打卡', tag: 'P1 预留' },
+      { icon: '🌙', name: '加班审批', desc: '18:00 - 21:30 自愿加班与打车券报销', tag: 'P1 预留' },
+      { icon: '📊', name: '数据看板', desc: '抖乐 · 心跳搭子双人留存与互动大盘', tag: 'P1 预留' },
+      { icon: '⚡', name: '提效工具', desc: '需求池管理 / 飞书妙记 / 自动化机器人', tag: 'P1 预留' }
+    ];
+    box.innerHTML = `
+      <div class="subview-header">
+        <div>
+          <h2>🧩 飞书工作台</h2>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">P1 轻度预留模块 · 将在试用期正篇逐步开放交互</div>
+        </div>
+        <button class="btn" onclick="switchNav('messages')">← 返回消息</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+        ${apps.map(a => `
+          <div class="list-card clickable" style="margin:0;" onclick="showToast('【${a.name}】为 P1 预留模块，后续业务关卡启用')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:26px;">${a.icon}</span>
+              <span class="tag-pill">${a.tag}</span>
+            </div>
+            <div style="font-size:14.5px;font-weight:700;margin-bottom:4px;">${a.name}</div>
+            <div style="font-size:12px;color:var(--text-sub);">${a.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+function toggleLikePost(id) {
+  const post = state.forumPosts.find(p => p.id === id);
+  if (!post) return;
+  post.liked = !post.liked;
+  post.likes += post.liked ? 1 : -1;
+  renderSubView();
+}
+
+// =========================================================
+// 个人名片、搜索、设置与调试台交互
+// =========================================================
+function openProfileModal() {
+  document.getElementById('pmAvatar').textContent = state.player.avatar;
+  document.getElementById('pmName').textContent = state.player.name;
+  document.getElementById('pmGender').textContent = state.player.gender;
+  const area = document.getElementById('pmBadgePreviewArea');
+  if (state.prologue.step3EquipClaimed) {
+    area.style.display = 'block';
+    document.getElementById('pmBadgeMini').innerHTML = buildBadgeHtml();
+  } else {
+    area.style.display = 'none';
+  }
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function openSearchModal() {
+  document.getElementById('globalSearchInput').value = '';
+  renderGlobalSearch();
+  document.getElementById('searchModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('globalSearchInput').focus(), 40);
+}
+
+function renderGlobalSearch() {
+  const kw = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+  const items = [
+    ...state.unlockedContacts.map(id => ({
+      label: `${CONTACTS[id].avatar} ${CONTACTS[id].name}`,
+      action: () => { closeModal('searchModal'); openChat(id); }
+    })),
+    ...state.docsUnlocked.map(id => ({
+      label: `📄 ${DOCS_META[id].title}`,
+      action: () => { closeModal('searchModal'); openDocInDrawer(id); }
+    }))
+  ].filter(i => !kw || i.label.toLowerCase().includes(kw));
+
+  const box = document.getElementById('globalSearchResults');
+  box.innerHTML = '';
+  items.forEach(it => {
+    const div = document.createElement('div');
+    div.className = 'plus-menu-item';
+    div.style.border = '1px solid var(--border)';
+    div.textContent = it.label;
+    div.onclick = it.action;
+    box.appendChild(div);
+  });
+}
+
+function openSettingsModal() {
+  document.getElementById('aiProviderSelect').value = state.aiConfig.provider;
+  document.getElementById('openaiBaseUrl').value = state.aiConfig.openaiBaseUrl;
+  document.getElementById('openaiModel').value = state.aiConfig.openaiModel;
+  document.getElementById('openaiApiKey').value = state.aiConfig.openaiApiKey;
+  document.getElementById('geminiModel').value = state.aiConfig.geminiModel;
+  document.getElementById('geminiApiKey').value = state.aiConfig.geminiApiKey;
+  onProviderChange();
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+
+function switchSettingsTab(tab) {
+  document.getElementById('stTabAI').classList.toggle('active', tab === 'ai');
+  document.getElementById('stTabDebug').classList.toggle('active', tab === 'debug');
+  document.getElementById('settingsPanelAI').style.display = tab === 'ai' ? 'block' : 'none';
+  document.getElementById('settingsPanelDebug').style.display = tab === 'debug' ? 'block' : 'none';
+}
+
+function onProviderChange() {
+  const p = document.getElementById('aiProviderSelect').value;
+  document.getElementById('openaiFields').style.display = p === 'openai' ? 'block' : 'none';
+  document.getElementById('geminiFields').style.display = p === 'gemini' ? 'block' : 'none';
+}
+
+function applyPreset(name) {
+  const map = {
+    deepseek: { url: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+    qwen: { url: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-turbo' },
+    doubao: { url: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-1-5-lite-32k-250115' },
+    zhipu: { url: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' }
+  };
+  const cfg = map[name];
+  if (!cfg) return;
+  document.getElementById('openaiBaseUrl').value = cfg.url;
+  document.getElementById('openaiModel').value = cfg.model;
+  showToast(`已填充 ${name} 预设端点，请填入 API Key`);
+}
+
+function saveAISettings() {
+  state.aiConfig = {
+    provider: document.getElementById('aiProviderSelect').value,
+    openaiBaseUrl: document.getElementById('openaiBaseUrl').value.trim(),
+    openaiModel: document.getElementById('openaiModel').value.trim(),
+    openaiApiKey: document.getElementById('openaiApiKey').value.trim(),
+    geminiModel: document.getElementById('geminiModel').value.trim(),
+    geminiApiKey: document.getElementById('geminiApiKey').value.trim()
+  };
+  closeModal('settingsModal');
+  showToast(state.aiConfig.provider === 'local' ? '已切换为本地语义裁判' : `已保存 ${state.aiConfig.provider} 接口配置`);
+}
+
+async function testAIConnection() {
+  const box = document.getElementById('aiTestStatus');
+  const provider = document.getElementById('aiProviderSelect').value;
+  if (provider === 'local') {
+    box.textContent = '✅ 本地语义裁判引擎就绪（离线零延迟，无需 API Key）';
+    return;
+  }
+  box.textContent = '⏳ 正在测试接口连通性...';
+  try {
+    if (provider === 'openai') {
+      const base = document.getElementById('openaiBaseUrl').value.trim().replace(/\/+$/, '');
+      const model = document.getElementById('openaiModel').value.trim();
+      const key = document.getElementById('openaiApiKey').value.trim();
+      if (!base || !key) throw new Error('请先填写 Base URL 和 API Key');
+      const res = await fetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+        body: JSON.stringify({ model: model || 'deepseek-chat', messages: [{ role: 'user', content: '回复OK' }], max_tokens: 8 })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      box.textContent = '✅ OpenAI 兼容接口连通成功！';
+    } else if (provider === 'gemini') {
+      const model = document.getElementById('geminiModel').value.trim() || 'gemini-2.0-flash';
+      const key = document.getElementById('geminiApiKey').value.trim();
+      if (!key) throw new Error('请先填写 Gemini API Key');
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: '回复OK' }] }] })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      box.textContent = '✅ Google Gemini 接口连通成功！';
+    }
+  } catch (err) {
+    box.textContent = `❌ 连通失败：${err.message}（若浏览器拦截跨域，可在后端代理接入，不填 Key 时自动走本地裁判）`;
+  }
+}
+
+// 调试台验收动作
+function debugSetClock(timeStr) {
+  closeModal('settingsModal');
+  setClock(1, 4, timeStr, { silentMilestone: false });
+}
+
+function debugIncomingMessage() {
+  closeModal('settingsModal');
+  pushMessage(
+    'linlin',
+    '林琳 | 同组同事',
+    '👩',
+    `哈喽 ${state.player.name}！刚看到你入职啦，欢迎加入心跳搭子工作组~（本消息用于测试置顶 + 亮红未读数字角标 + 闪烁 + 叮咚音效）`
+  );
+}
+
+function debugTriggerRewind() {
+  closeModal('settingsModal');
+  triggerRedlineRewind(
+    '回溯机制演示红线',
+    '这是一条用于验收底层回溯体验的演示红线：将先在聊天界面停留 3.5 秒展示红线内容，随后进入 4.5 秒 VHS 倒带总结屏，最后清空本阶段全部聊天记录与交互状态并重置回周五 14:00 起点。',
+    () => {
+      clearStageChatsAndReset();
+      showToast('✅ 回溯完成：本阶段记录已彻底清空并重置');
+    }
+  );
+}
+
+function resetEntirePrologue() {
+  closeModal('settingsModal');
+  clearStageChatsAndReset();
+  showToast('已重置序幕至周五 14:00 起点');
+}
+
+// =========================================================
+// 通用辅助函数
+// =========================================================
+function setConvFilter(f) {
+  state.convFilter = f;
+  ['tabAll', 'tabUnread', 'tabPinned'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(f === 'all' ? 'tabAll' : f === 'unread' ? 'tabUnread' : 'tabPinned').classList.add('active');
+  renderConvList();
+}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function togglePlusMenu(e) { e.stopPropagation(); document.getElementById('plusMenu').classList.toggle('open'); }
+function closePlusMenu() { document.getElementById('plusMenu').classList.remove('open'); }
+document.addEventListener('click', () => closePlusMenu());
+
+function toggleComposerExpand() {
+  state.composerExpanded = !state.composerExpanded;
+  document.getElementById('composer').classList.toggle('expanded', state.composerExpanded);
+}
+function insertText(t) {
+  const el = document.getElementById('chatInput');
+  el.value += t;
+  el.focus();
+}
+function insertAt() {
+  const meta = CONTACTS[state.activeChatId];
+  insertText(`@${meta ? meta.name.split(' ')[0] : '陈默'} `);
+}
+function handleInputKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
+  }
+}
+function runTimeTransition(title, sub, cb) {
+  const el = document.getElementById('timeTransition');
+  document.getElementById('ttTitle').textContent = title;
+  document.getElementById('ttSub').textContent = sub;
+  el.classList.remove('hidden');
+  setTimeout(() => {
+    el.classList.add('hidden');
+    cb();
+  }, 950);
+}
+function showToast(msg) {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+initActivationUI();
+</script>
+</body>
+</html>

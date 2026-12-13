@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>心脏跳动 - 飞书（产品经理模拟器 · 序幕 + 第一关）</title>
+<title>心脏跳动 - 飞书（产品经理模拟器 · 序幕至第三关）</title>
 <style>
   :root {
     --bg-outer: linear-gradient(135deg, #e8eef8 0%, #f3f5fa 50%, #e5ecf7 100%);
@@ -1575,6 +1575,9 @@
     <main class="center-pane">
       <!-- 聊天主视图 -->
       <div id="chatView" style="display:flex;flex-direction:column;height:100%;position:relative;">
+<section id="notice3" hidden role="status"></section>
+<button type="button" id="mention3" hidden aria-live="polite" onclick="openDocInDrawer('stage3_minutes_doc')"></button>
+<div id="chase3" hidden>⚠️ 警告：你的飞书状态仍为【<span id="liveStatus3"></span>】，运营-阿杰正在发起私聊语音确认，<b id="voice3"></b> 后将强行拉你入会！</div>
         <div class="chat-header">
           <div class="chat-header-left">
             <div class="avatar sm" id="chatHeaderAvatar">🤖</div>
@@ -1883,6 +1886,7 @@
         <button class="btn" onclick="debugJumpToStage1Task2()">📝 直达任务二（周三 6选3）</button>
         <button class="btn" onclick="debugJumpToStage1Task3()">🔥 直达任务三（周四 插单）</button>
 <button class="btn primary" onclick="startStage2()">🎯 直达第 2 关（职场生存法则：摸清底牌再接招，向上留痕护自己）</button>
+        <button class="btn primary" onclick="debugJumpToStage3()">⚡ 直达第 3 关（提前散会逃生）</button>
         <button class="btn" onclick="resetEntirePrologue()">🔄 重置序幕重玩</button>
       </div>
 
@@ -1929,6 +1933,7 @@
 <div class="insight-body"><div class="list-card"><strong>两周后 · 灰度复盘会</strong>
 <p>用户：“有点土。能再敲一下吗？”</p><p>Alex 翻开纪要：“成功验证了用户兴趣边界，沉淀了宝贵实验数据。”</p>👏 全员鼓掌。阿凯把掌声也写进了周报。</div>
 <div class="doc-callout">“最终版”只是文件名。拍板的人、时间和范围，得对得上。<br><br>会议室里叫“我觉得”，到了纪要里就成了“用户调研结论”。</div>
+<button class="btn primary" style="margin-bottom:12px;width:100%;white-space:normal" onclick="startStage3(false)">🚀 进入第 3 关：《提前散会快逃！与纪要里的“幽灵待办”》</button>
 <div style="display:flex;align-items:center;gap:10px"><span id="secondStats" style="margin-right:auto"></span><button class="btn" onclick="startStage2()">重玩第二关</button><button class="btn primary" onclick="closeModal('secondClear');openDocInDrawer('minutes2')">查看归档</button></div></div></div></div>
 <style>
 .logChoice{display:flex;gap:9px;align-items:baseline;padding:12px;margin:10px 0;line-height:1.65;border:1px solid var(--border);border-radius:8px;cursor:pointer}
@@ -1937,6 +1942,90 @@
 @keyframes stampIn{from{transform:scale(1.45) rotate(-12deg);opacity:0}}
 </style>
 
+<style>
+#meetingModal{background:#0a102492;backdrop-filter:blur(2px)}
+#voiceCall3{position:fixed;top:clamp(125px,20vh,190px);right:22px;width:min(360px,calc(100vw - 125px));z-index:190;color:#fff;background:linear-gradient(145deg,#31476a,#142039);border:1px solid #ffffff29;border-radius:18px;box-shadow:0 14px 44px #0916314d;text-align:center;padding:16px 18px 18px}
+#voiceCall3.hidden{display:none}
+#voiceCall3 small{color:#cbd9ee;letter-spacing:2px}
+#voiceCall3 h3{font-size:15px;line-height:1.6}
+#voiceCall3 p{color:#d5e2fa;font-size:13px;margin:6px 0 16px}
+#ringTime3{font:700 17px monospace;color:#ff9299}
+#voiceCall3 .caller3{margin:20px auto;width:60px;height:60px;border-radius:50%;background:#eff5ff;font-size:30px;display:grid;place-items:center;animation:ring3 1s ease-out infinite}
+@keyframes ring3{from{box-shadow:0 0 0 0 #51e3ae99}to{box-shadow:0 0 0 18px #51e3ae00}}
+#voiceCall3{max-height:calc(100vh - 145px);overflow:auto;top:clamp(72px,15vh,140px)}
+.callHint3{padding:10px 12px;background:#fef3c7;color:#793613;border-radius:10px;font-size:13px;line-height:1.65;text-align:left;margin-bottom:14px;font-weight:600}
+#notice3{margin:10px 12px;padding:13px 16px;line-height:1.65;font-size:13px;background:linear-gradient(110deg,#01624f,#07547c);color:white;box-shadow:0 5px 14px #153e5430;border-radius:10px;white-space:pre-line;overflow-wrap:anywhere;animation:popIn .2s ease}
+#notice3::first-line{font-weight:700;font-size:14px}
+#notice3.warning{background:#972e23}
+#voiceCall3 footer{display:flex;gap:14px}
+#voiceCall3 button{flex:1;background:#d63549;border:0;border-radius:22px;color:white;font-weight:600;padding:11px;cursor:pointer}
+#voiceCall3 button:last-child{background:#09865c}
+#voiceCall3 button:hover{filter:brightness(1.15)}
+#mention3{background:#edf4ff;color:#1649ad;border:0;border-bottom:1px solid #bdcffb;text-align:left;padding:13px 16px;font-family:inherit;font-size:13px;font-weight:600;line-height:1.65;cursor:pointer}
+#mention3:hover{background:#dceaff}
+#mention3:after{content:"查看纪要 ›";display:inline-block;margin-left:12px;font-weight:700}
+#room3{width:min(820px,96vw);max-height:95vh;overflow:auto;border-radius:18px;background:#181c27;color:white;box-shadow:0 24px 84px #090d2266;padding:20px;line-height:1.6}
+#room3 header,#actions3{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#room3 small{color:#acb9d4}
+#tiles3{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0}
+#tiles3 section{width:31.8%;height:clamp(82px,17vh,160px);display:grid;place-items:center;background:radial-gradient(ellipse at top,#404962,#282f41);border-radius:10px;position:relative;font-size:36px}
+#tiles3 span{position:absolute;bottom:5px;left:8px;font-size:12px;background:#0c122588;padding:2px 6px;border-radius:5px}
+#tiles3 .gone{background:#090b10;color:#98a0b3;font-size:13px}
+#tiles3 .talk{outline:2px solid #36df97;animation:mic3 .75s infinite alternate}
+@keyframes mic3{to{box-shadow:inset 0 0 30px #15eb9855}}
+#subs3{background:#242b3b;border-radius:10px;padding:12px 16px;font-size:14px}
+#subs3 b{color:#6ee6b6}
+#meter3{height:4px;background:#ff5265;margin:15px 0;transition:width .1s linear}
+#actions3 strong{color:#ff7480;font:700 20px monospace}
+#actions3 button{padding:10px 18px;color:white;background:#316cff}
+#actions3 button:last-child{background:#ce3449;margin-left:auto}
+#chase3{background:#ffeaec;color:#b5152c;line-height:1.65;padding:10px 16px;border-bottom:2px solid #ee5265;font-weight:600;font-size:13px}
+.typing3{color:#e13f51;font-size:13px;animation:blink3 .65s infinite alternate}
+@keyframes blink3{to{opacity:.45}}
+body:has(#chase3:not([hidden])) #profileModal{align-items:flex-start;padding-top:10vh}
+#thirdClear .insight-card,#secondClear .insight-card{max-height:94vh;overflow:auto;width:min(550px,94vw)}
+#tasks3{padding-left:22px;line-height:1.9;color:var(--text-main)}
+#tasks3 li{padding:4px 0}
+#tasks3 .who3{background:#3370ff10;color:var(--brand);border:0;border-radius:4px;padding:2px 4px;font:inherit;overflow-wrap:anywhere}
+#tasks3 button{cursor:pointer;font:inherit}
+#owner3{cursor:pointer}
+#owner3:hover{background:#3370ff26;text-decoration:underline}
+#minuteBody3 [contenteditable="plaintext-only"]{outline:none;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+#minuteBody3 [contenteditable="plaintext-only"]:focus{box-shadow:inset 0 -1px var(--brand)}
+#ownerList3 input{width:100%;background:transparent;color:var(--text-main);border:1px solid var(--border);padding:7px;border-radius:5px;margin:4px 0}
+#ownerList3 button[hidden]{display:none}
+#ownerList3{position:absolute;bottom:calc(100% + 5px);right:0;width:min(265px,100%);padding:6px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;box-shadow:0 6px 24px #0d21442b;z-index:2}
+#ownerList3 button{display:block;width:100%;border:0;background:none;text-align:left;padding:6px 8px;color:var(--text-main);border-radius:5px}
+#ownerList3 button:hover,#ownerList3 button:focus{background:#3370ff18;color:var(--brand)}
+#ownerList3 small,#editLog3{color:var(--text-sub);font-size:12px}
+#clockAdvanceBtn.weekend3{background:linear-gradient(110deg,#c84031,#b03479);color:white;white-space:nowrap}
+</style>
+<aside class="hidden" id="voiceCall3" role="dialog" aria-labelledby="callerTitle3">
+  <small>飞书 · 语音通话</small><div class="caller3">📢</div>
+  <h3 id="callerTitle3">📞 运营-阿杰 正在向你发起语音通话…</h3>
+  <p><b id="ringTime3">5.0s</b> 后自动接通</p>
+  <div class="callHint3">⚠️ 当前状态【<span id="hintStatus3">🟢 正在努力上班</span>】易被语音抓壮丁！不知道怎么躲？可逛逛左侧【🔥 心脏圈】或点击左上角头像切换状态</div>
+  <footer><button onclick="answerCall3('hangup')">📵 挂断</button><button onclick="answerCall3('accept')">📞 接通</button></footer>
+</aside>
+<div class="overlay hidden" id="meetingModal" role="dialog" aria-label="飞书视频会议">
+<div id="room3">
+<header><small>▣　飞书视频会议　 ·　 🔒 已加密</small><small id="count3"></small></header>
+<strong>🎙️ 「功德+1」彩蛋方案最终评审会（16:30 - 17:30）</strong>
+<div id="tiles3"></div><div id="subs3"></div>
+<div id="choices3" hidden><div id="meter3"></div><div id="actions3">
+<strong id="seconds3"></strong><button class="btn" onclick="stayStage3Meeting()">😊 好呀，你说</button>
+<button class="btn" onclick="leaveStage3Meeting()">🚪 立刻离开会议</button></div></div>
+</div></div>
+<div class="overlay hidden" id="thirdClear"><div class="insight-card">
+<div class="insight-banner"><small>STAGE 03 CLEARED · 第 3 关通过</small>
+<h2 style="font-size:20px;margin:10px 0">职场生存法则：散会快逃莫回头，纪要排雷防背锅</h2>没有预约的“再简单对一下”是时间黑洞，会后纪要里的名字才是真正的暗箭</div>
+<div class="insight-body"><div class="list-card">
+<strong>周五 18:00 · 定稿包已交付</strong>
+<p>听到散会就离场，把临时加进来的议题留给下一次正式评审。</p>
+<p>更新工作状态，让同事知道你什么时候方便接听。</p>
+<p>会后把纪要读到最后一行。发现没谈过的分工，及时确认负责人并留下变更记录，给双方留一份清楚的记录。</p></div>
+<button class="btn" onclick="startStage3(false)">🔄 重玩第 3 关</button>
+<button class="btn primary" onclick="closeModal('thirdClear')">继续留在飞书查看记录</button></div></div></div>
 <script>
 // =========================================================
 // 核心常量与基础数据（序幕新手引导 + 第一关：速度锚点）
@@ -1951,6 +2040,10 @@ const BADGE_THEMES = [
 ];
 
 const CONTACTS = {
+  ajie:{id:'ajie',name:'运营-阿杰',avatar:'📢',role:'商业化运营'},
+  doc_assistant:{id:'doc_assistant',name:'云文档助手',avatar:'📄',role:'云文档通知',pinned:false},
+  meeting_bot:{id:'meeting_bot',name:'飞书妙记',avatar:'🎙️',role:'会议纪要助手'},
+  zhangsan:{id:'zhangsan',name:'研发-张三',avatar:'🧑‍🔧',role:'客户端研发'},
   alex:{id:'alex',name:'Alex | 产品总监 (+2)',avatar:'👔',role:'产品总监'},
   project_group:{id:'project_group',name:'心跳搭子项目大群 (15)',avatar:'🐟',role:'项目大群',isGroup:true},
   bot: { id: 'bot', name: '入职小助手', avatar: '🤖', role: '系统机器人', pinned: false },
@@ -2249,6 +2342,8 @@ function getSlotByTime(timeStr) {
 }
 
 function getDynamicColleagueStatus(id) {
+  if(id==='doc_assistant')return '云文档通知';
+  if(id==='meeting_bot')return '会议纪要助手';
   if(id==='project_group') return '15 人 · 项目大群';
   if(inSecond() && state.stage2.statusMorphed && state.clock.week===2 && state.clock.timeStr<'12:00'){
     if(id==='linlin')return '🍜 提前干饭中';
@@ -2363,6 +2458,7 @@ function openChat(chatId) {
 let _vhsRewindInterval = null;
 
 function triggerRedlineRewind(ruleTitle, ruleDetail, onResetCallback) {
+  clearStage3Timers();
   if (state.rewinding) return;
   state.rewinding = true;
   state.failPending = true;
@@ -2400,6 +2496,7 @@ function startVHSRewindPhase(ruleTitle, ruleDetail, onResetCallback) {
 }
 
 function clearStageChatsAndReset() {
+  exitThird();
   if(state.stage2){state.calendar=createFreshState().calendar;state.calPerson='me';state.stage2=null;}
   state.rewinding = false;
   state.failPending = false;
@@ -2460,6 +2557,7 @@ function activateAccount() {
 }
 
 function startPrologueFlow() {
+  exitThird();
   state.phase = 'prologue';
   document.getElementById('stageHeaderPill').textContent = '序幕 · 新人入职';
   setClock(1, 4, '14:00', { silentMilestone: false });
@@ -2478,6 +2576,7 @@ function startPrologueFlow() {
 }
 
 function setPlayerStatus(text, emoji, color) {
+  if(active3(2)&&performance.now()>=state.stage3.deadline)return fail3('status_trap');
   state.player.statusText = text;
   state.player.statusEmoji = emoji;
   state.player.statusColor = color;
@@ -2485,6 +2584,10 @@ function setPlayerStatus(text, emoji, color) {
   closeModal('profileModal');
   showToast(`状态已切换为：${emoji} ${text}`);
 
+  if(active3(2)&&!state.stage3.statusDodged){
+    el2('hintStatus3').textContent=el2('liveStatus3').textContent=emoji+' '+text;
+    if(['会议中','外出/休假中'].includes(text))return dodge3();
+  }
   if (state.phase === 'prologue' && !state.prologue.step1StatusDone && text === '新人入职中') {
     state.prologue.step1StatusDone = true;
     state.prologue.step2DocUnlocked = true;
@@ -2664,6 +2767,7 @@ function enterStage1FromPrologue() {
 }
 
 function startStage1(isRewind = false, isFreshReplay = false) {
+  exitThird();
   if(state.stage2){state.calendar=createFreshState().calendar;state.calPerson='me';state.stage2=null;}
   const prevRewinds = isFreshReplay ? 0 : (state.stage1.rewinds + (isRewind ? 1 : 0));
   const prevLoop = isFreshReplay ? 1 : (isRewind ? state.stage1.loopCount + 1 : Math.max(1, state.stage1.loopCount + 1));
@@ -3041,6 +3145,7 @@ function doWikiBrowse() {
 
 // 顶部中性日程流转按钮
 function handleNeutralTimeAdvance() {
+  if(inThird())return finishStage3Weekend();
   if (state.rewinding || state.failPending) return;
 
   if (state.phase === 'prologue' && state.prologue.completed) {
@@ -3616,6 +3721,7 @@ function showChenmoTypingThenSnap(snapText) {
 // 第一关 · 任务二实战（周三：6 选 3 提炼真痛点 + 扛阿凯焦虑 + 查陈默周三日历）
 // =========================================================
 function startStage1Task2(isRewind = false) {
+  exitThird();
   if (isRewind) state.stage1.rewinds += 1;
   state.rewinding = false;
   state.failPending = false;
@@ -3874,6 +3980,7 @@ function submitTask2Doc() {
 // 第一关 · 任务三实战（周四：阿凯翻车现场 + 小美性能插单 + 自己打字同步风险）
 // =========================================================
 function startStage1Task3(isRewind = false) {
+  exitThird();
   if (isRewind) state.stage1.rewinds += 1;
   state.rewinding = false;
   state.failPending = false;
@@ -4651,6 +4758,7 @@ async function handleSend() {
   input.value = '';
 
   const targetId = state.activeChatId;
+  if(inThird())return pushMessage(targetId,state.player.name,state.player.avatar,text,{isMe:true});
   if(inSecond())return sendSecond(targetId,text);
 
   if (state.phase === 'prologue') {
@@ -4835,6 +4943,7 @@ async function handleSend() {
 // 云文档内容（彻底无分数！内容肉眼可见地变扎实）
 // =========================================================
 const DOCS_META = {
+  stage3_minutes_doc:{id:'stage3_minutes_doc',title:'《「功德+1」彩蛋方案评审会纪要（会后更新）》',category:'会议纪要',owner:'飞书妙记'},
   visual1:{id:'visual1',title:'《心跳搭子视觉定稿_最终版.doc》',category:'设计规范',owner:'视觉设计组'},
   visual2:{id:'visual2',title:'《心跳搭子视觉定稿_最终版_改2_打死不改版.doc》',category:'设计规范',owner:'视觉设计组'},
   minutes2:{id:'minutes2',title:'《需求评审决策纪要》',category:'项目决策',owner:'我（产品经理）'},
@@ -4851,6 +4960,8 @@ const DOCS_META = {
 };
 
 function getDocHtml(docId) {
+  if(inThird() && docId===minutes3)return minutesHtml3();
+  if(inThird() && docId==='minutes2')return '<h3>需求评审决策纪要</h3><p>'+story2.options[2]+'</p><div class="goldSeal">已归档</div>';
   if(inSecond() && ['minutes2','visual1','visual2'].includes(docId))return secondDoc(docId);
   if (docId === 'onboarding_guide') {
     return `
@@ -5206,6 +5317,11 @@ function getDocHtml(docId) {
 }
 
 function openDocInDrawer(docId) {
+  if(docId===minutes3){
+    if(!inThird()||!state.docsUnlocked.includes(minutes3)||state.failPending)return;
+    el2('drawerBody').scrollTop=0;
+    dismissMention3();
+  }
   if(['visual1','visual2'].includes(docId))investigate(docId);
   state.activeDocId = docId;
   state.docDrawerOpen = true;
@@ -5315,6 +5431,12 @@ function renderTopClock() {
   document.getElementById(slotMap[state.clock.slot]).classList.add('active');
 
   const advBtn = document.getElementById('clockAdvanceBtn');
+  advBtn.classList.toggle('weekend3',active3(3));
+  if(active3(3)){
+    advBtn.classList.remove('hidden');
+    advBtn.textContent='🌇 18:00 准点下班过周末';
+    return;
+  }
   if (state.phase === 'prologue' && state.prologue.completed) {
     advBtn.classList.remove('hidden');
     advBtn.textContent = '结束周五 → 进入周一 10:00';
@@ -5346,6 +5468,11 @@ function renderRailProfile() {
 function updateProgressLabel() {
   const titleEl = document.getElementById('probationFooterTitle');
   const txtEl = document.getElementById('onboardingProgressText');
+  if(inThird()){
+    titleEl.textContent='试用期第 3 周 · 周五评审';
+    txtEl.textContent=state.phase==='stage3_cleared'?'准点下班 ✓':['视频会议','会后沟通','评审结束'][state.stage3.act-1]+' · 回溯 '+state.stage3.rewinds+' 次';
+    return;
+  }
   if(inSecond()){titleEl.textContent='第 2 关 · 职场生存法则：摸清底牌再接招，向上留痕护自己';txtEl.textContent=state.stage2.sealed?'已归档 ✓':state.stage2.alexApproved?'待归档 · 需求评审决策纪要':'项目大群 · Alex 提到了你';return;}
   if (state.phase === 'prologue') {
     let count = 0;
@@ -5384,6 +5511,10 @@ function renderConvList() {
   const kw = (document.getElementById('convSearchInput')?.value || '').trim().toLowerCase();
 
   const sorted = [...state.unlockedContacts].sort((a, b) => {
+    if(inThird()){
+      const pin=Number(!!CONTACTS[b]?.pinned)-Number(!!CONTACTS[a]?.pinned);
+      if(pin)return pin;
+    }
     const ta = state.chats[a]?.lastTs || 0;
     const tb = state.chats[b]?.lastTs || 0;
     return tb - ta;
@@ -5418,8 +5549,8 @@ function renderConvList() {
             <span class="conv-time">${last ? last.time.split(' ')[1] || '' : ''}</span>
           </div>
           <div class="conv-subrow">
-            <span class="conv-status-pill">${getDynamicColleagueStatus(id)}</span>
-            <span class="conv-preview">${escapeHtml(preview)}</span>
+            ${active3(2)&&id==='ajie'?'<span class="typing3">对方正在输入...</span>':`<span class="conv-status-pill">${getDynamicColleagueStatus(id)}</span>
+            <span class="conv-preview">${escapeHtml(preview)}</span>`}
           </div>
         </div>
       </div>
@@ -5446,7 +5577,12 @@ function renderMessages() {
     let cardHtml = '';
     if (msg.card) {
       const c = msg.card;
-      if (c.type === 'doc') {
+      if(c.type==='history3'){
+        cardHtml=`<div class="rich-card" style="cursor:default">
+          <div class="rich-card-title">🕘 【历史编辑记录】</div>
+          <div class="rich-card-meta">${escapeHtml(c.title)}</div>
+          <strong>${escapeHtml(c.meta)}</strong></div>`;
+      }else if (c.type === 'doc') {
         const isSigned = c.docId === 'onboarding_guide' && state.prologue.step2DocSigned;
         cardHtml = `
           <div class="rich-card" onclick="openDocInDrawer('${c.docId}')">
@@ -5941,6 +6077,7 @@ function debugIncomingMessage() {
 }
 
 function debugTriggerRewind() {
+  if(inThird()){closeModal('settingsModal');return triggerRedlineRewind('回溯机制演示红线','回到本关起点',()=>startStage3(true));}
   closeModal('settingsModal');
   if(inSecond())return failSecond('direct_reject','调试演示','回到项目大群。');
   triggerRedlineRewind(
@@ -5958,6 +6095,7 @@ function debugTriggerRewind() {
 }
 
 function resetEntirePrologue() {
+  exitThird();
   closeModal('settingsModal');
   clearStageChatsAndReset();
   showToast('已重置序幕至周五 14:00 起点');
@@ -6050,6 +6188,7 @@ function speak2(who,text,room='project_group',card=null){
   pushMessage(room,CONTACTS[who].name,CONTACTS[who].avatar,text,{card});
 }
 function startStage2(reason=null){
+  exitThird();
   const old=state.stage2;
   const baseline=old?.baseline||JSON.stringify({chats:state.chats,docs:state.docsUnlocked,posts:state.forumPosts});
   const {chats,docs,posts}=JSON.parse(baseline);
@@ -6196,6 +6335,442 @@ function archiveSecond(){
 }
 
 
+let _stage3MeetingTimer=null, _stage3ChaseTimer=null;
+const pending3=new Set();
+const inThird=()=>state.phase==='stage3'||state.phase==='stage3_cleared';
+const active3=act=>state.phase==='stage3' && state.stage3.act===act && !state.failPending && !state.rewinding;
+const minutes3='stage3_minutes_doc';
+const tips3={
+  "meeting_trap": [
+    "《评审会提前散会，谁回头谁是冤大头！》",
+    "千万别信运营嘴里的“再简单对 5 分钟”，那是 3 小时需求蔓延黑洞。听到“散会”二字手速要比老板还快，5 秒内立刻点【离开会议】！"
+  ],
+  "status_trap": [
+    "《逃出会议室只是第一步，绿灯在线等于靶子！》",
+    "刚散会就顶着绿色在线状态，运营分分钟私聊语音追杀过来。退会后立刻点左上角头像把状态切成【会议中】或【外出/休假中】，保你周末平安。"
+  ],
+  "minutes_delete_trap": [
+    "《千万别直接删纪要！飞书是有历史编辑记录的！》",
+    "点击自己的名字，把负责人改回需求提出方或【待立项评估】，才神不知鬼不觉。"
+  ],
+  "minutes_blame_trap": [
+    "《改了负责人，也得问问人家答没答应》",
+    "老板和研发都没接过这个需求。让提出方跟进，或者先留待立项评估。"
+  ],
+  "minutes_trap": [
+    "《比加班更可怕的，是周一早上的会议纪要！》",
+    "会后一定要点开云文档纪要检查到最后一行——只要你的名字出现在某条建议后面，那就是你的活了。下班前点开蓝色名字，确认这项工作到底该由谁负责。"
+  ]
+};
+
+function later3(ms,fn){
+  const run=state.stage3;
+  const id=setTimeout(()=>{
+    pending3.delete(id);
+    if(run===state.stage3 && inThird() && !state.rewinding)fn();
+  },ms);
+  pending3.add(id);
+}
+function clearStage3Timers(){
+  clearInterval(_stage3MeetingTimer);
+  clearInterval(_stage3ChaseTimer);
+  _stage3MeetingTimer=_stage3ChaseTimer=null;
+  pending3.forEach(id=>clearTimeout(id));
+  pending3.clear();
+  closeModal('meetingModal');
+  closeModal('voiceCall3');
+  el2('notice3').hidden=true;
+  el2('notice3').textContent='';
+  el2('notice3').className='';
+  el2('mention3').hidden=true;
+  CONTACTS.doc_assistant.pinned=false;
+  document.querySelector('.workspace').inert=false;
+  el2('clockAdvanceBtn').parentElement.inert=false;
+  el2('chase3').hidden=true;
+  el2('clockAdvanceBtn').classList.remove('weekend3');
+  CONTACTS.ajie.pinned=false;
+  if(inThird()){
+    closeModal('timeTransition');
+    closeModal('thirdClear');
+    clearTimeout(window._toastTimer);
+    el2('toastBox').style.display='none';
+  }
+}
+function exitThird(){
+  clearStage3Timers();
+  if(!inThird()||!state.stage3)return;
+  Object.assign(state,JSON.parse(state.stage3.before));
+  state.stage3=null;
+  state.failPending=state.rewinding=false;
+  clearInterval(_vhsRewindInterval);
+  closeModal('vhsOverlay');
+  el2('navForumDot').style.display='none';
+  state.phase='prologue';
+}
+function debugJumpToStage3(){startStage3(false)}
+function startStage3(rewind=false,reason=null){
+  clearStage3Timers();
+  const old=state.stage3;
+  const before=old?.before||JSON.stringify(Object.fromEntries(
+    ['chats','docsUnlocked','forumPosts','calendar','calPerson','unlockedContacts','activeDocId','activeChatId','stage2'].map(k=>[k,state[k]])));
+  clearInterval(_vhsRewindInterval);
+  ['vhsOverlay','activationOverlay','settingsModal','profileModal','searchModal','secondClear','stageClearModal','timeTransition'].forEach(closeModal);
+  closePlusMenu();
+  state.phase='stage3';
+  state.stage2=null;
+  state.stage3={before,rewinds:rewind?(old?.rewinds||0)+1:0,lastFailReason:reason,act:1,
+    meetingCountdown:5,chaseCountdown:5,statusDodged:false,minutesChecked:false,owner:"me",edits:[],draft:{},taskPrefix:"下个月商业化开屏联动方案调研并输出初稿 —— 负责人：",taskSuffix:"（下周一）"};
+  state.activated=true;
+  state.rewinding=state.failPending=state.docDrawerOpen=state.docDrawerWide=false;
+  Object.assign(state.prologue,{completed:true,step1StatusDone:true,step2DocUnlocked:true,step2DocSigned:true,step3EquipClaimed:true});
+  Object.assign(state.player,{statusText:'正在努力上班',statusEmoji:'🟢',statusColor:'#00b42a'});
+  state.chats={};
+  state.unlockedContacts=['project_group','chenmo','zhangsan','xiaomei','ajie','meeting_bot','linlin','akai','alex','team_group','bot'];
+  state.docsUnlocked=['project_brief','company_norm','meeting_template'];
+  if(JSON.parse(before).stage2?.sealed)state.docsUnlocked.unshift('minutes2');
+  state.activeDocId='project_brief';
+  state.calPerson='me';
+  const events=[{day:4,time:'16:30 - 17:30',title:'「功德+1」彩蛋方案最终评审会',desc:'飞书视频会议 · 5 人'}];
+  state.calendar={me:events,chenmo:events,linlin:[],alex:[]};
+  state.forumPosts=JSON.parse(before).forumPosts.filter(p=>p.id!=='third');
+  if(reason){
+    const [title,body]=tips3[reason];
+    state.forumPosts.unshift({id:'third',tagType:'',tagText:'置顶 · 生存经验',author:'匿名同事',time:'刚刚',title,body,likes:23,liked:false});
+  }
+  el2('navForumDot').style.display=reason?'block':'none';
+  el2('navDocDot').style.display='none';
+  el2('stageHeaderPill').textContent='第 3 关 · 提前散会快逃！';
+  el2('chatInput').value=el2('convSearchInput').value='';
+  setConvFilter('all');
+  openChat('project_group');
+  setClock(3,4,'16:30');
+  renderAll();
+  el2('choices3').hidden=true;
+  el2('count3').textContent='● 录制中　 5 人';
+  el2('tiles3').innerHTML=['chenmo','zhangsan','xiaomei','ajie','me'].map((id,i)=>{
+    const person=id==='me'?state.player:CONTACTS[id];
+    const label=['陈默 (+1)','研发-张三','设计-小美','运营-阿杰',state.player.name+'（我）'][i];
+    return `<section>${person.avatar}<span>${i?'🔇':'🎙️'} ${escapeHtml(label)}</span></section>`;
+  }).join('');
+  const sub=el2('subs3');
+  sub.textContent='实时字幕　·　正在确认开发排期和验收标准…';
+  el2('meetingModal').classList.remove('hidden');
+  later3(1200,()=>{
+    setClock(3,4,'17:00');
+    sub.innerHTML='<b>陈默 (+1)　</b>方案和排期都很清楚了，今天就到这儿，提前半小时散会，大家周末愉快！';
+    later3(300,()=>{
+      const tiles=el2('tiles3').children;
+      ['陈默','张三','小美'].forEach((name,i)=>{
+        tiles[i].className='gone';
+        tiles[i].textContent=name+' 已离开会议';
+      });
+      el2('count3').textContent='● 录制中　 2 人';
+      tiles[3].className='talk';
+      tiles[3].firstElementChild.textContent='🎙️ 运营-阿杰';
+      sub.innerHTML+=`<br><small>陈默 已离开会议　·　张三 已离开会议　·　小美 已离开会议</small><br><b>运营-阿杰　</b>哎哎，${escapeHtml(state.player.name)} 先别退！趁提前散会还有半小时，我们再简单对一下下个月商业化开屏联动的事呗？就 5 分钟，很快的！`;
+      el2('choices3').hidden=false;
+      countdown3(1,state.stage3.meetingCountdown);
+    });
+  });
+}
+function countdown3(act,seconds){
+  const s=state.stage3, end=performance.now()+seconds*1000;
+  s.deadline=end;
+  function tick(){
+    if(s!==state.stage3||!active3(act))return;
+    const left=Math.max(0,Math.ceil((end-performance.now())/100)/10);
+    s[act===1?'meetingCountdown':'chaseCountdown']=left;
+    el2(act===1?'seconds3':'voice3').textContent=left.toFixed(1)+'s';
+    if(act===2)el2('ringTime3').textContent=left.toFixed(1)+'s';
+    if(act===1)el2('meter3').style.width=100*left/seconds+'%';
+    if(!left)fail3(act===1?'meeting_trap':'status_trap');
+  }
+  if(act===1)_stage3MeetingTimer=setInterval(tick,100);
+  else _stage3ChaseTimer=setInterval(tick,100);
+  tick();
+}
+function stayStage3Meeting(){
+  if(active3(1)&&_stage3MeetingTimer)fail3('meeting_trap');
+}
+function leaveStage3Meeting(){
+  if(!active3(1)||!_stage3MeetingTimer)return;
+  if(performance.now()>=state.stage3.deadline)return stayStage3Meeting();
+  clearStage3Timers();
+  state.stage3.act=2;
+  CONTACTS.ajie.pinned=true;
+  el2('chase3').hidden=false;
+  el2('voiceCall3').classList.remove('hidden');
+  el2('hintStatus3').textContent=el2('liveStatus3').textContent='🟢 正在努力上班';
+  el2('convScroll').scrollTop=0;
+  renderAll();
+  countdown3(2,state.stage3.chaseCountdown);
+}
+function answerCall3(action){
+  if(!active3(2)||!_stage3ChaseTimer)return;
+  fail3('status_trap',performance.now()>=state.stage3.deadline?'timeout':action);
+}
+function dodge3(){
+  if(performance.now()>=state.stage3.deadline)return fail3('status_trap');
+  clearStage3Timers();
+  Object.assign(state.stage3,{act:3,statusDodged:true});
+  el2('convSearchInput').value='';
+  setConvFilter('all');
+  closeDocDrawer();
+  openChat('ajie');
+  showToast('对方已取消语音通话');
+  el2('notice3').textContent=`🛡️ 状态已切换为【${state.player.statusEmoji} ${state.player.statusText}】！
+运营-阿杰 看到你正在忙，已自动取消语音通话撤退！
+💡 温馨提示：下班前可留意【云文档助手】通知，也可去左侧【🔥 心脏圈】看看职场防背锅指南。`;
+  el2('notice3').hidden=false;
+  later3(3500,()=>el2('notice3').hidden=true);
+  const guide={id:'guide3',tagType:'',tagText:'职场指南',author:'匿名同事',time:'刚刚',title:'《会后翻一翻行动项，周末少接两通电话》',body:'看看谁负责、什么时候交付。分工不对，点击蓝色名字或输入 @ 重新选人，别把没讨论过的事默默接下来。',likes:18,liked:false};
+  state.forumPosts.splice(state.stage3.lastFailReason?1:0,0,guide);
+  el2('navForumDot').style.display='block';
+  speak2('ajie','刚打语音看你状态切到【'+(state.player.statusText==='会议中'?'会议中':'外出')+'】了，那不打扰啦，下周再约正式评审，周末愉快！','ajie');
+  setClock(3,4,'17:50');
+  state.docsUnlocked.unshift(minutes3);
+  el2('navDocDot').style.display='block';
+  speak2('meeting_bot',DOCS_META[minutes3].title+'已生成。','project_group',{
+    type:'doc',docId:minutes3,title:DOCS_META[minutes3].title,
+    meta:'参会人：陈默、张三、小美、运营-阿杰、'+state.player.name,tag:'📄 查看完整纪要'});
+  const mention='📄 云文档助手：运营-阿杰 在'+DOCS_META[minutes3].title+'中 @了你';
+  CONTACTS.doc_assistant.pinned=true;
+  pushMessage('doc_assistant','云文档助手','📄',mention,{silentSound:true,card:{
+    type:'doc',docId:minutes3,title:DOCS_META[minutes3].title,
+    meta:'运营-阿杰 在会后更新中 @了你',tag:'📄 查看完整纪要'}});
+  el2('convScroll').scrollTop=0;
+  el2('mention3').textContent=mention;
+  el2('mention3').hidden=false;
+  updateProgressLabel();
+}
+function dismissMention3(){
+  el2('mention3').hidden=true;
+  el2('navDocDot').style.display='none';
+  const assistant=state.chats.doc_assistant;
+  if(assistant?.unread){
+    assistant.unread=0;
+    assistant.flashing=false;
+    renderConvList();
+    renderNavBadges();
+  }
+}
+function minutesHtml3(){
+  const s=state.stage3;
+  s.minutesChecked=true;
+  const editable=active3(3)?'plaintext-only':'false';
+  const field3=(key,text)=>`<span contenteditable="${editable}" data-field="${key}">${escapeHtml(s.draft[key]??text)}</span>`;
+  return `<div id="minuteBody3" oninput="saveMinutes3(event)"><h3>「功德+1」彩蛋方案评审结论</h3>
+  <small>飞书妙记 · 周五 16:30–17:00 · 会后更新于 17:50</small>
+  <div class="doc-callout">评审通过。保留原版搭子，限时开放轻量彩蛋皮肤。</div>
+  <h4>一、触发规则</h4><p>${field3('p0','双方各发送一条消息后，搭子敲一次木鱼并显示“功德+1”。同一人连续发言不重复触发。')}</p>
+  <h4>二、开发排期</h4><p>${field3('p1','周五 18:00 前，产品同步定稿包。下周一张三接入触发逻辑，小美同步动效资源。周三联调，周四提测。')}</p>
+  <h4>三、验收标准</h4><p>${field3('p2','动效不得遮挡聊天正文或阻断输入。静音状态不播放敲击声。低端机降级为静态贴纸。')}</p>
+  <h4>四、灰度与回滚</h4><p>${field3('p3','先开放给小范围用户，观察次日回访与关闭率。活动结束或出现异常时恢复默认皮肤，已有聊天记录不受影响。')}</p>
+  <h4>五、会后同步</h4><p>${field3('p4','研发和设计以项目群内的定稿包为准，测试结果在提测当日同步。')}</p>
+  <h4>六、会后待办</h4>
+  ${active3(3)?'<small style="color:var(--text-sub)">正文可直接编辑，自动保存。变更第 3 项负责人，点击蓝色姓名或输入 @ 选人。</small>':''}
+  <ol id="tasks3">
+    <li contenteditable="${editable}" data-field="dev">${s.draft.dev===undefined?'彩蛋皮肤前端动效开发排期 —— 负责人：<span class="who3">@研发-张三</span>（下周三）':escapeHtml(s.draft.dev)}</li>
+    <li contenteditable="${editable}" data-field="design">${s.draft.design===undefined?'彩蛋触发气泡视觉走查定稿 —— 负责人：<span class="who3">@设计-小美</span>（下周一）':escapeHtml(s.draft.design)}</li>
+    ${s.owner==='deleted'?'':`<li style="position:relative"><div id="taskLine3" role="textbox" aria-label="第 3 条待办" contenteditable="${editable}" onkeydown="ownerKey3(event)">${escapeHtml(s.taskPrefix)}<span id="owner3" class="who3" role="button" tabindex="0" aria-expanded="false" aria-controls="ownerList3" onclick="toggleOwner3(true)">@${escapeHtml(ownerName3(s.owner))}</span>${escapeHtml(s.taskSuffix)}</div>
+    ${active3(3)?`<div id="ownerList3" hidden><small>　变更负责人</small>
+    <input id="personQuery3" aria-label="搜索负责人" placeholder="@ 输入姓名或选择下方人员" autocomplete="off" oninput="searchOwner3()" onkeydown="ownerKey3(event)">
+    ${Object.entries(owners3).map(([id,name])=>`<button onclick="editTask3('${id}')">${ownerIcon3[id]} @${name}${id==='ajie'?'（需求提出方）':''}</button>`).join('')}
+    <small id="emptyQuery3" hidden>没有匹配项，按 Esc 取消</small></div>`:''}</li>`}
+  </ol></div>
+  ${s.edits.length&&s.owner!=='deleted'?`<details id="editLog3"><summary>变更记录 · ${s.edits.length}</summary>${s.edits.map(e=>escapeHtml(e)).join('<br>')}</details>`:''}`;
+}
+const owners3={ajie:'运营-阿杰',pending:'待立项评估',chenmo:'陈默 | Mentor (+1)',zhangsan:'研发-张三'};
+const ownerIcon3={ajie:'📢',pending:'📋',chenmo:'👨‍💼',zhangsan:'👨‍🔧'};
+function ownerName3(id){
+  return id==='me'?state.player.name:owners3[id];
+}
+function searchOwner3(){
+  const q=el2('personQuery3').value.replace(/[@＠\s]/g,'').toLowerCase();
+  const options=el2('ownerList3').querySelectorAll('button');
+  options.forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q));
+  el2('emptyQuery3').hidden=Array.from(options).some(b=>!b.hidden);
+}
+function toggleOwner3(open,query=''){
+  const list=el2('ownerList3');
+  if(!list||!active3(3))return;
+  if(!open&&list.hidden)return;
+  list.hidden=!open;
+  el2('owner3')?.setAttribute('aria-expanded',String(open));
+  if(open){
+    const input=el2('personQuery3');
+    input.value=query;
+    searchOwner3();
+    list.scrollIntoView({block:'nearest'});
+    input.focus({preventScroll:true});
+    input.select();
+  }
+}
+function ownerKey3(event){
+  if(event.isComposing||!active3(3))return;
+  if(event.target.id==='personQuery3'){
+    if(event.key==='Enter'){
+      event.preventDefault();
+      el2('ownerList3').querySelector('button:not([hidden])')?.click();
+    }
+    return;
+  }
+  if(event.key==='@'||event.key==='＠'||(event.target.id==='owner3'&&event.key==='Enter')){
+    event.preventDefault();
+    toggleOwner3(true);
+  }
+}
+function saveMinutes3(event){
+  if(!active3(3)||event.isComposing)return;
+  const s=state.stage3, node=event.target;
+  if(node.dataset.field){
+    s.draft[node.dataset.field]=node.innerText;
+    return;
+  }
+  if(node.id!=='taskLine3')return;
+  const line=node.innerText.replace(/[\u200B\uFEFF]/g,'').trim();
+  if(!line||/^(?:[—\-\s]*负责人[：:]\s*|[@＠])/.test(line)&&event.inputType?.startsWith('delete')&&!line.includes('调研')){
+    editTask3('deleted');
+    return;
+  }
+  const mention='@'+ownerName3(s.owner);
+  const pos=line.indexOf(mention);
+  if(pos>=0&&el2('owner3')?.textContent===mention&&!['@','＠'].includes(event.data)){
+    s.taskPrefix=line.slice(0,pos);
+    s.taskSuffix=line.slice(pos+mention.length);
+    return;
+  }
+  const typed=line.match(/[@＠]([^@＠（\n]*)/);
+  const query=event.inputType?.startsWith('delete')||event.data==='@'?'':typed?.[1]?.trim()||'';
+  renderDocDrawer();
+  toggleOwner3(true,query);
+}
+document.addEventListener('click',event=>{
+  if(!event.target.closest('#owner3,#ownerList3'))toggleOwner3(false);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&el2('ownerList3')&&!el2('ownerList3').hidden){
+    toggleOwner3(false);
+    el2('taskLine3').focus();
+  }
+});
+function editTask3(id){
+  if(!active3(3)||state.activeDocId!==minutes3||!state.docDrawerOpen)return;
+  const s=state.stage3;
+  if(s.owner==='deleted'||(id!=='deleted'&&!Object.hasOwn(owners3,id)))return;
+  if(s.owner===id)return toggleOwner3(false);
+  setClock(3,4,'17:52');
+  const action=id==='deleted'?'删除了“下个月商业化开屏联动方案调研”':
+    '将负责人从 @'+ownerName3(s.owner)+' 改为 @'+ownerName3(id);
+  s.edits.push(getShortTime()+' '+state.player.name+' '+action);
+  s.owner=id;
+  renderDocDrawer();
+  el2('tasks3').scrollIntoView({block:'nearest'});
+  if(id==='deleted')return fail3('minutes_delete_trap');
+  showToast(id==='ajie'?'✅ 已将负责人变更回需求提出方 @运营-阿杰（无删除留痕）':
+    id==='pending'?'✅ 已将负责人调整为 @待立项评估':'已更新负责人为 @'+ownerName3(id));
+}
+function finishStage3Weekend(){
+  if(!active3(3))return;
+  const owner=state.stage3.owner;
+  if(owner==='deleted')return;
+  if(owner==='me')return fail3('minutes_trap');
+  if(!['ajie','pending'].includes(owner))return fail3('minutes_blame_trap');
+  clearStage3Timers();
+  state.phase='stage3_cleared';
+  renderDocDrawer();
+  openChat('project_group');
+  pushMessage('project_group',state.player.name,state.player.avatar,'「功德+1」彩蛋定稿包已同步，周末愉快！',{isMe:true});
+  setClock(3,4,'18:00');
+  el2('stageHeaderPill').textContent='第 3 关已通关 · 周末愉快';
+  updateProgressLabel();
+  later3(650,()=>el2('thirdClear').classList.remove('hidden'));
+}
+function fail3(reason,callAction="timeout"){
+  if(!active3({meeting_trap:1,status_trap:2,minutes_trap:3,minutes_delete_trap:3,minutes_blame_trap:3}[reason]))return;
+  clearStage3Timers();
+  state.failPending=true;
+  state.stage3.lastFailReason=reason;
+  document.querySelector('.workspace').inert=true;
+  el2('clockAdvanceBtn').parentElement.inert=true;
+  closePlusMenu();
+  ['settingsModal','profileModal','searchModal'].forEach(closeModal);
+  closeDocDrawer();
+  el2('convSearchInput').value='';
+  setConvFilter('all');
+  openChat(reason.startsWith('minutes_')?'project_group':'ajie');
+  renderTopClock();
+  const rewind=(title,detail)=>triggerRedlineRewind(title,detail,()=>startStage3(true,reason));
+  if(reason==='status_trap'){
+    const status=state.player.statusEmoji+' '+state.player.statusText;
+    if(callAction==='hangup'){
+      speak2('ajie','？你挂我电话干嘛，我看你飞书明明显示【'+status+'】啊，我直接拉你进群语音对一下！','ajie');
+    }else if(callAction==='accept'){
+      speak2('ajie','喂，'+state.player.name+'，趁大家都散会了咱俩正好把下个月商业化开屏联动的排期和原型对一下……','ajie');
+    }else{
+      showToast('你的状态为【'+status+'】，已自动接通临时沟通会…');
+    }
+    later3(1450,()=>setClock(3,4,'21:30'));
+    later3(2500,()=>rewind('散会后在线被私聊堵死','临时语音会一直开到 21:30，研发还在等定稿包。'));
+    return;
+  }
+  const meeting=reason==='meeting_trap';
+  if(reason==='minutes_delete_trap'){
+    const warning='⚠️ 飞书云文档留痕提醒：'+state.player.name+' 刚刚删除了《评审会纪要》第 3 条待办，该修改已同步写入【文档历史编辑记录】并通知所有参会人！';
+    const banner=el2('notice3');
+    banner.className='warning';
+    banner.textContent=warning;
+    banner.hidden=false;
+    openChat('doc_assistant');
+    speak2('doc_assistant',warning,'doc_assistant');
+    later3(1000,()=>{
+      const caught='@'+state.player.name+' ？？我刚收到飞书文档修改通知，你把纪要里那条商业化调研待办直接删了？历史编辑记录里全写着呢！';
+      openChat('project_group');
+      speak2('ajie',caught,'project_group',{type:'history3',title:DOCS_META[minutes3].title,meta:state.stage3.edits.at(-1)});
+      later3(1200,()=>{
+        banner.textContent+='\n📢 运营-阿杰　'+caught;
+        openChat('chenmo');
+        const msg='怎么直接把评审纪要里的内容删了？私自删改公共纪要会留操作记录的，这种事千万不能直接删！';
+        speak2('chenmo',msg,'chenmo');
+        later3(5000,()=>rewind('直接删除纪要待办，历史编辑记录曝光',msg));
+      });
+    });
+    return;
+  }
+  const blamed=reason==='minutes_blame_trap';
+  el2('ttTitle').textContent=meeting?'“就 5 分钟，很快的！”':'周末结束 → 下周一 10:00';
+  el2('ttSub').textContent=meeting?'阿杰又拉了 3 位商业化运营加入会议…':'你有一条新的群聊提及';
+  el2('timeTransition').classList.remove('hidden');
+  if(meeting){
+    ['17:12','17:48','18:30','19:20','20:15','21:40','22:30'].forEach((time,i)=>later3(250+i*300,()=>setClock(3,4,time)));
+    later3(2500,()=>rewind('评审会提前散会未及时离开','阿杰连拉 3 个商业化运营硬塞开屏需求，主线方案改得面目全非。18:00 没给研发发出定稿包，会议一直开到 22:30。'));
+  }else{
+    setClock(3,4,'18:00',{silentMilestone:true});
+    later3(2000,()=>{
+      closeModal('timeTransition');
+      setClock(4,0,'10:00',{silentMilestone:true});
+      openChat('project_group');
+      const tag='@'+state.player.name+' ';
+      if(blamed){
+        const who=state.stage3.owner;
+        const msg=who==='chenmo'?'你跟我确认过吗？怎么把开屏调研派给我了？现在来会议室解释一下。':'我周三要交彩蛋动效，怎么又成了商业化调研的负责人？你派活之前问过我吗？';
+        openChat(who);
+        speak2(who,msg,who);
+        later3(5000,()=>rewind('未经确认就把待办转给同事',msg));
+        return;
+      }
+      speak2('ajie',tag+'谢谢上周五会议纪要里主动认领「商业化开屏联动方案调研」，今天下班前给初稿哈！');
+      later3(1200,()=>{
+        openChat('chenmo');
+        const title='未检查会后纪要，喜提幽灵背锅待办';
+        const msg='怎么私自接了商业化的活？主线彩蛋这周就要提测了！';
+        speak2('chenmo','？'+msg,'chenmo');
+        later3(5000,()=>rewind(title,msg));
+      });
+    });
+  }
+}
+
 // 显式挂载核心入口函数到全局 window，防止预览容器作用域隔离导致 ReferenceError
 window.setClock = setClock;
 window.activateAccount = activateAccount;
@@ -6208,6 +6783,148 @@ window.submitTask2Doc = submitTask2Doc;
 window.testAIConnection = testAIConnection;
 window.saveAISettings = saveAISettings;
 
+Object.assign(window,{
+  createFreshState,
+  getAudioCtx,
+  playDingDong,
+  playCallBeep,
+  timeToMinutes,
+  getSlotByTime,
+  getDynamicColleagueStatus,
+  getShortTime,
+  showMilestoneBanner,
+  setClock,
+  pushMessage,
+  openChat,
+  triggerRedlineRewind,
+  startVHSRewindPhase,
+  clearStageChatsAndReset,
+  initActivationUI,
+  pickAvatar,
+  pickGender,
+  activateAccount,
+  startPrologueFlow,
+  setPlayerStatus,
+  confirmOnboardingSign,
+  openEquipModal,
+  renderBadgeCustomizer,
+  selectBadgeTheme,
+  updateBadgeCustom,
+  buildBadgeHtml,
+  confirmClaimEquipment,
+  enterStage1FromPrologue,
+  startStage1,
+  openCallSimulator,
+  finishCallSimulation,
+  advanceOneWorkSlot,
+  doDeepInterview,
+  doHistoryCompare,
+  doComplianceCourse,
+  doWikiBrowse,
+  handleNeutralTimeAdvance,
+  triggerTuesdayMorningCheck,
+  checkTuesdayDeadlinePass,
+  triggerOverdueRewind,
+  submitCallSheet,
+  handleTask2Action,
+  submitTask2Early,
+  submitTask2NormalTrap,
+  advanceTask3Step,
+  showChenmoTypingThenSnap,
+  startStage1Task2,
+  toggleTask2Pain,
+  analyzeTask2Doc,
+  submitTask2Doc,
+  startStage1Task3,
+  draftTask3Base,
+  submitTask3OriginalTrap,
+  overtimeTask3Trap,
+  finalizeTask3Downgrade,
+  submitTask3Final,
+  showStage1ClearModal,
+  getStageTurnLimit,
+  getQuickRepliesForChat,
+  renderComposerAssist,
+  fillQuickReply,
+  normalizeOpenAIChatUrl,
+  fetchWithRetry,
+  callExternalAI,
+  evaluatePrologueChenmo,
+  evaluateStage1Chenmo,
+  evaluateStage1Linlin,
+  evaluateStage1Akai,
+  evaluateStage1Xiaomei,
+  handleSend,
+  getDocHtml,
+  openDocInDrawer,
+  closeDocDrawer,
+  toggleDocDrawer,
+  toggleDrawerWide,
+  renderDocDrawer,
+  initSignatureCanvas,
+  clearSigCanvas,
+  renderAll,
+  renderTopClock,
+  renderRailProfile,
+  updateProgressLabel,
+  renderNavBadges,
+  renderConvList,
+  renderChatHeader,
+  renderMessages,
+  scrollToBottom,
+  switchNav,
+  renderSubView,
+  toggleLikePost,
+  openProfileModal,
+  openSearchModal,
+  renderGlobalSearch,
+  openSettingsModal,
+  switchSettingsTab,
+  onProviderChange,
+  applyPreset,
+  saveAISettings,
+  testAIConnection,
+  debugJumpToStage1,
+  debugJumpToStage1Task2,
+  debugJumpToStage1Task3,
+  debugSetClock,
+  debugIncomingMessage,
+  debugTriggerRewind,
+  resetEntirePrologue,
+  setConvFilter,
+  closeModal,
+  togglePlusMenu,
+  closePlusMenu,
+  toggleComposerExpand,
+  insertText,
+  insertAt,
+  handleInputKey,
+  runTimeTransition,
+  showToast,
+  escapeHtml,
+  speak2,
+  startStage2,
+  investigate,
+  failSecond,
+  verdict2,
+  sendSecond,
+  secondDoc,
+  archiveSecond,
+  later3,
+  clearStage3Timers,
+  exitThird,
+  debugJumpToStage3,
+  startStage3,
+  countdown3,
+  stayStage3Meeting,
+  leaveStage3Meeting,
+  dodge3,
+  dismissMention3,
+  minutesHtml3,
+  saveMinutes3, searchOwner3, ownerKey3, answerCall3, ownerName3, toggleOwner3, editTask3,
+  finishStage3Weekend,
+  fail3
+});
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initActivationUI);
 } else {

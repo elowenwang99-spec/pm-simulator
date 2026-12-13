@@ -1,8 +1,8 @@
 # 产品经理模拟器
 
-[在线游玩](https://elowenwang99-spec.github.io/pm-simulator/) · [下载离线版](https://github.com/elowenwang99-spec/pm-simulator/releases/download/stage3-20261213/pm-simulator-stage3.zip)
+[在线游玩](https://elowenwang99-spec.github.io/pm-simulator/) · [下载离线版](https://github.com/elowenwang99-spec/pm-simulator/releases/download/stage4-20261213/pm-simulator-stage4.zip)
 
-当前版本包含序幕、第一关、第二关和第三关《提前散会快逃！与纪要里的“幽灵待办”》。第三关支持直接编辑会议纪要、输入 @ 变更负责人。
+当前版本包含序幕和四周完整试用期。第四关《风平浪静的上线日》中，你将跟进灰度上线、处理用户反馈与需求排期，自主准备转正答辩，并生成可分享的 SMTI 职场人格报告。
 
 解压后双击 index.html 即可游玩。无需构建或配置 API Key。可从设置中的「调试与章节直达」切换关卡。
 

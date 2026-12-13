@@ -1,9 +1,9 @@
 # 产品经理模拟器
 
-[在线游玩](https://elowenwang99-spec.github.io/pm-simulator/) · [下载离线版](https://github.com/elowenwang99-spec/pm-simulator/releases/download/stage2-20261213/pm-simulator-stage2.zip)
+[在线游玩](https://elowenwang99-spec.github.io/pm-simulator/) · [下载离线版](https://github.com/elowenwang99-spec/pm-simulator/releases/download/stage3-20261213/pm-simulator-stage3.zip)
 
-当前版本包含序幕、第一关和第二关《职场生存法则：摸清底牌再接招，向上留痕护自己》。
+当前版本包含序幕、第一关、第二关和第三关《提前散会快逃！与纪要里的“幽灵待办”》。第三关支持直接编辑会议纪要、输入 @ 变更负责人。
 
-解压后双击 HTML 即可游玩。无需构建或配置 API Key。可从设置中的「调试与章节直达」切换关卡。
+解压后双击 index.html 即可游玩。无需构建或配置 API Key。可从设置中的「调试与章节直达」切换关卡。
 
 GitHub Pages 从 main 分支根目录发布，游戏代码和样式均内嵌于 index.html。

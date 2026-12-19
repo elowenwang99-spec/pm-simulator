@@ -1484,19 +1484,71 @@
   .staff-logo { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:10px; background:var(--brand); vertical-align:middle; font-size:20px; }
   #activationOverlay h2 { font-size:18px; }
   #activationOverlay p,.staff-note,#staffNotice { color:var(--text-sub); font-size:12px; line-height:1.65; }
-  #staffWelcome,#staffLogin { width:min(436px,95vw); }
-  #staffWelcome .staff-row { font-size:13px; }
-  #staffWelcome .staff-logo { width:30px; height:30px; font-size:16px; margin-right:4px; }
-  #staffWelcome svg { display:block; width:100%; max-height:155px; margin:16px auto; border-radius:10px; background:linear-gradient(135deg,var(--brand-soft),var(--bg-subtle)); }
-  #staffWelcome h2 { font-size:22px; }
-  #staffWelcome p { margin:8px 0 19px; font-size:14px; text-wrap:balance; }
-  .staff-cta.btn { width:100%; height:40px; font-size:14px; }
+  /* 欢迎卡和后续操作提示都使用飞鼠的纸飞机标识。 */
+  #staffWelcome,#staffLogin { padding:0; width:min(432px,94vw); }
+  #staffSky { background:linear-gradient(175deg,#e2efff,#f0f7ff 63%,var(--bg-card)); }
+  #staffSky .staff-row { padding:16px 21px 0 24px; color:#2756ad; font-size:14px; }
+  #staffSky strong,.guide-brand { display:flex; align-items:center; gap:7px; }
+  .guide-plane { width:22px; height:22px; flex:none; }
+  #staffSky button { padding:6px 11px; background:#ffffffbf; border:1px solid #fff; border-radius:8px; font-size:12px; color:#405d8e; }
+  #staffSky button:hover { color:var(--brand); background:white; }
+  #staffSky .tourArt { display:block; width:100%; max-height:32dvh; }
+  .staff-intro { padding:6px 27px 26px; }
+  #staffWelcome h2,#staffLogin h2 { font-size:24px; letter-spacing:.5px; }
+  #staffWelcome p { color:#4a5b79; margin:9px 0 21px; font-size:15px; line-height:1.75; }
+  #staffLogin #staffSky .tourArt { max-height:min(108px,18dvh); }
+  #staffLogin .staff-intro { padding:0 22px 18px; }
+  #staffLogin #staffLoginCard { margin-block:10px; }
+  .staff-cta.btn { width:100%; height:44px; font-size:15px; }
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes guideIn { from { opacity:0; transform:translateY(6px); } }
+    #staffWelcome,#staffLogin,.guide-card { animation:guideIn .22s ease-out; }
+  }
   #staffForm { padding:0; width:min(864px,96vw); max-height:94vh; max-height:94dvh; overscroll-behavior:contain; }
   #staffForm header,#staffForm footer { padding:16px 22px; background:var(--bg-card); }
   #staffForm header { border-bottom:1px solid var(--border); }
   #staffForm footer { border-top:1px solid var(--border); position:sticky; bottom:0; z-index:2; }
   #staffForm { scroll-padding-bottom:86px; }
-  #staffHelp { border:1px solid var(--border); border-radius:50%; width:27px; height:27px; flex:none; color:var(--text-sub); background:var(--bg-card); cursor:pointer; }
+  #staffHelp { white-space:nowrap; flex:none; color:var(--brand); background:var(--brand-soft); border-color:transparent; }
+  .guide-card { position:relative; display:flex; align-items:center; gap:12px; padding:14px; color:#173c77;
+    background:linear-gradient(108deg,#e7f1ff,#f4f8ff); border:1px solid #c9ddff; border-radius:12px; }
+  #staffWorkGuide[hidden],#staffResume[hidden] { display:none!important; }
+  .guide-copy { min-width:0; flex:1; }
+  .guide-brand { font-size:12px; font-weight:600; color:#245ac5; }
+  .guide-brand small { color:#4266a2!important; font-weight:500!important; font-variant-numeric:tabular-nums; }
+  .guide-track { display:flex; gap:3px; }
+  .guide-track i { width:12px; height:4px; background:#ccdcfa; border-radius:8px; }
+  .guide-track i.done { background:var(--brand); }
+  .guide-title { display:block; font-size:15px; line-height:1.5; margin-top:5px; color:#142f5a; }
+  .guide-description { font-size:12.5px; line-height:1.55; display:block; color:#435c81; margin-top:2px; }
+  .guide-skip { background:none; border:0; font-size:12px; color:#58749d; cursor:pointer; padding:5px 7px; margin:-5px -7px -5px auto; }
+  .guide-skip:hover { color:var(--brand); text-decoration:underline; }
+  .guide-card .guide-action { white-space:nowrap; font-size:12.5px; min-height:32px; padding:6px 12px; }
+  .guide-card .guide-action:disabled { opacity:.7; }
+  #staffFormGuide { grid-column:2; align-self:start; background:var(--bg-list); border-left:1px solid var(--border); padding:18px 18px 0; }
+  #staffFormGuide .guide-card { display:block; }
+  #staffFormGuide .guide-action { margin-top:9px; }
+  #staffFormGuide .guide-description { font-size:13px; line-height:1.65; }
+  #staffFormGuide .guide-brand { gap:6px; }
+  #staffFormGuide .guide-plane { width:19px; height:19px; }
+  .staff-info { grid-area:1/1/3/2; }
+  #staffFormGuide:not([hidden]) ~ .staff-preview { padding:14px 18px 12px; }
+  #staffFormGuide:not([hidden]) ~ .staff-preview .e-badge { margin:8px auto 10px; box-shadow:0 3px 12px #19396414; }
+  #staffFormGuide:not([hidden]) ~ .staff-preview .staff-verify { display:none!important; }
+  #staffFormGuide:not([hidden]) ~ .staff-preview #staffStory { margin-top:12px; padding:10px; line-height:1.5; }
+  #staffFormGuide:not([hidden]) ~ .staff-preview #staffStory strong { margin-bottom:2px; }
+  #staffWorkGuide { flex:none; margin:12px 18px 0; }
+  #staffWorkGuide .guide-card { padding:12px 15px; }
+  #staffWorkGuide .guide-title { font-size:14px; margin-top:3px; }
+  #staffWorkGuide .guide-skip { margin-left:3px; }
+  #staffResume { font-size:12px; color:var(--brand); white-space:nowrap; }
+  #statusBtnGrid.highlight-guide button:nth-child(2) { color:#245ac5; background:var(--brand-soft); border-color:var(--brand); box-shadow:0 0 0 3px #3370ff20; }
+  #staffDialog .e-badge { line-height:1.4; box-shadow:0 4px 12px #19396415; }
+  #staffDialog .staff-verify { display:none!important; }
+  #staffSigns button:focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
+  .staff-grid { grid-template-rows:auto 1fr; }
+  .staff-preview { grid-column:2; }
+  #staffFormGuide[hidden] ~ .staff-preview { grid-row:1/3; }
   #staffSubmit { min-height:39px; min-width:180px; font-size:13px; }
   #staffForm .form-label { margin-bottom:5px; }
   #staffForm small { font-weight:400; color:var(--text-muted); font-size:11px; }
@@ -1552,7 +1604,7 @@
   @media(max-width:760px) {
     #activationOverlay { padding:7px; }
     #staffForm { width:100%; max-height:97dvh; }
-    #staffForm header,#staffForm footer { padding:11px 14px; }
+    #staffForm header,#staffForm footer { padding:8px 14px; }
     #activationOverlay h2 { font-size:16px; }
     #staffForm .staff-logo { width:32px; height:32px; font-size:16px; flex:none; }
     #staffForm .staff-identity p { font-size:11px; }
@@ -1560,21 +1612,66 @@
     .staff-grid { display:flex; flex-direction:column-reverse; }
     .staff-preview { padding:13px 16px; border:0; border-bottom:1px solid var(--border); }
     .staff-preview .e-badge { margin:0 auto 12px; max-width:350px; box-shadow:0 3px 10px #10214e0e; }
-    .staff-preview .e-badge-top,.staff-preview .e-badge-body { padding:9px 13px; }
+    .staff-preview .e-badge-top,.staff-preview .e-badge-body { padding:7px 13px; }
+    #staffFormGuide:not([hidden]) ~ .staff-preview .e-badge { margin:3px auto 6px; }
     .staff-preview>.form-label,.staff-preview .e-badge .staff-verify,#staffStory { display:none !important; }
     .staff-palette { max-width:340px; margin:auto; }
-    .staff-info { gap:11px; padding:13px 14px; }
+    .staff-info { gap:8px; padding:9px 14px; }
+    #staffForm .form-label { margin-bottom:3px; }
+    #staffForm .avatar-grid { margin-top:5px; }
     #staffForm .avatar-opt { font-size:17px; }
     #staffForm .avatar-grid { gap:4px; }
-    #staffForm footer { display:block; padding-bottom:max(10px,env(safe-area-inset-bottom)); }
+    #staffForm footer { display:block; padding-bottom:max(8px,env(safe-area-inset-bottom)); }
     #staffNotice { display:block; margin-bottom:5px; font-size:11px; text-align:center; }
     #staffSubmit { width:100%; }
     #staffForm .staff-info .form-input,#staffForm .staff-info .form-select { font-size:14px; padding-inline:6px; }
     #staffForm label small { font-size:10px; }
     #staffSigns button { font-size:11.5px; }
-    #staffWelcome { padding:18px; }
-    #staffWelcome h2 { font-size:20px; }
-    #staffWelcome svg { max-height:28dvh; }
+    #staffSky .staff-row { padding:13px 16px 0 18px; }
+    #staffSky .tourArt { max-height:27dvh; }
+    #staffWelcome h2,#staffLogin h2 { font-size:21px; }
+    #staffWelcome p { font-size:14px; margin-bottom:16px; }
+    .staff-intro { padding:4px 20px 20px; }
+    #staffForm .staff-identity { gap:6px; }
+    #staffForm .staff-identity p { display:none; }
+    #staffForm .staff-tools .btn { font-size:12px; padding:6px; }
+    #staffForm { scroll-padding-top:108px; scroll-padding-bottom:96px; }
+    #staffFormGuide { order:1; align-self:stretch; position:sticky; top:0; z-index:2; padding:8px 12px 0; border:0; }
+    #staffFormGuide .guide-card { display:flex; padding:7px 11px; gap:6px; }
+    #staffFormGuide .guide-action { margin:0; }
+    #staffFormGuide .guide-description { min-height:0; font-size:12px; }
+    #staffFormGuide:not([hidden]) ~ .staff-preview { padding:7px 14px; }
+    #staffWorkGuide { margin:7px 9px 0; }
+    #staffWorkGuide .guide-card { padding:9px 11px; gap:6px; }
+    .guide-card .guide-title { font-size:14px; margin-top:3px; }
+    .guide-card .guide-action { padding:5px 8px; font-size:12px; }
+    .guide-brand .guide-plane { width:16px; height:16px; }
+    .guide-brand .guide-track { display:none; }
+    .guide-brand .guide-skip,#staffWorkGuide .guide-brand .guide-skip { margin-left:auto; }
+    #staffWorkGuide .guide-description { display:none; }
+    #staffFormGuide .guide-brand small { display:inline; }
+    .chat-header:has(#staffResume:not([hidden])) #chatHeaderAvatar { display:none; }
+    #staffForm .staff-info .form-input,#staffForm .staff-info .form-select { height:34px; }
+    @media(max-height:820px) {
+      #staffForm footer { position:static; }
+      #staffForm { scroll-padding-bottom:12px; }
+    }
+  }
+  @media(max-width:380px) {
+    #staffForm .staff-logo,.guide-card .guide-track { display:none; }
+    #staffForm header { gap:4px; padding-inline:10px; }
+    #staffForm #staffFormTitle { font-size:15px; }
+    #staffFormGuide .guide-card { padding:8px; }
+    #staffForm .staff-tools { gap:4px; }
+    #staffForm .staff-tools .btn { padding:5px; }
+  }
+  @media(max-height:540px){
+    #staffSky .tourArt { max-height:22dvh; }
+    #staffFormGuide,#staffForm footer { position:static; }
+    #staffForm { scroll-padding:6px; }
+    #staffWorkGuide .guide-description { display:none; }
+    #staffWorkGuide .guide-card { padding-block:6px; }
+    #staffWorkGuide .guide-title { font-size:12px; }
   }
   @media(max-width:850px) {
     .app-shell { width:100vw; height:100dvh; border-radius:0; }
@@ -1635,9 +1732,20 @@
 <!-- 新员工注册与原生飞鼠共用一份角色资料 -->
 <div id="activationOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="staffTitle">
   <section id="staffWelcome" class="modal-card">
-    <div class="staff-row"><strong><span class="staff-logo">🐿️</span> 心脏跳动 · 飞鼠</strong>
-      <button class="tool-btn" onclick="staff.begin()">跳过</button>
-    </div>
+    <div id="staffSky">
+      <div class="staff-row">
+        <strong>
+          <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true">
+            <g id="guideMark">
+              <path d="M2 6 30 4 14 16 2 9Q0 7 2 6" fill="#18c9c3"/>
+              <path d="M14 16 30 4 21 28Q20 30 18 27L14 19 5 23 9 15Z" fill="#3370ff"/>
+              <path d="M5 23 14 16 30 4 9 15Z" fill="#1c44bd"/>
+            </g>
+          </svg>
+          新员工指引
+        </strong>
+        <button type="button" class="tool-btn" id="staffSkyAction" onclick="staff.skyAction()">跳过指引</button>
+      </div>
     <svg class="tourArt" viewBox="0 0 420 172" fill="none" aria-hidden="true">
 <defs>
 <linearGradient id="tourBlue" x1=".3" y1="0" x2=".66" y2="1"><stop stop-color="#7dc6ff"/><stop offset=".5" stop-color="#528bff"/><stop offset="1" stop-color="#2953ec"/></linearGradient>
@@ -1673,9 +1781,12 @@
 <g transform="translate(268 3) rotate(7) scale(1.34)">
 <path d="M2 11Q1 9 4 8L37 3 17 20Z" fill="#1ed0bc"/><path d="M8 31 13 17 37 3 19 25Z" fill="#10a6ff"/><path d="M8 31 17 22 22 26Z" fill="#243fbd"/><path d="M16 21 37 3 26 36Q25 39 23 36Z" fill="#3368ff"/></g>
 </svg>
-    <h2 id="staffTitle">欢迎来到飞鼠</h2>
-    <p>今天是你入职心脏跳动的第一天。作为产品经理，你将和团队一起设计一只住在聊天框里的小精灵。</p>
-    <button class="btn primary staff-cta" id="staffStart" onclick="staff.begin()">开始注册 →</button>
+    </div>
+    <div class="staff-intro">
+      <h2 id="staffTitle" tabindex="-1" style="outline:none">欢迎来到飞鼠</h2>
+      <p>今天是你入职心脏跳动的第一天。作为产品经理，你将和团队一起设计一只住在聊天框里的小精灵。</p>
+      <button class="btn primary staff-cta" id="staffStart" onclick="staff.begin()">开始注册 →</button>
+    </div>
   </section>
   <form id="staffForm" class="modal-card" hidden onsubmit="event.preventDefault();activateAccount()" autocomplete="off">
     <header class="staff-row">
@@ -1683,7 +1794,7 @@
         <div><h2 id="staffFormTitle">注册飞鼠账号</h2><p>抖乐 · 心跳搭子工作组 · 产品经理</p></div>
       </div>
       <div class="staff-tools">
-        <button type="button" id="staffHelp" aria-label="新员工指引" title="新员工指引" onclick="staff.help()">?</button>
+        <button type="button" id="staffHelp" class="btn" onclick="staff.welcome()">重看指引</button>
         <button type="button" id="staffRoll" class="btn" onclick="staff.roll()">⤨ 随机资料</button>
       </div>
     </header>
@@ -1715,6 +1826,7 @@
           <input class="form-input" id="staffSignature" maxlength="30" placeholder="自定义签名，最多 30 字">
         </div>
       </section>
+      <div id="staffFormGuide" hidden></div>
       <aside class="staff-preview">
         <div class="form-label">我的电子工牌 <span class="mode-pill">实时预览</span></div>
         <div class="e-badge" id="staffCard"></div>
@@ -1728,9 +1840,13 @@
     </footer>
   </form>
   <section class="modal-card" id="staffLogin" hidden>
-    <h2 id="staffLoginTitle">登录飞鼠</h2><div class="e-badge" id="staffLoginCard"></div>
-    <p id="staffLoginHint"></p><button class="btn primary staff-cta" onclick="staff.login()">使用此账号登录</button>
-    <button class="tool-btn" onclick="staff.restart()">注册新账号</button>
+    <div class="staff-intro">
+      <h2 id="staffLoginTitle">欢迎回到飞鼠</h2>
+      <div class="e-badge" id="staffLoginCard"></div>
+      <p id="staffLoginHint"></p>
+      <button class="btn primary staff-cta" onclick="staff.login()">使用此账号登录</button>
+      <button class="tool-btn" id="staffRestart" onclick="staff.restart()">注册新账号</button>
+    </div>
   </section>
 </div>
 <input type="file" hidden id="staffFile" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp">
@@ -1876,10 +1992,12 @@
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
+            <button class="tool-btn" id="staffResume" hidden onclick="staff.resume()">新员工指引</button>
             <button class="tool-btn" id="drawerToggleBtn" onclick="toggleDocDrawer()">📄 云文档</button>
           </div>
         </div>
 
+        <div id="staffWorkGuide" hidden></div>
         <div id="meetingBar4" hidden>🎙️ 「心跳搭子」新人转正答辩会进行中</div><div class="msg-stream" id="msgStream"></div>
 
         <!-- 不锁框自由打字输入框 + 限轮提醒 + 动态快捷辅助按钮 -->
@@ -3103,8 +3221,9 @@ const storageKey='pm.staff.v2:'+location.pathname;
 const sample=arr=>arr[Math.floor(Math.random()*arr.length)];
 const initial=()=>({realName:sample(names),name:'',gender:'保密',age:'22',degree:'本科',major:'人文社科',experience:'产品实习',avatar:'🦊',badgeTheme:'blue',badgeMotto:'',empNo:'HB-'+(260000+Math.floor(Math.random()*10000))});
 let info=initial(),photo='',registered=false,inSession=false,storageWarning=false;
+let guideSkipped=false,basicsEdited=false,hasDraft=false;
 function save(){
-  try{sessionStorage.setItem(storageKey,JSON.stringify({info,photo,registered}))}
+  try{sessionStorage.setItem(storageKey,JSON.stringify({info,photo,registered,guideSkipped,basicsEdited}))}
   catch{if(!storageWarning){storageWarning=true;$('staffNotice').textContent='浏览器存储不可用，请在本页继续体验。'}}
 }
 function read(){
@@ -3118,6 +3237,8 @@ function read(){
     for(const key of Object.keys(info))info[key]=v[key];
     if(typeof saved.photo==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(saved.photo))photo=saved.photo;
     registered=!!saved.registered;
+    guideSkipped=saved.guideSkipped===true;
+    basicsEdited=saved.basicsEdited===true;
     return true;
   }catch{return false}
 }
@@ -3139,13 +3260,14 @@ function display(){
     b.classList.toggle('selected',match);b.setAttribute('aria-pressed',String(match));
   });
   if(!storageWarning){$('staffNotice').classList.remove('error');$('staffNotice').textContent='使用虚拟资料即可，照片仅在本机处理。'}
+  formGuide();
   save();
 }
 function fill(){
   for(const [key,id] of Object.entries(fields))$(id).value=info[key];
   facePreview();display();
 }
-function pick(i){info.avatar=AVATAR_OPTIONS[i];photo='';facePreview();display()}
+function pick(i){basicsEdited=true;info.avatar=AVATAR_OPTIONS[i];photo='';facePreview();display()}
 function theme(i){info.badgeTheme=BADGE_THEMES[i].id;display()}
 function sign(i){info.badgeMotto=signs[i];$('staffSignature').value=info.badgeMotto;display()}
 function roll(){
@@ -3165,7 +3287,7 @@ function screen(id){
 }
 function begin(){
   if(registered)return showLogin();
-  screen('staffForm');fill();
+  hasDraft=true;screen('staffForm');fill();
 }
 function init(){
   for(const [k,items] of Object.entries(options)){
@@ -3180,16 +3302,26 @@ function init(){
     }else select.replaceChildren(...items.map(v=>new Option(k==='age'?v+' 岁':v,v)));
   }
   $('staffSigns').innerHTML=signs.slice(0,4).map((t,i)=>`<button type="button" class="btn" onclick="staff.sign(${i})">${t}</button>`).join('');
-  for(const [k,id] of Object.entries(fields))$(id).oninput=e=>{info[k]=e.target.value;display()};
-  const restored=read();
+  for(const [k,id] of Object.entries(fields)){
+    $(id).oninput=e=>{
+      info[k]=e.target.value;
+      if(k!=='badgeMotto')basicsEdited=true;
+      display();
+    };
+  }
+  $('staffSignature').addEventListener('focus',()=>{basicsEdited=true;formGuide()});
+  $('staffTitle').addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}
+  });
+  hasDraft=read();
   if(registered)showLogin();
-  else if(restored)begin();
-  else screen('staffWelcome');
+  else if(guideSkipped)begin();
+  else welcome();
 }
 function enter(){
   document.querySelector('.app-shell').inert=false;
   closeModal('activationOverlay');
-  if(inSession)return;
+  if(inSession){workGuide();return}
   Object.assign(state.player,info);
   inSession=true;state.activated=true;startPrologueFlow();
 }
@@ -3206,6 +3338,8 @@ function activate(){
   registered=true;save();enter();
 }
 function showLogin(){
+  $('staffLogin').prepend($('staffSky'));
+  $('staffSkyAction').textContent='重看指引';
   screen('staffLogin');
   $('staffLoginCard').innerHTML=buildBadgeHtml(inSession?state.player:info);
   $('staffLoginHint').textContent=inSession?'登录后回到当前入职进度。':'已保留本标签页的角色资料。重新加载游戏后，从序幕开始。';
@@ -3254,11 +3388,132 @@ function profile(){
   $('staffSignEdit').hidden=state.phase!=='prologue';
   $('staffLogout').hidden=state.phase!=='prologue';
 }
-function help(){
-  show('新员工指引','<p>选个头像，填好姓名，再给工牌选一句签名。花名可以留空，同事会直接叫你的名字。</p><br><p>想快点入职？点「随机资料」试试。注册后去消息里找飞鼠小助手。</p><br><p class="staff-note">这是游戏内的模拟账号，无需真实身份。头像只在本机处理。</p>',
-    '<button class="btn" onclick="staff.welcome()">重看欢迎页</button><button class="btn primary" onclick="staff.close()">继续注册</button>');
+// 引导卡只读表单和序幕进度，操作沿用原有按钮与剧情函数。
+const formSteps=[
+  ['同事怎么称呼你？','选个头像，填好姓名。花名选填。','去选签名'],
+  ['给工牌留一句话','选一句喜欢的签名，或自己写一句。','自己写'],
+  ['看看你的第一张工牌','确认头像、签名和配色，就能入职了。','预览工牌']
+];
+const workSteps=[
+  ['工牌已生成，来打个卡','查看个人名片，把工作状态切换为「新人入职中」。','查看工牌'],
+  ['签署《新人入职须知》','读完文档，在末尾手写签名并确认签署。','打开须知'],
+  ['领取你的办公电脑','核对工牌和设备信息，确认领取后会自动写入日历。','领取电脑'],
+  ['给带教陈默回条消息','想先了解项目，还是问问第一周的安排？发条消息和他聊聊。','去回复']
+];
+function guideCard(id,steps,index,waiting=false){
+  const box=$(id);
+  box.hidden=guideSkipped;
+  if(guideSkipped)return;
+  const key=index+(waiting?'-pending':'');
+  if(box.dataset.step===key)return;
+  box.dataset.step=key;
+  const [title,desc,action]=steps[index];
+  const track=steps.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('');
+  const registration=id==='staffFormGuide';
+  box.innerHTML=`<div class="guide-card">
+    <div class="guide-copy">
+      <div class="guide-brand">
+        <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true"><use href="#guideMark"/></svg>
+        新员工指引 <small>${index+1} / ${steps.length}</small>
+        <span class="guide-track" aria-hidden="true">${track}</span>
+        <button type="button" class="guide-skip" aria-label="跳过新员工指引" onclick="staff.skip()">跳过</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <strong class="guide-title">${waiting?'电脑已领取，等陈默上线':title}</strong>
+        <span class="guide-description">${waiting?'带教陈默马上会给你发消息。':desc}</span>
+      </div>
+    </div>
+    <button type="button" class="btn primary guide-action" ${waiting?'disabled':''}
+      onclick="staff.${registration?'formAction':'workAction'}()">${waiting?'等待中':action+' →'}</button>
+  </div>`;
 }
-function welcome(){close();screen('staffWelcome')}
+function formStep(){
+  if(!info.realName.trim())return 0;
+  if(info.badgeMotto.trim())return 2;
+  return basicsEdited||photo||info.name.trim()?1:0;
+}
+function formGuide(){
+  $('staffHelp').textContent=guideSkipped?'新员工指引':'重看指引';
+  guideCard('staffFormGuide',formSteps,formStep());
+  if(!guideSkipped&&formStep()===0){
+    $('staffFormGuide').querySelector('.guide-action').textContent=info.realName.trim()?'去选签名 →':'填写姓名 →';
+  }
+}
+function formAction(){
+  if(!info.realName.trim()){
+    $('staffName').focus();
+    return;
+  }
+  if(formStep()===1){
+    $('staffSignature').focus({preventScroll:true});
+    $('staffSignature').scrollIntoView({block:'center'});
+    return;
+  }
+  if(formStep()===0){
+    basicsEdited=true;
+    formGuide();
+    const first=$('staffSigns').querySelector('button');
+    first.focus({preventScroll:true});
+    $('staffSigns').scrollIntoView({block:'center'});
+    return;
+  }
+  show('我的电子工牌',`<div class="e-badge">${buildBadgeHtml({...info,name:info.name.trim()||info.realName.trim()})}</div>`,
+    '<button class="btn" onclick="staff.close()">继续编辑</button><button class="btn primary" onclick="staff.confirmPreview()">注册并进入飞鼠 →</button>');
+}
+function confirmPreview(){
+  close();
+  $('staffForm').requestSubmit();
+}
+function workStep(){
+  const p=state.prologue;
+  if(!p.step1StatusDone)return 0;
+  if(!p.step2DocSigned)return 1;
+  if(!p.step3EquipClaimed)return 2;
+  return 3;
+}
+function workGuide(){
+  const active=state.activated&&state.phase==='prologue'&&!state.prologue.completed;
+  $('staffResume').hidden=!active||!guideSkipped;
+  $('statusBtnGrid').classList.toggle('highlight-guide',active&&!guideSkipped&&!state.prologue.step1StatusDone);
+  if(!active){$('staffWorkGuide').hidden=true;return}
+  const i=workStep();
+  guideCard('staffWorkGuide',workSteps,i,i===3&&!state.prologue.step4MentorWelcomed);
+}
+function workAction(){
+  if(state.phase!=='prologue'||state.prologue.completed)return;
+  switch(workStep()){
+    case 0: openProfileModal();break;
+    case 1: openDocInDrawer('onboarding_guide');break;
+    case 2: closeDocDrawer();openEquipModal();break;
+    case 3:
+      if(!state.prologue.step4MentorWelcomed)return;
+      closeDocDrawer();openChat('chenmo');$('chatInput').focus();
+      break;
+  }
+}
+function skip(){
+  guideSkipped=true;
+  save();
+  if($('activationOverlay').classList.contains('hidden'))return workGuide();
+  if(!$('staffWelcome').hidden)return begin();
+  formGuide();
+}
+function resume(){
+  guideSkipped=false;save();workGuide();
+}
+function welcome(){
+  guideSkipped=false;
+  if(hasDraft||registered)save();
+  $('staffWelcome').prepend($('staffSky'));
+  $('staffSkyAction').textContent='跳过指引';
+  $('staffStart').textContent=registered?'返回登录 →':hasDraft?'继续注册 →':'开始注册 →';
+  screen('staffWelcome');
+  $('staffTitle').focus({preventScroll:true});
+}
+function skyAction(){
+  if(!$('staffLogin').hidden)welcome();
+  else skip();
+}
 function mail(){
   delete document.querySelector('.workspace').dataset.panel;
   show('收件箱 · 欢迎加入心脏跳动',`<p class="staff-note">行政小乔 · 入职日 14:00</p><br><p>${escapeHtml(state.player.name)}，欢迎加入抖乐「心跳搭子」工作组。你的工牌已生效，工号是 ${escapeHtml(state.player.empNo)}。</p><br><p>接下来四周，你将和带教陈默一起优化双人合养小精灵的互动体验。今天先跟着飞鼠小助手完成入职打卡吧。</p>`,
@@ -3409,7 +3664,7 @@ function resign(){
   info.badgeMotto=state.player.badgeMotto=value;save();
   greet();openChat(state.hi.id);
 }
-return {init,help,welcome,begin,activate,avatar,roll,pick,sign,theme,upload:pickPhoto,usePhoto,removePhoto,login:enter,logout,restart,panel,profile,mail,close,greet,reply,choices,earlyReply,detail,editSignature,resign,choose:i=>$('staffCustom').value=signs[i]};
+return {init,skyAction,welcome,skip,resume,formAction,confirmPreview,workGuide,workAction,begin,activate,avatar,roll,pick,sign,theme,upload:pickPhoto,usePhoto,removePhoto,login:enter,logout,restart,panel,profile,mail,close,greet,reply,choices,earlyReply,detail,editSignature,resign,choose:i=>$('staffCustom').value=signs[i]};
 })();
 window.staff=staff;
 function initActivationUI(){ staff.init() }
@@ -3587,6 +3842,7 @@ function confirmClaimEquipment() {
     gameSetTimeout(() => {
       if (!state.prologue.step4MentorWelcomed) {
         state.prologue.step4MentorWelcomed = true;
+        staff.workGuide();
         pushMessage(
           'chenmo',
           '陈默｜产品经理',
@@ -6285,6 +6541,7 @@ function renderRailProfile() {
 }
 
 function updateProgressLabel() {
+  staff.workGuide();
   const titleEl = document.getElementById('probationFooterTitle');
   const txtEl = document.getElementById('onboardingProgressText');
   if(state.stage4){titleEl.textContent='第 4 周 · 风平浪静的上线日';txtEl.textContent=state.stage4.label+' · 回溯 '+career.rewinds+' 次';return}

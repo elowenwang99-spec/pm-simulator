@@ -1,5 +1,11 @@
 # 产品经理模拟器
 
+> **飞鼠入职体验 V1 · 独立试玩**
+>
+> 打开 [原型文件](prototypes/feishu-onboarding/index.html)，点击 GitHub 的 Download raw file，下载后用浏览器打开。也可以直接双击本地仓库中的该文件。
+>
+> 本版保留欢迎页、新员工注册、头像裁剪、实时工牌、签名互动与模拟登录。照片仅在浏览器内处理。注册后可与同事对话，原型到这里结束。根目录的 `index.html` 仍为原游戏，下面的在线游玩链接指向主分支。
+
 [在线游玩](https://elowenwang99-spec.github.io/pm-simulator/) · [下载离线版](https://github.com/elowenwang99-spec/pm-simulator/releases/download/stage4-b-20261214/pm-simulator-stage4-B.zip)
 
 当前版本包含序幕和四周完整试用期。第四关《风平浪静的上线日》中，你将跟进灰度上线、处理用户反馈与需求排期，自主准备转正答辩，并生成可分享的 SMTI 职场人格报告。

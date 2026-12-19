@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#e5efff"><title>飞鼠 · 新员工注册｜产品经理模拟器</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;color:#1e2b43;overflow:hidden}body,button,input,textarea,select{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif}body{--blue:#306aff;--blue2:#2059e4;--ink:#192843;--muted:#697a95;--faint:#eff4ff;--line:#e3eaf5;background:#f4f7fc}button,input,textarea,select{color:inherit}button,select{cursor:pointer}button{border:0;background:none;padding:0;transition:background .16s,box-shadow .16s,color .16s,transform .16s}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #97bfff;outline-offset:2px}
+h1,h2,h3,p,ul{margin:0}h1,h2,h3,b,strong{font-weight:650}h1{font-size:25px;line-height:1.4}h2{font-size:21px;line-height:1.42}h3{font-size:16px}small,.small{font-size:12px}svg{display:block}::selection{background:#cfdeff}.ic{width:18px;height:18px;flex-shrink:0;vertical-align:middle}.row,.line,.btn,.ghost,.link,.icon,.chip,.tag{display:flex;align-items:center;gap:8px}.line{justify-content:space-between}.col{display:flex;flex-direction:column}.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}.gap{gap:14px}.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muted{color:var(--muted)}.blue{color:var(--blue2)}.sub{font-size:13px;color:var(--muted)}.dot{width:7px;height:7px;background:#18b688;display:inline-block;border-radius:50%}.btn,.ghost,.link,.icon,.chip,.tag{justify-content:center;white-space:nowrap;line-height:1.3}.icon{border-radius:7px;width:31px;height:31px;color:#647897;flex-shrink:0}.icon:hover,.link:hover{color:var(--blue2);background:#e5eeff}.btn,.ghost{padding:0 20px;min-height:42px;font-weight:600;border-radius:9px;gap:9px}.btn{background:linear-gradient(120deg,#4278ff,#2461f5);color:white;box-shadow:0 4px 11px #3268fe29,inset 0 1px 1px #ffffff40}.btn:hover{background:#2157e8;box-shadow:0 5px 16px #3268fe45}.ghost{border:1px solid #d6e1f2;background:white;color:#415677}.ghost:hover,.chip:hover{background:#f3f7ff;border-color:#aec7ff;color:var(--blue2)}.link{font-size:13px;color:var(--blue2);padding:6px 9px;border-radius:8px;font-weight:550}.link .ic{width:16px;height:16px}.tag{font-weight:550;font-size:12px;padding:4px 9px;color:#235ee2;background:#e6eeff;display:inline-flex;border-radius:6px;gap:6px}.green{background:#e3f8f1;color:#09896c}.tag .ic{width:14px;height:14px}
+.num{background:#f65357;color:#fff;font-size:11px;font-weight:500;height:17px;min-width:17px;line-height:17px;border-radius:12px;font-style:normal;text-align:center}.logo{width:28px;height:28px;flex:none}
+.job{min-height:100%;display:flex;flex-direction:column}.recruit{display:grid;grid-template-columns:32% minmax(0,1fr);flex:1}.side{position:relative;overflow:hidden;background:linear-gradient(152deg,#edf4ff,#f4f8ff 66%,#edf4ff);border-right:1px solid #e0eafa;padding:30px clamp(24px,3vw,39px) 24px;z-index:0}.jobLogo{display:flex;align-items:center;gap:10px;margin-bottom:17px}.pet{width:52px;height:52px}.jobLogo b{font-size:15px}.jobLogo .small{margin-top:1px}.side h1{margin:0 0 9px}.side .meta{color:#566b8e;gap:10px;font-size:13px}.meta .ic{width:14px;height:14px}.summary{line-height:1.85;color:#506382;font-size:13px;margin:17px 0 21px}.channels{border-top:1px solid #d9e4f5;padding-top:20px;display:flex;gap:9px;flex-direction:column}.channels h3{font-size:14px;margin-bottom:3px}.route{display:flex;text-align:left;align-items:center;padding:11px 14px;gap:12px;border-radius:10px;background:#ffffffa8;border:1px solid #dfe7f5;min-height:62px}.route .ic{color:#7489ae;width:22px;height:22px}.route b{display:block}.route small{display:block;font-size:12px;color:#687c98}.radio{height:15px;width:15px;display:block;border-radius:100%;border:1.5px solid #bcc8db;flex:none}.route.on,.motto.on,.chip.on{background:#f2f6ff;border-color:#4b7dff;color:#245eed;box-shadow:0 0 0 .4px #4b7dff}.route.on{background:white;box-shadow:0 3px 9px #3867c512,0 0 0 .5px #4b7dff}.route.on .ic{color:#306aff}.on>.radio{border:4.5px solid var(--blue);background:white}.route:hover,.motto:hover{border-color:#85acff}.candidate{padding:28px 6% 25px;display:flex;flex-direction:column;justify-content:space-between;gap:19px;min-width:0}.candidate h2{font-size:22px}.fgrid{display:grid;grid-template-columns:1.6fr .8fr 1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;min-width:0;gap:8px}.field>span,.flabel{font-weight:600;font-size:14px}.field>span small,.flabel small{font-weight:400;color:var(--muted);margin-left:8px}input,select,textarea{background:white;min-width:0;border:1px solid #d6dfed;border-radius:8px;padding:0 12px;height:40px;width:100%;outline:none}input:hover,select:hover{border-color:#adbfdf}input:focus,select:focus,textarea:focus{border-color:#6790fd}.inside{position:relative}.inside input{padding-right:39px}.inside .icon{position:absolute;right:5px;top:5px}.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}.chip{min-height:42px;border-radius:8px;border:1px solid #dce5f2;background:white;color:#3e506c;font-size:14px;position:relative}.chip .ic{width:17px;height:17px;color:#778ba9}.chip.on{font-weight:600}.chip.on .ic{color:var(--blue)}.exp{grid-template-columns:repeat(4,minmax(0,1fr))}.exp .chip{font-size:13px;padding:0 4px}.note{background:#f5f8ff;border-radius:10px;padding:14px 17px;color:#4c6180;font-size:13px;line-height:1.8}.note .ic{color:var(--blue)}.note b{color:#375889}.note p{margin-top:4px}.submitline{border-top:1px solid var(--line);padding-top:18px}.submitline .ic{width:16px}.submitline>.btn{min-width:155px}
+@keyframes enter{from{opacity:0;transform:translateY(6px) scale(.993)}to{opacity:1;transform:none}}@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}@keyframes reveal{0%{transform:translateY(7px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.mailgrid{display:grid;grid-template-columns:235px 1fr;flex:1;background:#f4f7ff}.mailgrid aside{background:#f9fbff;padding:27px 12px;border-right:1px solid var(--line)}.mailgrid h3{padding-left:12px;margin-bottom:18px}.letterTab{padding:15px;text-align:left;border-radius:10px;border:1px solid transparent;width:100%;margin-bottom:6px}.letterTab:hover{background:#f1f5fe}.letterTab .line{color:var(--muted);margin-bottom:7px}.letterTab.on{background:#e8efff;border-color:#d9e4fe;color:var(--blue2)}.lettercol{padding:20px 6%;display:flex;align-items:flex-start;justify-content:center}.letter{background:#fff;box-shadow:0 5px 20px #23417d0c;border-radius:9px;border:1px solid var(--line);border-top:4px solid #4279ff;padding:24px 34px;width:100%;max-width:720px}.letter h1{font-size:26px;letter-spacing:2px;margin:12px 0 0}.letter p{margin:9px 0;line-height:1.7}.letter hr,dialog hr{border:none;border-top:1px solid var(--line);margin:15px 0}.terms{padding:16px 20px;background:#f5f8fe;border:1px solid #edf1fd;border-radius:10px;display:grid;grid-template-columns:.97fr 1.12fr;row-gap:11px;column-gap:10px;margin:14px 0;font-size:13px}.terms div{display:flex;gap:13px;align-items:baseline;overflow-wrap:anywhere}.terms span{flex-shrink:0;color:#6c7c95}.footletter{position:relative;display:flex;align-items:center;margin:6px 0 13px;min-height:72px}.stamp{position:absolute;right:20px;top:-4px;border:2px solid;border-radius:50%;height:82px;width:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e54850ad;transform:rotate(-13deg);font-size:10px;outline:1px solid;outline-offset:-6px;pointer-events:none}.stamp b{font-size:14px}.stamp:before{content:'★';line-height:1.1}.letter .submitline button{min-height:40px}.letter .submitline{padding-top:15px}.reg{display:grid;grid-template-columns:39% minmax(0,1fr);flex:1}.showbadge{position:relative;align-items:center;gap:23px;padding:62px 20px 28px;background-color:#e8f1ff;background-image:radial-gradient(#c0d5ff 1px,transparent 1px);background-size:16px 16px;overflow:hidden}.strap{position:absolute;top:-45%;height:86%;left:calc(50% - 14px);width:28px;background:repeating-linear-gradient(90deg,#1f56d7 0 2px,#3370ff 2px 5px);transform:rotate(-10deg);transform-origin:bottom}.idcard{position:relative;z-index:1;width:282px;max-width:100%;border-radius:20px;box-shadow:0 17px 27px #35579332,0 3px 5px #35579320,0 0 0 5px #ffffffba;background:white;text-align:center;transform:rotate(-3deg);transition:transform .3s ease}.idcard:hover{transform:rotate(0deg) translateY(-5px)}.idtop{height:128px;background:radial-gradient(ellipse at 100% 100%,#ffffff2c 0 40%,transparent 40.5%),linear-gradient(130deg,var(--c),var(--d));border-radius:19px 19px 0 0;color:white;padding:31px 20px 0;letter-spacing:.7px}.slot{width:48px;height:7px;box-shadow:inset 0 2px 2px #25416c61;border-radius:6px;background:#e0ecff;position:absolute;top:14px;left:calc(50% - 24px)}.slot:after{content:"";position:absolute;width:19px;height:26px;top:-24px;left:15px;border:2px solid #91a7c1;background:linear-gradient(90deg,#d7e0ef,#fff,#a4bad6);border-radius:4px}.idtop small{font-size:10px;font-weight:600}.idcontent{padding:0 19px 21px;margin-top:-54px;overflow-wrap:anywhere}.idcontent .face{display:grid;place-items:center;font-size:52px;border-radius:29px;width:97px;height:97px;background:#ecf3ff;border:5px solid #fff;margin:0 auto 12px}.idcontent h2{font-size:21px;letter-spacing:1px;margin-bottom:5px}.idtext{font-size:13px;line-height:1.6;min-height:54px;color:var(--c);display:flex;justify-content:center;align-items:center;font-weight:600;padding:6px 0;white-space:pre-wrap}.barlines{width:143px;height:25px;margin:10px auto 5px;background:repeating-linear-gradient(90deg,#324562 0 2px,transparent 2px 4px,#324562 4px 5px,transparent 5px 8px,#324562 8px 12px,transparent 12px 14px,#324562 14px 15px,transparent 15px 17px)}.serial{font:12px Consolas,monospace;letter-spacing:2px;color:#3e5676}.tints{gap:13px}.tint{color:white;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}.faces{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:11px}.facepick{background:#f3f6fc;border-radius:50%;aspect-ratio:1;display:grid;place-items:center;font-size:23px;border:2px solid transparent;line-height:1}.facepick:hover{background:#e8efff}.facepick.on{background:#e7efff;border-color:var(--blue)}.signs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.motto{display:flex;align-items:center;gap:10px;border:1px solid #dce4f0;padding:0 14px;border-radius:8px;height:44px;font-size:14px;text-align:left}.motto.on{font-weight:600}.signs input{height:44px}.complete{justify-content:center}.complete .terms{grid-template-columns:1fr 1fr;row-gap:20px}.messenger{display:grid;grid-template-columns:178px 220px minmax(0,1fr);height:100%;overflow:hidden}.rail,.people{background:#ecf3ff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 10px;gap:6px;min-width:0}.people{background:#f8faff;padding:21px 9px;overflow:auto}.people>.line{margin:0 9px 13px}.userBtn,.person,.navitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;text-align:left}.userBtn:hover,.person:hover,.navitem:hover{background:#e6eeff}.avatar{width:39px;height:39px;border-radius:50%;background:#e5eeff;font-size:21px;display:inline-grid;place-items:center;flex:none}.self{background:#d7e6ff}.npc1{background:#fff2dd}.userBtn small{color:#597494}.person .trunc{font-size:12px;color:#687991;display:block;margin-top:3px}.person small{color:#7388a5;font-size:11px}.num{position:absolute;left:37px;top:9px}.thread{min-width:0;display:flex;flex-direction:column;overflow:hidden}.threadhead{padding:12px 18px;border-bottom:1px solid var(--line)}.chatbody{padding:19px 22px;overflow:auto;flex:1;min-height:0}.day{margin:0 auto 18px;text-align:center;color:#8290ab;font-size:12px}.bubbleline{display:flex;align-items:flex-start;gap:10px;margin:0 0 17px;animation:reveal .23s ease}.bubble{border-radius:3px 13px 13px;background:#f1f4f9;color:#1c2c47;padding:12px 15px;max-width:min(81%,465px);white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere;font-size:15px}.me{flex-direction:row-reverse}.me .bubble{background:#dceaff;border-radius:13px 3px 13px 13px}.event{background:#f3f7ff;color:#5371a5;border-radius:8px;width:fit-content;padding:6px 14px}.quick{margin-bottom:12px;gap:7px}.quick button{font-size:13px;color:#245ee0;font-weight:500;border:1px solid #bacffa;min-height:34px;padding:0 14px;border-radius:18px}.compose{padding:13px 18px 18px;border-top:1px solid var(--line)}.editor{border:1px solid #dce4f5;border-radius:12px;padding:10px;display:flex;align-items:flex-end;gap:8px}.editor:focus-within{border-color:#98b6ff}.editor textarea{border:0;outline:none;resize:none;height:78px;padding:3px 4px}.editor .btn{min-height:35px;font-size:13px;padding:0 12px}.after{margin:0 0 9px;font-size:12px;color:#548372}.after span{display:flex;align-items:center;gap:5px}dialog{width:min(435px,93%);border:0;outline:none;border-radius:16px;box-shadow:0 24px 88px #1a335450;padding:22px;color:var(--ink)}dialog[open]{animation:enter .2s ease-out}dialog::backdrop{background:#14244852;backdrop-filter:blur(4px)}.dialogbody{color:#586987;line-height:1.85;margin-top:16px;overflow-wrap:anywhere}.dialogbody ol{padding-left:22px}.dialogfoot{margin-top:23px;justify-content:flex-end}#toast{position:fixed;max-width:94vw;top:8%;left:50%;background:#1f3254;color:white;box-shadow:0 5px 22px #20345a30;z-index:9;padding:10px 20px;border-radius:11px;opacity:0;transform:translate(-50%,-8px);pointer-events:none;transition:.18s;font-size:14px;width:max-content}#toast.open{opacity:1;transform:translate(-50%,0)}.onlymobile{display:none}
+@media(max-height:820px) and (min-width:861px){
+.side{padding:20px 27px 16px}.jobLogo{margin-bottom:12px}.jobLogo .pet{width:46px;height:46px}.side h1{font-size:23px}.side .meta{margin-top:4px}.summary{margin:11px 0 15px;line-height:1.65}.channels{gap:7px;padding-top:12px}.route{min-height:54px;padding:8px 11px}.candidate{padding:20px 5% 18px;gap:12px}.options{margin-top:7px;gap:8px}.chip{min-height:38px}.field{gap:6px}.submitline{padding-top:13px}.note{padding:10px 15px}.note p{margin-top:2px}.lettercol{padding:12px 5%}.letter{padding:17px 28px}.letter p{margin:6px 0}.letter h1{margin-top:5px;font-size:23px}.letter hr{margin:10px 0}.letter .terms{margin:9px 0;padding:12px 17px;row-gap:8px}.footletter{margin:0 0 8px;min-height:68px}.stamp{height:70px;width:70px;right:8px;top:0}.letter .submitline{padding-top:9px}.showbadge{padding:47px 14px 18px}
+}
+@media(max-width:1100px){.side{padding-left:21px;padding-right:21px}.candidate{padding-left:4.6%;padding-right:4.6%}.fgrid{gap:8px}.exp{grid-template-columns:repeat(2,minmax(0,1fr))}.mailgrid{grid-template-columns:192px 1fr}.lettercol{padding:14px}.messenger{grid-template-columns:156px 200px 1fr}.rail{padding:12px 6px}.options .chip{font-size:13px}.terms div{gap:7px}.motto{padding:0 9px;font-size:13px}.job .reg{grid-template-columns:37% minmax(0,1fr)}.idcard{width:240px}}
+@media(max-width:860px){
+.side{padding:18px}.fgrid{grid-template-columns:1.5fr 1fr}.channels{gap:8px}.route{padding:10px;gap:8px}.route .ic{display:none}.candidate{gap:16px;padding:20px}.side h1{font-size:21px}.jobLogo{margin-bottom:16px}.jobLogo .pet{width:42px;height:42px}.mailgrid{display:block}.mailgrid aside{display:flex;gap:9px;padding:10px}.mailgrid h3{display:none}.letterTab{margin:0;padding:8px 10px;width:auto}.letterTab .line{display:none}.mailgrid .letter{padding:18px 20px}.job .reg{grid-template-columns:35% minmax(0,1fr)}.idcard{width:100%}.tints{gap:10px}.faces{gap:4px}.facepick{font-size:19px}.showbadge{padding-left:14px;padding-right:14px}.motto{gap:6px}.people>.line{margin:0 4px 13px}.messenger{grid-template-columns:181px 1fr}.rail{display:none}.onlymobile{display:flex}.person{padding:8px 5px}.threadhead{padding:10px}.navitem{gap:5px}.chatbody{padding:14px}.compose{padding:12px}.threadhead .icon.onlymobile{display:none}.day{margin-bottom:12px}.brand em{font-size:14px;padding-left:9px}.side .meta{gap:6px}.note{padding:12px}.options .chip .ic{display:none}
+}
+@media(max-width:690px){
+.bar>div:first-child{gap:4px}.bar>div:first-child>b,.brand{font-size:16px;gap:5px}.brand em{font-size:13px;padding-left:7px}.recruit{display:block}.side{padding:16px 15px 15px;border-right:0;border-bottom:1px solid var(--line)}.jobLogo{margin:0 0 7px}.jobLogo b{font-size:14px}.jobLogo .pet{width:39px;height:39px}.side h1{font-size:20px;display:inline-block;margin:3px 0}.side h1 .tag{font-size:11px;padding:4px 7px;vertical-align:2px}.side .meta{display:inline-flex;margin-left:10px;font-size:11px;vertical-align:2px}.side .meta .ic{display:none}.summary{margin:4px 0 10px;font-size:12px;line-height:1.7}.channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:6px;padding-top:9px}.channels h3{grid-column:1/-1;font-size:13px}.channels .route{min-height:38px;padding:6px 3px;font-size:13px;line-height:1.3;gap:5px;justify-content:center}.route small,.route i{display:none}.route .grow{flex:none}.route .ic{display:inline-flex;width:15px}.side .moreinfo{margin-top:10px!important;font-size:11.5px}.candidate{padding:16px 15px;gap:16px}.candidate h2{font-size:18px}.candidate .sub{font-size:12px}.candidate .link{font-size:12px;padding:5px 3px}.candidate>.line>.sub{font-size:11px}.candidate .submitline{flex-wrap:wrap;gap:10px;padding-top:14px}.candidate .submitline .btn{flex:1;min-width:125px}.fgrid{gap:10px}.options{gap:7px}.chip{font-size:13px;min-height:39px}.exp .chip{font-size:12px}.lettercol{padding:8px}.mailgrid aside{padding:6px 8px}.letterTab{font-size:12px}.mailgrid .letter{padding:15px 14px}.letter h1{font-size:20px}.terms,.complete .terms{grid-template-columns:1fr;gap:7px;padding:13px 14px;margin:12px 0}.terms span{min-width:65px}.letter p{font-size:13px}.footletter{padding-right:72px}.stamp{width:64px;height:64px;right:-3px;top:4px}.stamp b{font-size:12px}.stamp:before{display:none}.letter .submitline{flex-wrap:wrap}.letter .submitline .row{width:100%}.letter .submitline .btn{flex:1}.applied{padding:12px;min-width:0;gap:8px}.applied .pet{display:none}.applied .grow{font-size:13px}.job .reg{display:flex;flex-direction:column}.showbadge{padding:19px 10px 11px;gap:12px}.idcard{width:290px;transform:none;border-radius:12px}.idtop{height:37px;padding:7px 12px 0;border-radius:12px 12px 0 0;font-size:12px}.idtop .slot,.strap,.barlines{display:none}.idcontent{margin:0;display:grid;grid-template-columns:58px 1fr;gap:2px 10px;text-align:left;padding:10px 13px;align-items:center}.idcontent .face{width:56px;height:56px;font-size:30px;grid-row:1/4;margin:0;border-radius:13px;border:0}.idcontent h2{font-size:15px;letter-spacing:0;margin:0}.idcontent .sub,.idtext{font-size:11px}.idtext{padding:0;min-height:17px;justify-content:flex-start}.serial{grid-column:1/-1;font-size:10px;text-align:right;margin-top:4px}.tint{height:21px;width:21px}.tints{gap:14px}.signs{grid-template-columns:1fr;gap:7px}.motto{height:40px;padding:0 12px;gap:10px}.faces{gap:3px}.facepick{font-size:17px}.messenger{display:block}.people{display:none}.listmode .people{display:flex;height:100%}.listmode .thread{display:none}.thread{height:100%}.threadhead .icon.onlymobile{display:flex}.threadhead .row{gap:5px}.threadhead .link{font-size:12px;padding:4px}.threadhead .link .ic{display:none}.threadhead .avatar{display:none}.compose{padding:9px}.editor{padding:7px}.editor textarea{height:44px}.chatbody{padding:13px 10px}.bubble{font-size:14px;line-height:1.7;padding:10px 13px}.quick button{font-size:12px;padding:0 10px}.quick{margin-bottom:8px}.after,.after .link{font-size:12px}
+}
+@media(max-width:380px){.side .meta{margin-left:5px;gap:4px}.route .ic,.submitline>.sub>.ic{display:none}.side h1{font-size:17px}.submitline>.btn{padding:0 10px}.facepick{font-size:15px}.candidate .sub{font-size:11px}.threadhead .row{gap:1px}.dialogbody .wrap{gap:2px}}
+@media(max-height:560px){.editor textarea{height:39px}.threadhead{padding:4px 10px}.compose{padding:6px}.bubbleline{margin-bottom:8px}.quick{margin-bottom:5px}.showbadge{padding-top:25px}.quick button{min-height:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.tag{vertical-align:middle}.event{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 8px}.event .link{font-size:12px;padding:1px 3px;gap:0}.event .ic{width:13px;height:13px}.groupitem{padding:12px 0}.groupitem small{margin-left:auto;color:var(--blue2)}
+@media(min-width:861px){.note p{min-height:45px}.side .moreinfo{line-height:1.7}.side h1{letter-spacing:.5px}.side h1 .tag{letter-spacing:0}}
+@media(max-width:980px){}
+@media(max-width:860px){}
+@media(max-width:690px){.submitline{position:sticky;bottom:0;z-index:3;background:white;box-shadow:0 -8px 13px -9px #4f6c9b33}.candidate .submitline{padding:10px 14px;margin:0 -15px -16px;gap:6px}.candidate .submitline .btn{font-size:14px;min-height:39px;min-width:120px;padding:0 10px}.candidate .submitline .sub{display:none}.candidate .submitline .link{padding:5px 10px}.offer .submitline{padding:9px 13px;margin:0 -14px -15px}.offer .submitline>small{display:none}.app{scroll-padding-bottom:76px}.signs input{scroll-margin-bottom:77px}.signs{gap:8px}.after .link{font-size:11px}.onlymobile .ic{width:16px}.complete .terms div{flex-wrap:wrap}.candidate:has(.fgrid) .submitline{max-width:none}}
+@media(max-height:560px){}
+@media(min-width:861px) and (max-width:980px){.reg .candidate{padding:20px}.signs{gap:7px}.signs button{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.app.show .thread .bubbleline:nth-child(3){animation:reveal .4s .38s backwards}.app.show .thread .quick{animation:reveal .3s .58s backwards}@keyframes stamp{from{transform:rotate(-21deg) scale(1.52);opacity:0}}}
+
+@media(max-width:690px){.stamp{right:5px;animation:none!important}.footletter{padding-right:75px}.mailgrid,.lettercol,.offer{min-width:0}.letter .sub{overflow-wrap:anywhere}}
+@media(min-width:691px) and (max-height:690px), (min-width:691px) and (max-width:860px){
+.candidate:not(.complete) .submitline,.letter.offer .submitline{position:sticky;bottom:0;z-index:4;background:#fff;box-shadow:0 -7px 13px -10px #344e7e55;padding:9px 0;margin-top:4px}.app{scroll-padding-bottom:70px}.candidate .submitline>.sub{display:none}.candidate .submitline{justify-content:flex-end}
+}
+@media(max-height:480px) and (min-width:691px){.candidate{padding-top:13px}.mailgrid aside{padding:6px}.letterTab{padding:6px;margin:0}.showbadge{justify-content:flex-start}}
+
+#fly{height:100%;height:100dvh;display:flex;flex-direction:column;--railwidth:176px;--fsborder:#dfe7f4;--blue:#326bf5;--blue2:#245ce2;background:white}.fsheader{padding:0 22px;height:57px;flex:none;border-bottom:1px solid var(--fsborder);background:linear-gradient(95deg,#eaf2ff,#f7faff 46%,#f0f6ff);user-select:none}.fsheader>.row{gap:15px}.flymark{font-size:21px;color:#172d53;letter-spacing:1px}.flymark b{font-weight:750}.fslogo{width:33px;height:33px}.sep{display:block;width:1px;height:18px;background:#cfdcef}.company{font-size:15px;color:#273c60;font-weight:600}.fsrole{color:#3a65b9;font-size:12px;line-height:23px;border-radius:6px;background:#deeaff;padding:0 9px}.fsheader .fshelp{gap:7px;color:#526686}.fshelp time{font-size:13px;display:flex;align-items:center;gap:7px}.fshelp .ic{width:17px;height:17px}.fshelp .sep{margin:0 7px}.reset{font-size:13px;padding:5px 8px;border-radius:6px}.reset:hover{background:#e5eeff;color:var(--blue)}
+.fsbody{flex:1;display:grid;grid-template-columns:var(--railwidth) minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}
+.fsnav{overflow:auto;display:flex;gap:6px;flex-direction:column;padding:18px 12px 14px;background:linear-gradient(162deg,#eaf2ff 0,#f1f6ff 73%);border-right:1px solid var(--fsborder)}.fsitem,.profileFS{display:flex;align-items:center;text-align:left;gap:13px;border-radius:10px;padding:0 16px;font-size:15px;min-height:47px;font-weight:500;color:#415678}.fsitem:hover,.profileFS:hover{background:#e1ebff}.fsitem.on{color:#205cf1;background:#d8e6ff;font-weight:650}.fsitem .ic{width:21px;height:21px}.fsnavicon{position:relative}.fsnavicon .num{top:-8px;left:12px;outline:1px solid white}.fsitem .thin,.mstep,.mobileprogress{display:none}.profileFS{margin-bottom:12px;gap:11px;padding:8px;flex-shrink:0}.profileFS b{display:block;font-size:15px;font-weight:650;color:var(--ink)}.profileFS small{color:#7588a7;display:block;font-size:12px}.headshot{width:41px;height:41px;position:relative;border:2px solid white;box-shadow:0 1px 3px #7392c156;border-radius:15px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#d3e4ff,#aeceff);font-size:24px;color:#386bd0}.headshot .ic{width:24px;height:24px}.headshot i{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:#24be8e;border:2px solid white}.divider{height:1px;background:#d9e4f4;flex:none;margin:7px 8px}.stretch{flex:1;min-height:10px}
+.progress{border-radius:11px;background:#ffffffcb;border:1px solid #dae5fb;padding:11px 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:9px;box-shadow:0 2px 6px #6d90c509}.progress:hover{border-color:#89aefb}.progress .line{width:100%}.progress b{color:var(--ink);font-size:13px}.segments{width:100%;display:flex;gap:4px}.segments i{height:4px;background:#dce8ff;border-radius:5px;flex:1}.segments .complete{background:var(--blue)}.progress .line:last-child{color:var(--blue2)}.progress .ic{width:14px;height:14px}
+.app{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bfceea transparent;background:#f5f8fd}.app.msgpage{background:white;overflow:hidden}
+.modulehead{padding:0 32px;background:white;border-bottom:1px solid var(--line);height:62px;flex:none}.modulehead h2{font-size:18px}.progresssteps{display:flex;align-items:center;gap:12px}.progresssteps .row{font-size:13px;color:#71819b;white-space:nowrap}.progresssteps span i,.stepitem i{width:22px;height:22px;color:#8191a9;border-radius:50%;background:#eef2f9;font:600 12px/22px Arial;display:grid;place-items:center;font-style:normal}.progresssteps .active{color:var(--blue2);font-weight:650}.progresssteps .active i{background:var(--blue);color:white}.progresssteps .done i,.stepitem.on i{background:#e5efff;color:var(--blue)}.progresssteps .ic,.stepitem i .ic{width:13px}.progresssteps s{width:28px;height:1px;background:#dbe4f4}.stepitem{width:100%;padding:13px 8px;text-align:left;gap:11px;border-bottom:1px solid #edf1f9}.stepitem:hover{background:var(--faint)}
+.recruit,.reg{background:#fff;border:1px solid var(--line);box-shadow:0 4px 16px #4d79bb0b;margin:24px auto;width:min(1080px,calc(100% - 54px));border-radius:16px;overflow:clip;flex:0 0 auto}.candidate{gap:22px}.candidate>.line>div>.sub{margin-top:5px}.note{font-size:14px}.chip{min-height:43px}.side{background:linear-gradient(148deg,#f5f9ff,#eef5ff)}.moreinfo{line-height:1.85}.side .summary{font-size:14px}.exp .chip{font-size:14px}.recordwrap,.locked{padding:36px;align-items:center}.recordwrap .letter{margin:auto}.recbtns{margin-top:24px;justify-content:flex-end}.locked{gap:17px;flex:1}.prebadge{border-radius:20px;position:relative;background:linear-gradient(165deg,#e6f0ff,#fff 64%);width:243px;height:295px;display:flex;flex-direction:column;align-items:center;padding-top:39px;gap:10px;box-shadow:0 5px 26px #1848a010;border:1px solid #d8e4f7;margin-bottom:15px}.prebadge .headshot{margin-top:8px;width:54px;height:54px}.prebadge .barlines{opacity:.55}.mailgrid{grid-template-columns:250px minmax(0,1fr);background:var(--faint)}.lettercol{padding:28px 4%}.letter{max-width:745px}.mailgrid h3{font-size:15px}
+.messenger{grid-template-columns:clamp(215px,19vw,295px) minmax(0,1fr)}.person{position:relative;min-height:68px}.person.on{background:#e2ebff}.people{padding:21px 11px;gap:7px}.people h3{font-size:18px}.person .line b{font-size:14px;color:#23324c}.person .trunc{font-size:13px}.person .num{left:36px;top:7px}.people>.line{margin-bottom:10px}.botFace{border:1px solid #dfe8f9;background:#fff;border-radius:13px;box-shadow:0 1px 3px #48629a0a}.bot3{background:#e8f2ff}.botFace svg{width:26px;height:26px}.threadhead{padding:13px 24px}.threadhead b{font-size:16px}.threadhead .link{padding:7px 12px;border:1px solid #dee7f8}.threadhead .onlymobile{display:none}.chatbody{padding:20px 28px;scrollbar-width:thin}.day{color:#778aa7}.bubble{line-height:1.65;max-width:min(86%,520px)}.invite,.notice{width:min(478px,calc(100% - 51px));border-radius:14px;overflow:hidden;border:1px solid #d7e4fb;box-shadow:0 3px 12px #245ba30d;background:white}.icardTop{padding:19px 22px 17px;position:relative;background:linear-gradient(110deg,#f0f6ff 0,#e3edff 70%,#d9edff);z-index:0}.icardTop h2{font-size:24px;margin:5px 0 7px}.icardTop .sub{color:#526b94;gap:11px}.icardTop i{height:11px;border-left:1px solid #b8c9e3}.miniBrand{color:#3367c6;font-weight:600;font-size:13px}.jobArt{position:absolute;right:8px;width:36%;height:100%;top:0;z-index:-1}.invbody{padding:17px 22px 19px}.invbody p{margin:5px 0 15px;font-size:14px;color:#566a8b;line-height:1.7}.invbody button{width:100%;min-height:39px}.notice{padding:14px 17px;width:min(415px,calc(100% - 51px))}.notice p{margin-top:3px}.notice button{padding:11px 0 0;justify-content:space-between;border-top:1px solid var(--line);margin-top:13px;width:100%;border-radius:0;font-weight:600}.mailface{display:grid;place-items:center;background:#eaf1ff;color:var(--blue);width:42px;height:42px;border-radius:11px}.mailface .ic{width:25px;height:25px}
+.compose{padding:14px 24px 19px}.editor textarea{height:70px}.invite+.day{margin-top:18px}.bubbleline{margin-bottom:15px}.quick button{max-width:100%;white-space:normal}.serv .compose{background:#fff}.serv .quick{gap:8px}
+@media(min-width:1100px) and (max-height:820px){.modulehead{height:56px}.recruit,.reg{margin:16px auto}.candidate{gap:14px;padding:22px 5%}.chip{min-height:38px}.lettercol{padding:18px 4%}.fsheader{height:51px}.chatbody{padding:14px 22px}.icardTop{padding:15px 20px}.invbody{padding:14px 20px 17px}.compose{padding:12px 20px}.editor textarea{height:55px}}
+@media(max-width:1170px){#fly{--railwidth:142px}.fsnav{padding:14px 8px}.fsitem{font-size:14px;padding:0 10px;gap:9px}.profileFS{gap:8px;padding:6px}.headshot{width:37px;height:37px}.recruit,.reg{width:calc(100% - 28px);margin:14px auto}.candidate{gap:17px}.side,.candidate{padding:20px}.fgrid{gap:8px;grid-template-columns:1.45fr .85fr 1.1fr 1.1fr}.exp{grid-template-columns:repeat(2,minmax(0,1fr))}.mailgrid{grid-template-columns:200px minmax(0,1fr)}.lettercol{padding:14px}.faces{gap:5px}}
+@media(min-width:691px) and (max-width:1030px){#fly{--railwidth:76px}.fsnav{padding:9px 6px;gap:7px}.profileFS{justify-content:center;margin-bottom:5px}.profileFS>span:nth-child(2),.progress,.fsitem .wide,.fsitem.wide,.divider{display:none}.fsitem{flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;font-size:12px}.fsitem .thin{display:inline}.people{padding:15px 8px}.messenger{grid-template-columns:191px minmax(0,1fr)}.threadhead{padding:10px 16px}.threadhead .icon.onlymobile:not([data-a=convos]){display:flex}.chatbody{padding:14px 17px}.compose{padding:10px 15px}.fgrid{grid-template-columns:1.4fr 1fr}.signs{gap:7px}.motto{padding:0 7px;gap:5px;font-size:12px}.app .tint{width:23px;height:23px}.route .ic{display:none}.route{gap:6px}.route small{font-size:11px}.side{padding:16px}.lettercol{padding:14px}.modulehead{height:52px;padding:0 20px}.idcard{max-width:230px}.job .reg{grid-template-columns:36% minmax(0,1fr)}.facepick{font-size:18px}.stamp{right:1px}.summary,.side .summary{font-size:13px}}
+
+@media(max-width:860px){.mailgrid{display:block}.motto{line-height:1.35;white-space:normal}.tints{gap:10px}.job .showbadge{padding-left:10px;padding-right:10px}.lettercol{padding:12px}.candidate .submitline .btn{padding:0 12px}.editor textarea{height:47px}.sub{font-size:12px}.progresssteps{gap:7px}.progresssteps s{width:15px}.chatbody .bubble{font-size:14px}.quick button{padding:0 9px;font-size:12px}.icardTop h2{font-size:21px}.serv .quick{gap:6px}.invite .jobArt{right:3px}.reg .submitline>.link{padding:6px 3px}.app .threadhead .link{padding:6px}}
+@media(max-width:690px){
+.fsheader{height:49px;padding:0 12px}.fsheader>.row{gap:9px}.flymark{font-size:18px;gap:5px}.fslogo{width:27px;height:27px}.fsheader .company{font-size:13px}.fsheader .fshelp{gap:3px}.fshelp time{font-size:12px;gap:4px}.fshelp time .ic,.fshelp .sep,.fsrole,.reset span,.fsnav .wide,.fsnav .stretch,.profileFS,.progresssteps,.fsitem .wide{display:none}.fshelp .icon,.fshelp .reset{width:27px;padding:0;justify-content:center;min-height:32px}
+.fsbody{display:flex;flex-direction:column}.fsnav{order:2;z-index:10;flex:none;flex-direction:row;align-items:center;justify-content:space-around;background:#f9fbff;border-top:1px solid var(--fsborder);border-right:0;padding:4px 2px max(4px,env(safe-area-inset-bottom));overflow:hidden;gap:0}.fsitem{flex-direction:column;gap:3px;font-size:11px;justify-content:center;border-radius:0;min-height:49px;padding:0;width:25%;color:#6b7f9c}.fsitem .thin{display:block}.fsitem.on,.fsitem:hover{background:none}.fsitem.on .ic{stroke-width:2.2px;fill:#dce9ff}.app{flex:1;background:white}.modulehead{padding:0 15px;height:46px}.modulehead h2{font-size:17px}.mobileprogress{display:flex;padding:3px 0;gap:1px;font-size:12px}.mstep{display:inline-block;color:#7185a2;font-size:12px}.recruit,.reg{width:100%;margin:0;border:0;border-radius:0;overflow:visible}.side,.candidate{padding:16px}.side .summary{font-size:13px}.fgrid{grid-template-columns:1.5fr 1fr}.exp .chip{font-size:13px}.note{font-size:13px}.job .showbadge{padding-top:17px}.candidate .submitline{margin:0 -16px -16px}.lettercol{padding:8px}.recordwrap{padding:10px}.recordwrap .letter{padding:18px 13px}.locked{padding:17px;text-align:center}.locked .prebadge{margin-bottom:4px}.reg .submitline .btn{font-size:13px}.complete .terms{margin:0}.motto{font-size:14px}.statuspage{width:100%}
+.messenger{display:block}.people{height:100%;padding:16px 12px;gap:5px}.people .line{margin-bottom:3px}.person{padding:12px}.threadhead{padding:8px 12px;min-height:57px}.threadhead b{font-size:15px}.threadhead .icon.onlymobile,.threadhead .link{display:flex}.threadhead .icon{width:28px}.threadhead .avatar{display:none}.threadhead .row{gap:4px}.threadhead .link{border:0;font-size:12px}.threadhead .row>.link{padding:3px}.chatbody{padding:13px 11px}.avatar{width:34px;height:34px;font-size:18px}.botFace svg{width:23px}.bubbleline{gap:8px;margin-bottom:12px}.bubble{padding:9px 12px;max-width:calc(100% - 44px);font-size:14px}.serv .bubbleline{margin-bottom:10px}.invite,.notice{width:calc(100% - 43px);border-radius:12px}.icardTop{padding:12px 14px}.icardTop h2{font-size:19px;margin:3px 0 5px}.icardTop .sub{font-size:11px;gap:7px}.miniBrand{font-size:11.5px}.icardTop .jobArt{width:37%;right:0}.invbody{padding:12px 14px 13px}.invbody p{font-size:13px;line-height:1.6;margin:3px 0 10px}.invbody button{min-height:38px;font-size:14px}.notice{padding:12px}.notice .gap{gap:8px}.notice .mailface{height:34px;width:34px}.compose{padding:9px 11px}.editor textarea{height:36px;font-size:14px}.editor .btn{min-height:34px}.editor{padding:6px 8px}.serv .quick,.quick{margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.quick button{white-space:nowrap;font-size:12px;min-height:32px;flex-shrink:0}.after .link{font-size:12px}.app .progress{display:none}.day{margin-bottom:11px}
+}
+@media(max-width:365px){.fsheader{padding:0 7px}.fsheader>.row{gap:5px}.fsheader .fshelp{gap:1px}.fshelp time{font-size:11px}.fshelp .icon,.fshelp .reset{width:25px}.icardTop .jobArt{width:30%}.icardTop{padding:12px 10px}.invbody{padding:10px}.threadhead{padding:7px 6px}.threadhead .row{gap:1px}.threadhead .icon{width:25px}.threadhead .small{font-size:11px}.avatar{width:30px;height:30px}.serv .quick button{font-size:11px}.serv .invite{width:calc(100% - 38px)}}
+@media(max-height:575px){.fsheader{height:37px}.fsnav{padding-top:1px;padding-bottom:1px}.fsitem{min-height:41px;gap:0}.fsitem .ic{width:18px;height:18px}.fsnav .progress{display:none}.threadhead{padding:4px 12px;min-height:42px}.threadhead .avatar{display:none}.threadhead .small{display:none}.editor textarea{height:32px}.chatbody{padding-top:10px}.compose{padding:6px 10px}.serv .quick{margin-bottom:0}.serv .bubbleline{margin-bottom:9px}.modulehead{height:44px}}
+@media(prefers-reduced-motion:no-preference){.app.show>.job,.app.show>.messenger .thread{animation:reveal .2s ease-out}.app.show .serv .bubbleline:nth-child(3){animation-delay:.1s}.app.show .stamp{animation:stamp .26s backwards}}
+
+.letter.offer{overflow-x:clip}.prebadge h2,.letter,.terms b,.complete .terms,.candidate .sub{overflow-wrap:anywhere}
+@media(min-width:691px) and (max-width:1030px){.stamp{right:10px}.people .onlymobile{display:flex;font-size:12px}.job .reg .idcard{max-width:98%}}
+@media(max-width:690px){.app.show .thread.serv .quick{animation-delay:.1s}.serv .quick{gap:5px}.serv .quick .ghost{flex:0 0 auto;padding:0 9px}.fsnav .fsitem{touch-action:manipulation}.fshelp .icon,.fshelp .reset{width:30px}.threadhead .icon{min-height:34px}.threadhead>.row>.icon:first-child{min-width:30px}.app .threadhead .link{min-height:34px}.app .threadhead>.row>.link{padding-inline:2px}.app .serv .quick .ghost{font-size:12px}}
+@media(max-width:365px){.app .serv .quick .ghost{font-size:11.5px;padding:0 6px}.app .threadhead>.row>.link{font-size:11px}.fshelp .icon,.fshelp .reset{width:27px}}
+@media(max-height:680px){.app .serv .quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.app .serv .quick .ghost{white-space:nowrap;flex-shrink:0}.serv .editor textarea{height:33px}.serv .editor{padding:5px 6px}.serv .chatbody{padding-top:8px}.serv .day{margin-bottom:7px}.serv .bubbleline{margin-bottom:8px}.icardTop{padding-block:10px}.invbody{padding-block:10px 12px}.invbody p{margin-block:4px 8px}.serv .quick{margin-bottom:6px}}
+@media(max-height:575px){.serv .day:first-child{display:none}.app .serv .compose:has(.editor){display:flex;gap:8px;align-items:center}.app .serv .quick{margin:0;max-width:44%}.app .serv .editor{flex:1;min-width:0;padding:3px 5px}.serv .editor textarea{height:30px;min-width:0}.serv .editor .btn{min-height:30px;padding:0 8px}.serv .editor .btn .ic{display:none}.serv .quick button{padding-inline:7px}.serv .bubble{line-height:1.5;padding:7px 11px}.serv .bubbleline{margin-bottom:6px}.app .serv .invite{width:100%}.serv .bubbleline:has(.invite)>.avatar{display:none}.serv .icardTop{padding:9px 13px}.serv .icardTop h2{font-size:18px;margin:4px 0}.serv .icardTop .sub{font-size:11px;gap:6px}.serv .invbody{padding:10px 12px}.serv .invbody p{font-size:13px;margin:2px 0 7px;line-height:1.45}.serv .invbody button{min-height:33px;font-size:13px}.serv .notice{padding:9px 13px}.serv .notice button{margin-top:7px;padding-top:7px}.app .serv .quick button{min-height:32px}}
+@media(min-width:465px) and (max-height:575px){.invite{display:grid;grid-template-columns:38% 1fr}.serv .icardTop{display:flex;flex-direction:column;justify-content:center}.serv .icardTop .jobArt{width:44px;height:34px;top:3px;right:4px}.serv .icardTop h2{margin:8px 0}.serv .miniBrand{font-size:11px}.serv .invbody p{margin-bottom:5px}.serv .icardTop .sub{gap:4px}.serv .bubbleline:has(.invite){margin-left:0}.app .serv .quick{max-width:52%}}
+@media(max-height:450px){.serv .icardTop .jobArt,.serv .invbody b{display:none}.serv .invbody p{font-size:12px}.serv .invbody{padding:6px 10px}.serv .icardTop{padding:5px 11px}.serv .icardTop h2{font-size:17px;margin:4px 0}.serv .chatbody{padding-top:6px}.serv .bubbleline{margin-bottom:5px}}
+@media(max-height:575px) and (max-width:464px){.app .serv .compose:has(.editor){display:block}.app .serv .quick{max-width:100%;margin-bottom:4px}.app .serv .compose:focus-within .quick{display:none}.serv .icardTop{padding:8px 13px}}
+.shortq{display:none}@media(max-width:420px),(max-height:575px){.longq{display:none}.shortq{display:inline}.serv .quick .ghost:has(.shortq){flex-grow:1}.app .serv .quick:has(.shortq){flex:1;gap:5px}.app .serv .quick .ghost:has(.shortq){padding-inline:7px;flex-grow:1;font-size:12px}}
+.mobileuser{display:none}
+@media(max-width:690px){.fsheader .company{display:none}.fsheader>.row:first-child{min-width:0}.fsheader .fshelp{flex-shrink:0}.fsheader .mobileuser{display:flex;align-items:center;color:#264370;gap:6px;height:38px;font-size:13px;min-width:0}.userdot{width:25px;height:25px;flex-shrink:0;background:#dbe8ff;color:#376bdd;border-radius:9px;display:grid;place-items:center;font-size:16px}.userdot .ic{width:16px;height:16px}.mobileuser .trunc{max-width:6em}.fsheader .flymark{flex:none}.fsheader .sep{flex-shrink:0}}
+@media(max-width:365px){.fsheader .mobileuser{gap:3px}.fsheader .userdot{width:21px;height:21px;border-radius:7px;font-size:14px}.fsheader .mobileuser .trunc{max-width:4em}}
+@media(pointer:coarse){.app input,.app textarea,.app select,.app .editor textarea{font-size:16px}.app .editor textarea{line-height:1.38}.app .compose textarea{padding-block:3px}}
+
+
+/* 账号与电子工牌 */
+.staffBrand{display:none}.fsnav .outLink{font-size:13px;color:#6a7a95}
+#fly .entry{flex:1;min-height:0;display:flex;flex-direction:column;padding:30px 28px;background:radial-gradient(ellipse at 85% 6%,#e4f0ff,transparent 57%),linear-gradient(148deg,#f3f7ff,#f5f9ff 70%,#ebf3ff);scrollbar-gutter:stable both-edges}
+.joinShell,.staffProfile{display:grid;background:#fff;border:1px solid #dbe6f6;border-radius:23px;overflow:clip;box-shadow:0 13px 44px #29467e0d,0 2px 5px #3877d304}
+.joinShell{width:min(1070px,100%);margin:auto;flex:none;grid-template-columns:minmax(0,1.69fr) minmax(325px,1fr);grid-template-rows:auto auto auto;grid-template-areas:"title card" "info card" "foot card";--pad:clamp(24px,3vw,45px)}
+.joinHeading{grid-area:title;padding:33px var(--pad) 0}.joinHeading h1{font-size:27px;letter-spacing:.6px;color:#132d54;font-weight:730}.joinHeading p{color:#607392;margin-top:6px;line-height:1.65}.joinHeading .link,.photoDel.link{padding-right:0}
+.joinInfo{grid-area:info;padding:24px var(--pad);display:flex;flex-direction:column;gap:20px;min-width:0}.joinInfo .field{gap:7px}
+.staffFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.staffFields.bio{grid-template-columns:1fr 1fr 1fr 1.28fr 1.4fr;gap:10px}
+.entry .flabel,.entry .field>span{font-weight:600;color:#263955;font-size:14px;margin:0}.staffFields input,.staffFields select{background-color:white;min-width:0;width:100%;padding-left:12px}.staffFields select{padding-right:23px;background-position:right 7px center}
+.entry .joinFooter{grid-area:foot;margin:0 var(--pad);border-top:1px solid #e8edf6;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:20px 0 28px;background:white}.joinFooter .btn{padding-inline:24px;min-height:45px;font-size:15px}.joinFooter .sub{font-size:13px}.joinFooter .sub .ic{width:16px}
+.staffSide{grid-area:card;isolation:isolate;min-width:0;align-self:stretch;justify-content:center;position:relative;gap:33px;padding:46px 26px 25px;border-left:1px solid #dfebff;background:radial-gradient(#91b9fa62 .9px,transparent 1px) 0 0/18px 18px,radial-gradient(ellipse at 40% 58%,#fafcff,#e6f3ff99 55%,transparent 82%),linear-gradient(146deg,#e5f0ff,#dceaff 57%,#e7efff)}
+.staffSide .strap{top:-78px;bottom:auto;left:calc(50% - 27px);height:51%;transform:rotate(-10deg);transform-origin:50% 53%;width:28px;box-shadow:inset 3px 0 #204daf40,inset -3px 0 #204daf40}
+.staffSide .idcard{width:min(276px,91%);max-width:100%;transform:rotate(-3deg);box-shadow:0 24px 38px -8px #2d519947,0 4px 7px #5070ac22,0 0 0 5px #ffffffcd}
+.staffSide .idcard:hover{transform:rotate(0)}.doodle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}.badgeLabel{position:absolute;top:20px;right:20px;font-size:12px;color:#4f72a9;font-weight:600;gap:5px;display:flex;align-items:center}.badgeLabel .ic{width:15px;height:15px}
+.staffSide .tints{z-index:2}.staffSide .tint{box-shadow:0 0 0 3px white,0 3px 8px #477bc132}.staffSide .tint[aria-pressed=true]{outline:1.5px solid #819ac8;outline-offset:3px}
+.idcontent .face,.bigface{position:relative}.idcontent .face>i{width:27px;height:27px;display:grid;place-items:center;background:#3569f4;color:white;border:2px solid white;border-radius:50%;position:absolute;right:-5px;bottom:-3px}.idcontent .face>i .ic{width:14px;height:14px}.idcontent .face:hover{background:#dbeaff}
+.photoImage{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;min-width:0;min-height:0}
+.face .photoImage,.self .photoImage,.headshot .photoImage,.bigface .photoImage,.userdot .photoImage{position:absolute;inset:0}.self,.userdot{position:relative}
+.faceChooser .line{min-height:22px;margin-bottom:10px}.faceChooser .flabel{margin:0}.faceChooser .photoDel{padding-block:0;font-size:13px}
+.faceRow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr)) minmax(100px,2.5fr);gap:8px;align-items:center}
+.faceRow .facepick{width:100%;aspect-ratio:1;max-width:48px;font-size:clamp(19px,1.72vw,24px)}.addPhoto{display:flex;align-items:center;justify-content:center;gap:6px;background:#f6faff;color:#265ce7;border:1.3px dashed #9cbbff;border-radius:10px;min-height:42px;padding-inline:5px;font-weight:500;font-size:13px;white-space:nowrap}
+.addPhoto:hover{background:#ebf3ff;border-color:#3b70f6}.addPhoto .photoImage{width:28px;height:28px;border-radius:7px}.addPhoto .ic{width:17px;height:17px}
+.signature .signs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 11px}.signature .motto{grid-column:span 2;min-height:41px;font-size:14px;border-radius:9px}.signature .motto:nth-child(5){grid-column:span 1}.signature #custom{grid-column:span 3;min-width:0;height:100%;border-radius:9px}
+.staffProfile{width:min(1000px,calc(100% - 48px));grid-template-columns:36% minmax(0,1fr);grid-template-areas:"card detail";margin:26px auto;min-height:530px}
+.staffProfile>section{grid-area:detail;min-width:0;display:flex;flex-direction:column;gap:17px;padding:30px}.staffProfile .terms{margin:0}.staffProfile .faceRow{gap:5px}
+.staffProfile .facepick{font-size:20px}.profileAct{justify-content:flex-end;margin-top:4px}.story{border-radius:10px;background:#f2f7ff;padding:16px}.story b{color:#2956ad}.story p{line-height:1.65;margin-top:6px;color:#435779}
+.ready{width:fit-content;max-width:100%;padding:4px 6px 4px 13px;gap:7px;font-size:13px;margin:0 auto 15px;border-radius:10px;background:#eff6ff;color:#476590}.ready .link{padding:3px;font-size:13px}.ready>.ic{color:#12a07f}.ready .icon{width:24px}
+.signinBox{margin:auto;min-width:min(390px,100%);padding:34px;display:flex;flex-direction:column;align-items:center;background:white;border:1px solid var(--line);border-radius:19px;gap:12px;box-shadow:0 8px 30px #3467b515}
+.signinBox p{color:#536788}.bigface{width:86px;height:86px;border-radius:26px;display:grid;place-items:center;background:#e8f1ff;font-size:43px}.signinBox .btn{width:100%;margin-top:13px}.signinBox h2{font-size:17px;word-break:break-all}
+.cropPanel{display:flex;flex-direction:column;align-items:center;gap:15px;text-align:center}.cropPanel canvas{width:min(278px,100%,50dvh);height:auto;border-radius:22%;border:3px solid white;box-shadow:0 0 0 2px #91b3ff,0 8px 18px #11357523;cursor:grab;touch-action:none}
+.cropPanel canvas:active{cursor:grabbing}.cropPanel p{font-size:13px;color:#667695;margin:0}.zoom{width:min(100%,306px);gap:10px;font-size:13px}.zoom input{min-width:0;width:auto;flex:1;accent-color:var(--blue);height:30px;padding:0;border:none}.zoom output{min-width:40px}.redo .motto{font-size:13px;padding-inline:9px}.redo input{min-width:0;font-size:14px}#redoNotice{color:#be394b}
+
+
+@media(max-height:820px) and (min-width:861px){
+ #fly .entry{padding-block:16px}.joinHeading{padding-top:22px}.joinHeading h1{font-size:25px}.joinInfo{padding-block:17px;gap:15px}.joinHeading p{margin-top:4px}.joinInfo .field{gap:5px}.entry .joinFooter{padding-block:14px 18px}
+ .staffSide .idcard{width:255px}.staffSide .idcontent{padding-bottom:22px}.staffSide .idtop{height:118px}.signature .motto{min-height:39px}.faceRow .facepick{max-width:44px}
+}
+@media(min-width:861px) and (max-height:710px){
+ .joinInfo{gap:10px;padding-block:12px}.entry .joinFooter{padding-block:11px}.joinHeading{padding-top:15px}.joinHeading h1{font-size:22px}.signature .signs{margin-top:6px;gap:7px}.signature .motto{min-height:35px}.faceChooser .line{margin-bottom:6px}.joinInfo input,.joinInfo select{height:38px}.joinInfo .inside .icon{top:3px}.entry .joinFooter .btn{min-height:41px}
+}
+@media(min-width:861px) and (max-width:1050px){
+ #fly .entry{padding-inline:16px}.joinShell{--pad:22px;grid-template-columns:minmax(0,1fr) 32%}.staffSide{padding-inline:13px}.staffSide .idcard{width:min(95%,246px)}
+ .faceRow{gap:5px}.faceRow .addPhoto{font-size:12px;gap:4px;min-height:38px}.staffFields.bio{grid-template-columns:1fr 1fr 1fr 1.35fr 1.35fr;gap:6px}.entry .staffFields select{padding-left:8px;padding-right:15px;font-size:13px;background-position:right 3px center}.joinFooter .sub{font-size:12px}.staffProfile{margin:14px auto;width:calc(100% - 24px)}.staffProfile>section{padding:20px}.staffProfile .facepick{font-size:17px}
+}
+@media(max-width:860px){
+ #fly .entry{padding:0;background:white;scrollbar-gutter:auto;scroll-padding-bottom:88px}
+ .entry .joinShell,.staffProfile{display:flex;flex-direction:column;box-shadow:none;overflow:visible;width:100%;border-radius:0;border:none;--pad:clamp(16px,4.4vw,32px);margin:0}
+ .joinHeading{padding:17px var(--pad) 14px}.joinHeading h1{font-size:22px}.joinHeading p{font-size:13px;line-height:1.55}.entry .joinInfo{padding:16px var(--pad) 20px;gap:16px}
+ .staffSide{border:0;border-block:1px solid #dcebfd;padding:17px 14px 12px;gap:12px}.staffSide .idcard,.staffSide .idcard:hover{width:min(355px,94%);transform:none;border-radius:14px;box-shadow:0 7px 15px #2d519922,0 0 0 3px #ffffffce}.staffSide .strap,.staffSide .slot,.staffSide .barlines,.staffSide .badgeLabel{display:none}
+ .staffSide .idtop{border-radius:13px 13px 0 0;padding:8px 14px;height:36px;font-size:13px}.staffSide .idcontent{margin:0;display:grid;grid-template-columns:60px minmax(0,1fr);gap:1px 12px;text-align:left;padding:10px 14px 7px;align-items:center}.staffSide .idcontent .face{width:57px;height:57px;grid-row:1/4;border:none;border-radius:14px;margin:0;font-size:32px}.staffSide .idcontent .face i{width:22px;height:22px;bottom:-4px}.staffSide .idcontent .face .ic{width:12px;height:12px}
+ .staffSide .idcontent h2{margin:0;font-size:16px;letter-spacing:0}.staffSide .idcontent .sub,.staffSide .idtext{font-size:12px}.staffSide .idtext{min-height:16px;justify-content:flex-start;padding:0;line-height:1.45}.staffSide .serial{grid-column:1/-1;font-size:10px;text-align:right;margin-top:2px}.staffSide .tints{gap:17px;padding:3px 0}.staffSide .tint{width:22px;height:22px}
+ .staffSide .doodle{height:auto;width:100%;top:-52%;opacity:.9}.staffFields.bio{gap:8px}.signature .motto{padding:0 10px}.entry .joinFooter{position:sticky;bottom:0;margin:0;z-index:4;padding:10px var(--pad) max(10px,env(safe-area-inset-bottom));box-shadow:0 -4px 15px #11397809}
+ .staffProfile>section{padding:18px var(--pad)}.staffProfile .story{padding:12px;font-size:13px}.staffProfile .terms{padding:14px 12px}
+ .entry.loginMode{background:#eef5ff!important;padding:12px!important}.signinBox{max-width:98%;min-width:min(100%,350px);padding:25px 16px}
+}
+@media(max-width:690px){
+ .staffBrand{display:inline;font-weight:600;font-size:13px}.fsnav .fsitem{width:33.3%}.joinFooter .sub{display:none}.entry .joinFooter .btn{width:100%}.joinHeading h1{font-size:21px}.joinHeading .link{font-size:13px}
+ .staffFields{gap:10px}.staffFields.bio{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 9px}.staffFields.bio .field{grid-column:span 2}.staffFields.bio .field:nth-child(n+4){grid-column:span 3}
+ .faceRow,.staffProfile .faceRow{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.faceRow .facepick,.staffProfile .facepick{max-width:42px;font-size:clamp(16px,4.8vw,22px);justify-self:center}
+ .faceChooser{position:relative}.faceChooser .line{min-height:32px;margin-bottom:8px;justify-content:start;gap:12px}.faceChooser .sub{display:none}.faceChooser .photoDel{font-size:12px}
+ .addPhoto{position:absolute;right:0;top:0;min-height:32px;border-radius:8px;padding:0 10px}.addPhoto .photoImage{width:23px;height:23px}.entry .field>span small{font-size:11px;margin-left:5px}.entry .field>span{font-size:13px}.joinInfo .field{gap:5px}
+ .signature .signs{gap:8px}.signature .motto{padding:0 7px;font-size:13px;gap:5px}.signature .motto:nth-child(5){grid-column:1 / -1;grid-row:3;justify-content:flex-start;background:transparent;border:0;pointer-events:auto;box-shadow:none;width:91px;padding:0 8px;z-index:1}.signature #custom{grid-column:1 / -1;grid-row:3;padding-left:89px;height:43px}
+ .signature .motto:nth-child(5).on+#custom{border-color:var(--blue);background:#f3f7ff}.entry .flabel{font-size:13px}.ready{gap:4px;font-size:12px;padding-inline:8px}.ready .link{font-size:12px}.ready .icon{width:21px}.ready .ic{width:14px}
+ .redo{display:flex;flex-direction:column;gap:6px}.redo .motto{min-height:36px}.redo input{height:40px}.cropPanel canvas{width:min(260px,93%,44dvh)}
+}
+@media(max-width:365px){
+ .entry .joinShell,.staffProfile{--pad:12px}.entry .field>span small{font-size:10px;margin-left:3px}.faceRow{gap:3px}.faceRow .facepick{font-size:15px}.signature .motto{font-size:12px;padding-inline:5px}.signature .radio{width:13px;height:13px}.signature #custom::placeholder{font-size:12px}.ready{font-size:11px}.ready>.ic{display:none}.ready .link{font-size:11px}
+}
+@media(max-height:520px){
+ .cropPanel{display:grid;grid-template-columns:40% 1fr;gap:9px}.cropPanel canvas{grid-row:1/3;width:min(100%,45dvh)}.cropPanel .zoom{width:100%;gap:4px}.cropPanel p{font-size:12px}.entry .joinFooter{padding-block:6px}.entry .joinFooter .btn{min-height:35px}
+}
+
+.story b{display:flex;align-items:center;gap:6px}.staffProfile .terms b{overflow-wrap:anywhere}
+@media(max-width:690px){
+ .faceChooser .sub{display:block;font-size:11px}.joinHeading{padding-block:12px}.joinHeading p{margin-top:2px}.entry .joinInfo{gap:12px;padding-block:11px 13px}
+ .entry .staffSide{padding:13px 13px 9px;gap:10px}.entry .staffSide .idcontent{padding-block:7px 4px}.entry .staffSide .idtop{height:33px;padding-block:6px}.entry .staffSide .serial{margin-top:0}.entry .staffSide .idcontent .face{height:54px;width:54px}
+ .entry .faceChooser .line{margin-bottom:5px}.entry .staffFields.bio{row-gap:8px}.entry .joinInfo .field{gap:4px}
+ .entry .signature .signs{margin-top:6px;gap:6px 8px}.entry .signature .motto,.entry .signature #custom{height:39px;min-height:39px}
+ .entry .joinFooter{padding-block:8px max(8px,env(safe-area-inset-bottom))}.entry .joinFooter .btn{min-height:42px}
+ .staffFields select{padding-left:9px}.entry .joinInfo .staffFields input,.entry .joinInfo .staffFields select{height:38px}.staffFields .inside .icon{top:3px}
+}
+@media(max-width:365px){.joinHeading p{font-size:12px}.faceChooser .line{gap:7px}.faceChooser .sub{font-size:10px}.signature #custom{padding-left:75px}.entry .signature .motto:nth-child(5){width:75px}}
+
+@media(max-width:690px){
+ #fly .entry .joinInfo{padding-top:10px;padding-bottom:10px;gap:11px}.entry .staffSide{padding-top:12px}
+ .joinInfo .field>span{white-space:nowrap}.entry .signature,.entry .staffFields{scroll-margin-bottom:80px}
+ .entry .joinHeading,.entry .joinInfo{min-width:0}
+}
+@media(min-width:861px) and (max-height:650px){#fly .entry{padding-block:10px}.entry .joinFooter{position:sticky;bottom:-10px;z-index:4}}
+@media(max-width:365px){.staffProfile .faceRow{gap:3px}.staffProfile .faceRow .facepick{font-size:15px}}
+@media(max-width:355px){.entry .field>span small{display:none}}
+@media(prefers-reduced-motion:no-preference){.joinShell{animation:reveal .24s ease-out}.ready{animation:reveal .3s ease-out}}
+
+
+/* 飞鼠第一次启动 */
+#tour{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;overflow:hidden;animation:none}
+#tour::backdrop{background:transparent;backdrop-filter:none}
+#tour[open]{display:grid;place-items:center}
+#tour.intro::backdrop{background:#10275069;backdrop-filter:blur(2.2px)}
+.tourCard{width:min(378px,calc(100% - 28px));position:absolute;border-radius:20px;background:#fff;box-shadow:0 24px 70px #08256638,0 4px 20px #0e275a14;isolation:isolate;outline:none}
+.tourContent{background:#fff;border-radius:inherit;overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 26px);scrollbar-width:thin}
+.intro .tourCard{width:min(426px,calc(100% - 32px));position:relative}
+.tourHead{display:flex;align-items:center;gap:9px;padding:14px 17px 0 23px;color:#3565c4;font-size:13px;line-height:1.4;font-weight:600}
+.tourHead .fslogo{width:22px;height:22px;margin-right:-4px}
+.tourHead small{color:#7484a5;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.tourSkip{margin-left:auto;font-weight:500;font-size:13px;padding:7px 9px;color:#556988;background:#f3f6fc;border-radius:10px;min-width:48px}
+.tourSky{background:linear-gradient(180deg,#e6f2ff 0%,#dcecff 65%,white 100%);border-radius:20px 20px 0 0}
+.tourSky .tourSkip{background:#ffffffbd}
+.tourSky .tourSkip:hover{background:white}
+.tourArt{width:100%;height:auto;margin:0 auto}
+.tourText{padding:12px 24px 0}.tourText h2{font-size:22px;color:#172a4d;line-height:1.38;letter-spacing:.2px;outline:none}
+.tourText>p{text-wrap:balance;color:#526480;line-height:1.78;font-size:15px;margin:9px 0 0}
+.intro .tourText{padding:2px 29px 0}.intro .tourText h2{font-size:26px}
+.tourActions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 22px}
+.intro .tourActions{padding:23px 28px 25px}
+.tourGo.btn{min-height:44px;padding:0 19px;font-size:14px;border-radius:11px;gap:9px;min-width:135px}
+@keyframes guideIn{from{opacity:.2;transform:translateY(6px) scale(.985)}}
+@media(prefers-reduced-motion:no-preference){.tourCard{animation:guideIn .2s ease-out}}
+@media(max-width:420px){.tourHead{padding:12px 13px 0 18px;gap:7px}.tourText,.intro .tourText{padding-left:20px;padding-right:20px}.tourText h2{font-size:20px}.intro .tourText h2{font-size:23px}.tourText>p{font-size:14px}.tourActions,.intro .tourActions{padding:18px 20px 20px}.tourGo.btn{padding:0 14px;min-width:120px}}
+@media(max-height:520px){.tourHead{padding-top:8px}.tourCard .tourText{padding-top:5px}.tourText>p{margin-top:5px;font-size:14px;line-height:1.55}.tourActions,.intro .tourActions{padding-top:12px;padding-bottom:14px}.tourArt{max-height:105px}.tourText h2,.intro .tourText h2{font-size:20px}.tourGo.btn{min-height:38px}}
+@media(max-height:415px) and (min-width:520px){.intro .tourCard{width:min(570px,94%)}.intro .tourContent{display:grid;grid-template-columns:39% 1fr;grid-template-rows:auto auto auto}.tourSky{display:contents}.intro .tourHead{grid-column:2;padding:13px 16px 0 19px}.tourArt{height:100%;width:100%;max-height:none;grid-column:1;grid-row:1/4;background:linear-gradient(#dcf0ff,#eff5ff);border-radius:19px 0 0 19px}.intro .tourText,.intro .tourActions{padding-left:20px;padding-right:20px}.tourText h2{font-size:18px}.tourHead{padding-top:7px}.tourText{padding-top:2px}.tourActions{padding-block:10px}.tourGo.btn{min-height:36px}}
+.intro .tourActions .tourGo{width:100%;min-height:45px;font-size:15px}
+#tour .tourHead{gap:9px}
+#tour .tourHead .tourSkip{color:#425d89}
+#tour .tourText h2{letter-spacing:.4px}
+#tour .tourContent{scrollbar-width:thin}
+@media(max-height:415px) and (min-width:520px){#tour .tourActions .tourGo{min-height:38px}#tour .tourText h2{font-size:21px}}
+@media(max-width:365px){#tour .tourText p{line-height:1.65}#tour .tourActions{padding-top:15px}}
+
+</style></head><body>
+<input type="file" id="photoFile" hidden accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp"><div id="fly"></div><dialog id="tour" class="intro" aria-labelledby="welcomeTitle" aria-describedby="welcomeCopy"></dialog><dialog id="dialog"></dialog><div id="toast" role="status"></div><script>
+'use strict';
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),rand=a=>a[Math.floor(Math.random()*a.length)],different=(a,v)=>rand(a.filter(x=>x!==v)),tick=i=>i?' on':'',pressed=i=>' aria-pressed="'+!!i+'"',button=(a,t,cl='btn',attrs='')=>`<button type="button" class="${cl}" data-a="${a}" ${attrs}>${t}</button>`;
+const glyph={
+upload:'M12 16V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4',camera:'M4 6h4l2-3h4l2 3h4q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',exit:'M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m-1-8h12m-5-5 5 5-5 5',
+arrow:'M4 12h16m-6-6 6 6-6 6',back:'M20 12H4m6-6-6 6 6 6',next:'M9 5l7 7-7 7',check:'m4 13 5 5L20 6',down:'M5 9l7 7 7-7',x:'M6 6l12 12M6 18L18 6',expand:'M4 10V4h6M4 14v6h6M14 20h6v-6M14 4h6v6',reload:'M20 9a8 8 0 1 0-1 8M20 4v6h-6',shuffle:'M3 6h3c5 0 6 12 12 12h3l-3-3m3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3l-3-3m3 3-3 3',lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.1',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.1',
+user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1a8 6 0 0 1 16 0v1',sound:'M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8M19 5q7 7 0 14',mute:'M3 9v6h4l5 4V5L7 9zM16 9l6 6m0-6-6 6',pin:'M12 22s8-8 8-13a8 8 0 1 0-16 0c0 5 8 13 8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0',team:'M15 8A4 4 0 1 1 7 8a4 4 0 1 1 8 0M3 20v-1a6 5 0 0 1 6-5h3a6 5 0 0 1 6 5v1M18 5q4 3 0 6m2 4q2 2 2 5',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',cap:'m2 9 10-5 10 5-10 5zM5 11v6q7 5 14 0v-6M22 9v7',
+bag:'M8 7V4h8v3M3 7h18v13H3zM3 12q9 4 18 0M12 12v4',badge:'M9 5H3v15h18V5h-6M10 3h4v4h-4zM10.5 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M6 17q2-4 5 0M14 12h4m-4 4h3',code:'M7 6l-6 6 6 6M17 6l6 6-6 6m-4-14-3 16',trend:'M3 20h18M5 16v-4m6 4V6m6 10V9',book:'M12 6Q7 3 2 5v14q5-2 10 0 5-2 10 0V5q-5-2-10 1v13',pen:'M4 15 16 3l5 5L9 20l-6 1zM13 6l5 5M4 15l5 5',heart:'M12 21 3 12C-3 5 6 0 12 7c6-7 15-2 9 5Z',atom:'M12 3a9 9 0 1 1-9 9 9 9 0 0 1 9-9M3 12h18M12 3q-8 9 0 18 8-9 0-18',
+paper:'M5 3h10l4 4v14H5zM14 3v6h5M9 13h6m-6 4h5',mail:'M2 5h20v14H2zM2 6l10 8 10-8',spark:'M10 4Q10 12 2 12q8 0 8 9 0-9 8-9-8 0-8-8M19 2v6m-3-3h6',shield:'M12 2 3 6v5c0 5 5 9 9 11 4-2 9-6 9-11V6zM8 12l3 3 5-6',msg:'M21 12a9 9 0 0 1-9 9q-3 0-5-1l-5 1 1-6Q0 3 12 3a9 9 0 0 1 9 9M8 12h.1M12 12h.1M16 12h.1',cal:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15l3 3 5-5',send:'m3 4 19 8-19 8 3-8zM6 12h14',desktop:'M2 4h20v13H2zM8 21h8m-4-4v4',home:'m3 11 9-8 9 8v10h-6v-7H9v7H3Z',eye:'M2 12q10-15 20 0-10 15-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
+};
+function ic(k){return `<svg aria-hidden="true" class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[k]}"/></svg>`}
+const icon=(a,k,t,cl='icon')=>button(a,ic(k),cl,`title="${t}" aria-label="${t}"`);
+const mark='<svg class="logo" aria-hidden="true" viewBox="0 0 36 36"><g transform="skewX(-9) translate(3 0)"><rect x="1" y="12" width="6" height="12" rx="3" fill="#30c9e5"/><rect x="10" y="3" width="6" height="30" rx="3" fill="#3477ff"/><rect x="19" y="8" width="6" height="22" rx="3" fill="#2857ef"/><rect x="28" y="5" width="6" height="12" rx="3" fill="#27b7ed"/></g></svg>';
+const pet='<svg class="pet" viewBox="0 0 62 62" aria-hidden="true"><rect width="62" height="62" rx="17" fill="#deebff"/><path d="M12 19Q12 10 21 10H41Q51 10 51 22V34Q51 43 42 43H27L17 50V43Q10 42 10 33Z" fill="#4478ff"/><path d="M20 30Q20 21 29 21H44Q54 21 54 31V40Q54 47 48 48V54L39 48H29Q20 48 20 39Z" fill="white"/><path stroke="#20438a" stroke-width="3.6" stroke-linecap="round" d="M32 33v3m10-3v3"/><path fill="#ff7181" d="M48 22 41 15Q38 8 44 8q3 0 4 3 2-4 6-3 6 3 1 8Z"/></svg>';
+const degrees=['本科','硕士','博士'],genders=['女','男','保密'];
+const majors=[
+['计算机','code','以前觉得这个需求很简单，直到上一个实习生把代码交给了你。','研发排期我抄送你了，先别替张三估工时啊。'],
+['商科','trend','你能把一次寝室团购，讲成一个从零到一的商业案例。','把你的商业直觉带上，看看养搭子的人为什么愿意留下来。'],
+['人文社科','book','你写过两万字的田野报告，接下来要试着把它塞进一页需求文档。','听说你擅长访谈，周一那些没写在问卷上的话也帮我留意一下。'],
+['艺术设计','pen','看一眼就知道按钮往左偏了两像素。现在你得解释为什么要有这个按钮。','小美刚好缺个人一起看原型，改稿前先把问题弄清楚。'],
+['心理学','heart','你很会倾听。直到有人问，用户嘴里的“随便”到底是什么意思？','帮我看看，用户说“没事”的时候，真的没事吗？'],
+['其他专业','atom','当初选择转行，是因为好奇大家平时到底在忙什么。','新视角挺好，遇到听不懂的黑话尽管问我。']
+];
+const exp=[
+[['产品实习','做过竞品分析，知道截图之前先关掉自己的消息弹窗。'],['校园组织','开过五十人的例会，最擅长收集“收到”。'],['创业项目','和室友一起做过一款 App，用户主要是室友。'],['第一次上班','刚找到打印机，已经开始担心转正答辩。']],
+[['产品经理','独立跟过三个版本，两个上线，一个还在等排期。'],['运营转岗','带过上千人的社群，知道用户生气时爱发哪张表情包。'],['研发转岗','以前负责评估需求，现在负责解释需求。'],['连续创业','做过产品、运营、融资和公司注销的全流程。']],
+[['用户研究','整理过上百条访谈，知道沉默也是一种回答。'],['产品策划','在岗改了十七版原型，终于等到自己的名字写在负责人一栏。'],['数据分析','上次让全组安静下来，只用了一句“分母是什么”。'],['社区运营','记得每个热帖的来龙去脉，也记得每次加班的夜宵。']]
+];
+const signs=['随时找我，使命必达','擅长拒绝无效会议','钱到位，活到位','热爱工作，拥抱变化','自定义'];
+const avas=['🦊','🐱','🐻','🐰','🐼','🐸','🧑‍💻','👩‍💼'];
+const tints=[['飞鼠蓝','#265af0','#4d99ff'],['深海黑','#111d37','#475974'],['心跳橙','#eb5366','#ff9159'],['薄荷绿','#018374','#21b99c']];
+const names=['林小夏','裴晚','周可','陈星野','徐安安','江屿','许乐','叶澄','严冬','沈知遥','赵云舒','林川','宋明月','蒋小满','李青禾','顾溪','苏湛','安冉','唐予初','冯嘉木','白一舟'];
+const alias=['小麦','慢半拍','柠檬茶','山竹','橘子','六月','团子','路西','星云','一筒','阿七','无花果'];
+const key='feishu-staff-v1',make=()=>({mode:'register',welcomed:false,app:3,name:rand(names),gender:2,age:22,degree:0,major:2,exp:0,alias:'',no:'26'+Math.floor(1000+Math.random()*9000),avatar:0,photo:'',tint:0,sign:-1,custom:'',sound:true,channel:0,read:[false,false],messages:[[],[]],draft:['',''],result:'',mailRead:false,tip:true});
+let s=make(),listMode=false,timer,audioCtx,saveFailed=false;
+try{const d=JSON.parse(sessionStorage.getItem(key));if(d&&['register','signedOut','home'].includes(d.mode)&&d.no&&Array.isArray(d.messages)){s={...s,...d};if(!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(s.photo))s.photo=''}}catch{}
+function save(){try{sessionStorage.setItem(key,JSON.stringify(s));saveFailed=false}catch{if(!saveFailed){saveFailed=true;toast('浏览器未能保存进度，刷新后可能需要重新登记。')}}}
+const plain=x=>String(x||'').trim(),motto=()=>s.sign===4?plain(s.custom):signs[s.sign]||'',who=()=>plain(s.alias)||plain(s.name)||'新同学';
+function ping(){if(!s.sound)return;try{audioCtx??=new AudioContext();audioCtx.resume();[659,880].forEach((v,i)=>{const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+.075*i;osc.frequency.value=v;g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(.038,t+.013);g.gain.exponentialRampToValueAtTime(.00001,t+.27);osc.connect(g);g.connect(audioCtx.destination);osc.start(t);osc.stop(t+.29)})}catch{}}
+function toast(t){const el=$('#toast');el.textContent=t;el.className='open';clearTimeout(timer);timer=setTimeout(()=>el.className='',2450)}
+function show(t,b,footer=''){const d=$('#dialog');d.innerHTML=`<div class="line"><h3>${t}</h3>${icon('close','x','关闭')}</div><div class="dialogbody">${b}</div>${footer?'<div class="row dialogfoot">'+footer+'</div>':''}`;if(!d.open)d.showModal()}
+function close(){if($('#dialog').open)$('#dialog').close()}
+
+const experiences=exp.flat(),ages=()=>Array.from({length:26},(_,i)=>i+20);
+const userPic=()=>s.photo?`<img class="photoImage" alt="我的头像" draggable="false" src="${esc(s.photo)}">`:avas[s.avatar];
+const plane='<svg class="fslogo" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 11Q1 9 4 8L37 3 17 20Z" fill="#28d1c2"/><path d="M8 31 13 17 37 3 19 25Z" fill="#108af7"/><path d="M8 31 17 22 22 26Z" fill="#184ecc"/><path d="M16 21 37 3 26 36Q25 39 23 36Z" fill="#3368ff"/></svg>';
+function topbar(){
+ const inApp=s.mode==='home';
+ return `<header class="fsheader line"><div class="row"><div class="flymark row">${plane}<b>飞鼠</b></div><i class="sep"></i><span class="company">心脏跳动</span>${inApp?button('app:2','<span class="userdot">'+userPic()+'</span><span class="trunc">'+esc(who())+'</span>','mobileuser','aria-label="查看我的工牌"'):'<span class="staffBrand">心脏跳动</span>'}<span class="fsrole">${inApp?'心跳搭子工作组':s.mode==='register'?'新员工注册':'账号登录'}</span></div>
+ <div class="row fshelp"><time>${ic('clock')}周五 ${inApp?'14:00':'13:58'}</time><i class="sep"></i>${icon('sound',s.sound?'sound':'mute',s.sound?'静音':'开启提示音')+icon('help','help','帮助')+button('reset',ic('reload')+'<span>重新开始</span>','reset row','title="重新开始" aria-label="重新开始"')}</div></header>`
+}
+const kv=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+const fieldTitle=(label,inner)=>`<label class="field"><span>${label}</span>${inner}</label>`;
+function pick(label,k,options){return fieldTitle(label,`<select id="${k}" aria-label="${label}">${options.map((t,i)=>`<option value="${k==='age'?t:i}" ${s[k]===(k==='age'?t:i)?'selected':''}>${t}${k==='age'?' 岁':''}</option>`).join('')}</select>`)}
+function historyField(){
+ return fieldTitle('过往经历',`<select id="exp" aria-label="过往经历">${exp.map((group,j)=>`<optgroup label="${['在校经历','工作经历','实习方向'][j]}">${group.map(([t],i)=>`<option value="${j*4+i}" ${s.exp===j*4+i?'selected':''}>${t}</option>`).join('')}</optgroup>`).join('')}</select>`)
+}
+function avatarPicker(){
+ return `<div class="faceChooser"><div class="line"><div class="flabel">头像</div>${s.photo?button('removePhoto',ic('x')+'移除照片','link photoDel'):'<small class="sub">照片只在本机处理</small>'}</div>
+ <div class="faceRow">${avas.map((a,i)=>button('avatar:'+i,a,'facepick'+tick(!s.photo&&i===s.avatar),pressed(!s.photo&&i===s.avatar)+' aria-label="头像 '+a+'"')).join('')}
+ ${button('upload',(s.photo?userPic():ic('upload'))+(s.photo?'更换照片':'上传照片'),'addPhoto'+tick(!!s.photo))}</div></div>`
+}
+function signaturePicker(){
+ return `<div class="signature"><div class="flabel">工牌签名<small>必选，可自定义</small></div>
+ <div class="signs">${signs.map((t,i)=>button('sign:'+i,'<i class="radio"></i>'+t,'motto'+tick(s.sign===i),pressed(s.sign===i))).join('')}<input id="custom" autocomplete="off" maxlength="30" placeholder="自己写一句，最多 30 字" value="${esc(s.custom)}" aria-label="自定义签名"></div></div>`
+}
+function badge(){
+ const t=tints[s.tint];return `<div class="idcard" style="--c:${t[1]};--d:${t[2]}"><div class="idtop"><div class="slot"></div><div class="line"><b>心脏跳动</b><small>HEARTBEAT</small></div></div>
+ <div class="idcontent">${button('upload',userPic()+'<i>'+ic('camera')+'</i>','face','title="更换工牌照片" aria-label="更换工牌照片"')}<h2 id="badgename">${esc(who())}</h2><div class="sub">产品经理 · 心跳搭子工作组</div>
+ <div class="idtext" id="badgemotto">${esc(motto()?'「'+motto()+'」':'等你写下第一句签名')}</div>
+ <div class="barlines"></div><div class="serial">HB-${s.no}</div></div></div>`
+}
+function badgeSide(edit){
+ return `<aside class="staffSide showbadge col center"><span class="badgeLabel">${ic('badge')}${edit?'工牌预览':'电子工牌'}</span>
+ <svg class="doodle" viewBox="0 0 400 545" fill="none" aria-hidden="true"><path d="M-15 228C70 210 82 87 29 123S54 253 146 89 332 204 395 49" stroke="#a6c7fb" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 8"/><path d="m341 90 34-12-14 32-5-17-15-3Z" fill="#77a5ff"/><path d="m356 93 19-15-26 18-4 8Z" fill="#45cfc0"/><path d="m28 331 5 13 12 5-12 4-5 13-5-13-12-4 12-5Z" fill="#ffbe55"/><path d="m358 371 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#70a6ff"/><circle cx="50" cy="85" r="5" fill="#63d4cb"/></svg>
+ <div class="strap"></div>${badge()}<div class="tints row center">${edit?tints.map((a,i)=>button('tint:'+i,i===s.tint?ic('check'):'','tint',`aria-label="${a[0]}" title="${a[0]}" style="background:${a[1]}"${pressed(i===s.tint)}`)).join(''):'<span class="tag green">'+ic('check')+'已激活</span>'}</div>
+ </aside>`
+}
+function registration(){
+ return `<main class="app entry" aria-label="注册飞鼠账号"><div class="joinShell">
+ <div class="joinHeading"><div class="line"><h1>注册飞鼠账号</h1>${button('roll',ic('shuffle')+'随机资料','link')}</div><p>欢迎入职！你是「心跳搭子」工作组的产品经理。</p></div>
+ ${badgeSide(true)}
+ <section class="joinInfo" aria-label="个人信息">
+ ${avatarPicker()}
+ <div class="staffFields">
+ <div class="field"><span><label for="name">姓名</label></span><div class="inside"><input id="name" value="${esc(s.name)}" maxlength="12" autocomplete="off" placeholder="角色姓名">${icon('name','reload','随机姓名')}</div></div>
+ <div class="field"><span><label for="alias">花名</label><small>同事会这样称呼你</small></span><div class="inside"><input id="alias" value="${esc(s.alias)}" maxlength="12" placeholder="默认使用姓名" autocomplete="off">${icon('nickname','shuffle','随机花名')}</div></div>
+ </div>
+ <div class="staffFields bio">${pick('性别','gender',genders)}${pick('年龄','age',ages())}${pick('学历','degree',degrees)}${pick('专业背景','major',majors.map(v=>v[0]))}${historyField()}</div>
+ ${signaturePicker()}
+ </section>
+ <div class="joinFooter"><span class="sub row">${ic('shield')}游戏内账号，可用虚拟资料</span>${button('register','注册并领取工牌'+ic('arrow'))}</div>
+ </div></main>`
+}
+function signIn(){
+ return `<main class="app entry loginMode"><section class="signinBox"><div class="bigface">${userPic()}</div><h1>登录飞鼠</h1><h2>${esc(who())}</h2><p>心脏跳动 · 产品经理 · HB-${s.no}</p>${button('login','使用此账号登录'+ic('arrow'))}${button('reset','注册新账号','link')}<small class="sub">模拟账号仅保存在当前标签页</small></section></main>`
+}
+function myCard(){
+ return `<div class="job"><div class="modulehead line"><h2>我的工牌</h2>${button('logout',ic('exit')+'退出登录','link')}</div>
+ <div class="staffProfile">${badgeSide(false)}<section><h2>个人信息</h2>
+ <div class="terms">${kv('姓名',esc(s.name))+kv('花名',esc(who()))+kv('工号','HB-'+s.no)+kv('职位','产品经理')+kv('年龄 / 性别',s.age+' 岁 · '+genders[s.gender])+kv('学历',degrees[s.degree])+kv('专业背景',majors[s.major][0])+kv('过往经历',experiences[s.exp][0])+kv('带教','陈默')+kv('直属上级','Alex')}</div>
+ <div class="story"><b>${ic('spark')} 角色小传</b><p>${majors[s.major][2]}<br>${experiences[s.exp][1]}</p></div>
+ ${avatarPicker()}
+ <div class="profileAct row wrap">${button('again','重选签名','ghost')+button('app:3','回到消息'+ic('arrow'))}</div></section></div></div>`
+}
+
+const npcs=[['陈默','产品经理 · 你的带教','👨‍💼'],['行政小乔','行政 · 入职服务','👩🏻‍💼']];
+const outcome=[
+ ['看你签名这么积极，太好了！我先把你拉进六个项目群，你有空都关注一下。',['先拉我进核心群吧','好，六个都来吧'],['行。先加心跳搭子项目群，其他五个等用上再说。','够爽快！先把核心群置顶，别让消息把你淹了。']],
+ ['巧了，周一有个会，专门讨论怎么减少无效会议。你来吗？',['先发个议程？','来，给我留个位子'],['你这一问还真问住我了。我先发份文档，没分歧就把会取消。','行，发你日历了。这个会争取半个小时内结束。']],
+ ['新同学，你知道这个签名全公司都能看到吧？',['我知道，先留着吧','那我再想一句'],['行，够坦诚。财务那边想请你当嘴替。','点「我的工牌」就能重选。我就当没看到。']],
+ ['“热爱工作，拥抱变化”，好！刚好，今天的需求又改了。你想听哪个版本？',['先看最新的','先说说为什么改'],['最新版发你了，文件名带“真的最终版”的那个。','好问题。上次设计出来的动效，把用户聊天的最后一句挡住了。']],
+ ['',['这是我的座右铭','第一天，先低调点'],['我记住了，等转正那天我们再来看看这句话。','明白，先从认识项目组开始吧。']]
+];
+function branch(){if(s.sign!==4)return s.sign;return [/(随时找我|使命必达|随叫随到)/,/无效会议|少开会|拒绝开会/,/钱到位|发工资|发薪/,/热爱工作|拥抱变化/].findIndex(r=>r.test(motto()))}
+function scene(){
+ const b=branch(),kind=b<0?4:b,entry=outcome[kind],by=kind===2?1:0;
+ const opener=kind!==4?entry[0]:`“${motto()}”——刚看到你的工牌，这句我得记下来。是你自己写的吗？`;
+ const lines=[[`${s.alias}，欢迎加入心跳搭子工作组！我是陈默，接下来四周我带你。${majors[s.major][3]}`],[`${s.alias}，你好呀！我是行政小乔。工牌生效啦！周五下午先在飞鼠里认认同事。`]];
+ lines[by].push(opener);
+ return {kind,by,lines,options:entry[1],responses:entry[2]}
+}
+function launch(replay=false){
+ if(!plain(s.name)){toast('请填写角色姓名');$('#name').focus();return}
+ if(!motto()){toast(s.sign===4?'请写一句签名':'请选择或填写工牌签名');$('.signature').scrollIntoView({block:'center'});$(s.sign===4?'#custom':'.motto')?.focus({preventScroll:true});return}
+ s.name=plain(s.name);s.alias=who();s.custom=plain(s.custom);s.mode='home';s.channel=scene().by;s.read=[false,false];s.messages=[[],[]];s.draft=['',''];s.result='';s.tip=!replay;ping();go(3)
+}
+function messages(i){return [...scene().lines[i].map(t=>({t})),...s.messages[i]]}
+function displayFace(i){return `<span class="avatar npc${i}">${npcs[i][2]}</span>`}
+
+const title=['','收件箱','电子工牌','消息'];
+function fsNav(){
+ const unread=s.read.filter(v=>!v).length;
+ return `<nav class="fsnav" aria-label="飞鼠导航">
+ ${button('app:2',`<span class="headshot">${userPic()}<i></i></span><span style="min-width:0"><b class="trunc">${esc(who())}</b><small>产品经理</small></span>`,'profileFS')}
+ ${[3,1,2].map(i=>{
+ let n=i===3?unread:i===1&&!s.mailRead?1:0;
+ return button('app:'+i,`<span class="fsnavicon">${ic(['','mail','badge','msg'][i])}${n?'<i class="num">'+n+'</i>':''}</span><span class="wide">${title[i]}</span><span class="thin">${i===2?'工牌':title[i]}</span>`,'fsitem'+tick(i===s.app),'aria-label="'+title[i]+'"'+(s.app===i?' aria-current="page"':''))
+ }).join('')}
+ <div class="divider wide"></div>${button('cal',ic('cal')+'日历','fsitem wide')+button('docs',ic('paper')+'云文档','fsitem wide')}
+ <div class="stretch"></div>${button('logout',ic('exit')+'退出登录','fsitem wide outLink')}</nav>`
+}
+function inbox(){
+ return `<div class="job"><div class="modulehead line"><h2>收件箱</h2>${button('cal',ic('cal')+'查看日历','link')}</div>
+ <div class="mailgrid"><aside><h3>全部邮件</h3><div class="letterTab on"><div class="line small">行政小乔<time>14:00</time></div><b>欢迎加入心脏跳动</b></div></aside>
+ <div class="lettercol"><section class="letter"><div class="row">${pet}<div><h2>欢迎加入心跳搭子工作组</h2><small class="muted">行政小乔　·　周五 14:00</small></div></div><hr>
+ <p>${esc(who())}，你的飞鼠账号已经开通，电子工牌也准备好了。</p>
+ <p>接下来四周，你是抖乐的产品经理。我们想让两个朋友能在聊天里合养一只小精灵。它应该什么时候出现，什么时候安静待着？这就是你的第一道产品题。</p>
+ <div class="terms">${kv('工作地点','杭州 · 心动园区 B 座')+kv('工号','HB-'+s.no)+kv('直属上级','Alex · 产品总监')+kv('带教','陈默 · 产品经理')}</div>
+ <p>周一上午十点开调研启动会，今天先和大家打个招呼吧。</p><hr>
+ <div class="row wrap">${button('docs','新人须知','ghost')+button('chen','联系陈默'+ic('msg'))}</div></section></div></div></div>`
+}
+function messagePane(){
+ const rows=[scene().by,1-scene().by];
+ const threadList=rows.map(i=>button('convo:'+i,displayFace(i)+`<span class="grow"><span class="line"><b>${npcs[i][0]}</b><small>14:00</small></span><span class="trunc">${esc(messages(i).at(-1).t)}</span></span>${s.read[i]?'':'<i class="num">1</i>'}`,'person'+tick(s.channel===i))).join('');
+ return `<div class="messenger ${listMode?'listmode':''}"><aside class="people"><div class="line"><h3>消息</h3>${button('docs','新人须知','link onlymobile')}</div>${threadList}</aside>${personThread()}</div>`
+}
+function draw(animate=false){
+ const inside=s.mode==='home';
+ $('#fly').innerHTML=topbar()+(inside?`<div class="fsbody">${fsNav()}<main class="app ${s.app===3?'msgpage':''} ${animate?'show':''}" aria-label="${title[s.app]}">${s.app===1?inbox():s.app===2?myCard():messagePane()}</main></div>`:s.mode==='register'?registration():signIn());
+ save();if(inside&&s.app===3)bottom()
+}
+function go(i,which){
+ close();s.app=i;listMode=false;
+ if(i===1)s.mailRead=true;
+ if(i===3){if(which!==undefined)s.channel=which;s.read[s.channel]=true}
+ draw(true)
+}
+function personThread(){const j=s.channel,z=scene(),ppl=npcs[j],reply=j===z.by?z.options:(j?['电脑在哪领？','谢谢小乔！']:['第一周做什么？','带我认识下团队？']);
+ const convo=messages(j);
+ return `<section class="thread">
+ <div class="line threadhead"><div class="row">${button('convos',ic('back'),'icon onlymobile','aria-label="消息列表"')}${displayFace(j)}<div><b>${ppl[0]}</b><div class="small muted">${ppl[1]}</div></div></div><div class="row">${icon('docs','paper','云文档','icon onlymobile')+button('cal',ic('cal'),'icon onlymobile','aria-label="日历"')+button('profile',ic('badge')+'我的工牌','link')}</div></div>
+ <div class="chatbody"><div class="day">周五 14:00　你已加入心脏跳动</div>
+ ${s.tip?`<div class="ready row">${ic('check')}<span>账号已开通，电子工牌已生成</span>${button('profile','查看工牌','link')+icon('dismiss','x','关闭提示')}</div>`:''}
+ ${convo.map(({t,me,sys})=>sys?`<div class="day event">${esc(t)}${resultAction()}</div>`:`<div class="bubbleline ${me?'me':''}">${me?'<span class="avatar self">'+userPic()+'</span>':displayFace(j)}<div class="bubble">${esc(t)}</div></div>`).join('')}
+ </div>
+ <div class="compose">${s.messages[j].length===0?`<div class="row wrap quick">${reply.map((v,i)=>button('quick:'+i,esc(v),'ghost')).join('')}</div>`:`<div class="line after"><span>${ic('check')} 入职体验已完成</span>${button('again','换个签名再试','link')}</div>`}
+ <div class="editor"><textarea id="draft" aria-label="发送给${ppl[0]}" placeholder="给${ppl[0]}发消息…" maxlength="220">${esc(s.draft[j])}</textarea>${button('send',ic('send')+'发送')}</div>
+ </div></section>`}
+function resultAction(){
+ const dest={'0:0':['groups','查看群聊'],'0:1':['groups','查看群聊'],'1:0':['docs','查看文档'],'1:1':['cal','查看日程'],'2:1':['again','重选签名'],'3:0':['docs','查看文档']}[s.result];
+ return dest?button(dest[0],dest[1]+ic('next'),'link'):''
+}
+function bottom(){const e=$('.chatbody');if(!e||!e.clientHeight)return;e.scrollTop=e.scrollHeight}
+function send(k){
+ const j=s.channel,z=scene(),a=s.messages[j],first=!a.length,own=j===z.by;
+ let t=k==null?plain($('#draft').value):document.querySelectorAll('.quick button')[k].textContent;if(!t){toast('先写点什么吧');$('#draft').focus();return}
+ let reply='',sys='',idx=k;
+ if(first&&own){
+ if(idx==null){
+ const rx=[[/只|先|核心|重点|别|太多/,/全|都|六/],[/议程|文档|不去|不来|拒绝|不开/,/来|参加|好|可以|收到/],[/留|知道|看就|没事/,/改|换|再想/],[/最新|新版|最终/,/为什么|原因|背景/],[/自己|是的|座右铭|对/,/低调|随便|借/]][z.kind];idx=rx.findIndex(r=>r.test(t));if(idx<0)idx=null;
+ }
+ reply=idx==null?(j?'收到。有需要随时找我，记得看看工牌。':'好，记下了。第一天先熟悉团队，周一再一起过需求。'):z.responses[idx];
+ if(idx!=null){
+ sys=[['已加入 1 个项目群','已加入 6 个项目群'],['会议暂缓 · 陈默分享了《会议精简提案》','日程已添加 · 周一 10:30 减少无效会议'],['工牌签名已保留','可通过「我的工牌」重选签名'],['已收到文档 · 真的最终版','你了解了这次改动的原因'],['陈默记住了你的签名','周五入职报到完成']][z.kind][idx];s.result=z.kind+':'+idx;
+ }
+ }else if(j===1){reply=/电脑|领|设备/.test(t)?'去 B 座一楼 IT 服务台，报工号 HB-'+s.no+' 就可以领。':'不客气！在飞鼠里点「工牌」就能看到你的资料，有问题再来找我。'}
+ else{reply=/团队|同事/.test(t)?'小美负责设计，张三管客户端，你们周一就会碰上。':/周一|第一周|任务|做什么|调研/.test(t)?'周一来找我。先做一轮电话调研，问问用户和搭子的相处体验。':'好，今天先熟悉环境。周一我们再细聊，周末愉快！'}
+ s.tip=false;a.push({t,me:true},{t:reply});if(sys)a.push({t:sys,sys:true});s.draft[j]='';s.messages[j]=a.slice(-40);draw();ping()
+}
+
+
+let crop=null,loadId=0;
+const upload=$('#photoFile');
+function pickPhoto(){upload.value='';upload.click()}
+function releaseCrop(){
+ if(!crop)return;
+ URL.revokeObjectURL(crop.url);crop=null
+}
+function photoError(message){show('无法使用这张照片','<p>'+message+'</p>',button('close','取消','ghost')+button('upload','重新选择'))}
+upload.addEventListener('change',async()=>{
+ const file=upload.files[0];if(!file)return;upload.value='';
+ const req=++loadId;
+ if(!/^(image\/(jpeg|png|webp))$/i.test(file.type)||file.size===0){photoError('请使用 JPG、PNG 或 WebP 照片。');return}
+ if(file.size>20*1024*1024){photoError('照片超过 20 MB，请选择小一点的图片。');return}
+ const url=URL.createObjectURL(file),img=new Image();
+ img.src=url;
+ try{
+  await img.decode();
+  if(req!==loadId){URL.revokeObjectURL(url);return}
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>65000000)throw new Error('invalid size');
+ }catch{
+  URL.revokeObjectURL(url);if(req===loadId)photoError('图片损坏或分辨率过高，请换一张照片试试。');return
+ }
+ releaseCrop();crop={url,img,scale:1,x:0,y:0};
+ show('调整头像',`<div class="cropPanel"><canvas id="crop" width="480" height="480" tabindex="0" aria-label="拖动照片或用方向键调整取景"></canvas>
+ <label class="zoom row">缩放<input id="zoom" type="range" min="1" max="4" value="1" step=".01"><output id="percent">100%</output></label>
+ <p>拖动照片调整位置。仅在当前标签页保留裁剪后的头像。</p></div>`,button('close','取消','ghost')+button('usePhoto','使用照片'));
+ const c=$('#crop');let anchor=null;
+ c.addEventListener('pointerdown',e=>{
+  if(!crop||anchor)return;e.preventDefault();c.setPointerCapture(e.pointerId);anchor=[e.clientX,e.clientY,crop.x,crop.y,e.pointerId]
+ });
+ c.addEventListener('pointermove',e=>{
+  if(!anchor||!crop||anchor[4]!==e.pointerId)return;
+  const k=c.width/c.getBoundingClientRect().width;
+  crop.x=anchor[2]+(e.clientX-anchor[0])*k;crop.y=anchor[3]+(e.clientY-anchor[1])*k;paintCrop()
+ });
+ c.addEventListener('lostpointercapture',()=>anchor=null);
+ c.addEventListener('keydown',e=>{
+  if(!crop||!e.key.startsWith('Arrow'))return;e.preventDefault();
+  crop.x+=e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0;
+  crop.y+=e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0;paintCrop()
+ });
+ $('#zoom').oninput=e=>{
+  if(!crop)return;const next=Number(e.target.value);
+  crop.x*=next/crop.scale;crop.y*=next/crop.scale;crop.scale=next;$('#percent').value=Math.round(next*100)+'%';paintCrop()
+ };
+ paintCrop()
+});
+function paintCrop(){
+ if(!crop)return;
+ const c=$('#crop'),ctx=c.getContext('2d'),edge=c.width,im=crop.img,k=edge*crop.scale/Math.min(im.naturalWidth,im.naturalHeight),w=k*im.naturalWidth,h=k*im.naturalHeight;
+ const fit=(v,n)=>Math.max((edge-n)/2,Math.min((n-edge)/2,v));
+ crop.x=fit(crop.x,w);crop.y=fit(crop.y,h);
+ ctx.fillStyle='#f2f6ff';ctx.fillRect(0,0,edge,edge);ctx.imageSmoothingQuality='high';ctx.drawImage(im,(edge-w)/2+crop.x,(edge-h)/2+crop.y,w,h)
+}
+function usePhoto(){
+ if(!crop)return;
+ try{
+  const data=$('#crop').toDataURL('image/jpeg',.90);
+  if(!data.startsWith('data:image/jpeg;base64,'))throw new Error('encode');
+  s.photo=data;close();refreshForm()
+ }catch{close();photoError('浏览器暂时无法处理这张照片。')}
+}
+$('#dialog').addEventListener('close',()=>{if(!$('#dialog').open){releaseCrop();$('#dialog').replaceChildren()}});
+
+function refreshForm(){const y=$('.app')?.scrollTop||0;const cur=document.activeElement?.dataset.a;draw();$('.app').scrollTop=y;if(cur&&document.body.matches(':focus-within')===false)document.querySelectorAll('[data-a]').forEach(el=>{if(el.dataset.a===cur&&el.offsetWidth)el.focus({preventScroll:true})})}
+
+
+// 欢迎页只在新一轮注册前自动展示。帮助里可随时回看。
+const welcomeDialog=$('#tour');
+function openWelcome(){
+ if(welcomeDialog.open)return;
+ const fresh=s.mode==='register';
+ const heading=fresh?'新员工指引':'飞鼠小助手';
+ const action=fresh?'开始注册':s.mode==='home'?'返回飞鼠':'返回登录';
+ welcomeDialog.innerHTML=`<section class="tourCard"><div class="tourContent">
+ <div class="tourSky"><div class="tourHead">${plane}${heading}${button('skipWelcome',fresh?'跳过':'关闭','tourSkip')}</div>
+ ${welcomeArt}
+ </div>
+ <div class="tourText"><h2 id="welcomeTitle" tabindex="-1">欢迎来到飞鼠</h2>
+ <p id="welcomeCopy">今天是你入职心脏跳动的第一天。作为产品经理，你将和团队一起设计一只住在聊天框里的小精灵。</p></div>
+ <div class="tourActions">${button('startRegistration',action+ic('arrow'),'btn tourGo')}</div>
+ </div></section>`;
+ welcomeDialog.showModal();$('#welcomeTitle').focus({preventScroll:true})
+}
+function dismissWelcome(){
+ if(!welcomeDialog.open)return;
+ welcomeDialog.close();
+ if(!s.welcomed){s.welcomed=true;save()}
+}
+function showWelcomeIfNew(){
+ if(s.mode==='register'&&!s.welcomed)openWelcome()
+}
+welcomeDialog.addEventListener('cancel',ev=>{ev.preventDefault();dismissWelcome()});
+welcomeDialog.addEventListener('click',ev=>{
+ ev.stopPropagation();
+ if(ev.target.closest('button'))dismissWelcome()
+});
+welcomeDialog.addEventListener('keydown',ev=>{
+ if(ev.target.id==='welcomeTitle'&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();dismissWelcome()}
+});
+const welcomeArt=`<svg class="tourArt" viewBox="0 0 420 172" fill="none" aria-hidden="true">
+<defs>
+<linearGradient id="tourBlue" x1=".3" y1="0" x2=".66" y2="1"><stop stop-color="#7dc6ff"/><stop offset=".5" stop-color="#528bff"/><stop offset="1" stop-color="#2953ec"/></linearGradient>
+<linearGradient id="tourCloud" x1=".5" y1="0" x2=".46" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dbeaff"/></linearGradient>
+<linearGradient id="tourLetter" x1="0" y1=".2" x2=".85" y2=".9"><stop stop-color="#64c4ff"/><stop offset="1" stop-color="#3162fa"/></linearGradient>
+<linearGradient id="tourHeart" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffadad"/><stop offset="1" stop-color="#ff577f"/></linearGradient>
+<radialGradient id="tourShade"><stop stop-color="#739ce7" stop-opacity=".34"/><stop offset="1" stop-color="#7d9ef8" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="210" cy="129" r="120" fill="white" opacity=".44"/>
+<path d="M-7 122C10 92 23 93 34 99C37 79 64 66 86 87Q104 76 120 100L129 152H-5ZM292 145Q299 94 335 104C343 76 384 64 396 98Q411 94 426 110V154Z" fill="white" opacity=".63"/>
+<path d="M12 68C14 22 106 48 81 77C62 95 43 50 129 47M268 102C342 112 371 56 340 59C321 61 339 98 412 42" stroke="#80adff" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 6"/>
+<g fill="#fcba44"><path d="M100 7q2 12 13 13-11 2-13 13-2-11-13-13 11-1 13-13M366 91q2 9 10 11-8 1-10 10-1-9-9-10 8-2 9-11"/></g>
+<path d="M75 104q1 8 8 9-7 1-8 8-1-7-9-8 8-1 9-9M308 11q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="white"/>
+<circle cx="331" cy="122" r="4" fill="#74dcd8"/><circle cx="113" cy="92" r="3" fill="#6ca6fc"/>
+<ellipse cx="209" cy="152" rx="132" ry="16" fill="url(#tourShade)"/>
+<path d="M99 92 194 28q14-9 28 0l94 64-7 28H109Z" fill="#6f9fff"/>
+<path d="m101 92 105 43 107-43-99-55q-6-4-12 0Z" fill="#305ae0"/>
+<g transform="rotate(-11 167 81)">
+<path d="M115 59q0-31 32-31h44q31 0 31 32v28q0 28-29 29h-44l-18 12q-5 3-5-3l2-16q-13-7-13-25Z" fill="url(#tourBlue)" stroke="#f3faff" stroke-width="3.5"/>
+<path d="M125 56q2-18 24-20" stroke="#fff" stroke-opacity=".5" stroke-linecap="round" stroke-width="3"/>
+<path d="M150 64v9m30-9v9m-20 7q5 6 11 0" stroke="white" stroke-width="6.5" stroke-linecap="round"/>
+<ellipse cx="138" cy="77" rx="7" ry="4" fill="#ffa7bd"/><ellipse cx="192" cy="77" rx="7" ry="4" fill="#ffa7bd"/>
+</g>
+<g transform="rotate(10 247 88)">
+<path d="M198 80q0-28 29-28h39q28 0 28 27v19q0 17-12 24l2 12q0 6-5 3l-16-9h-37q-28 0-28-26Z" fill="url(#tourCloud)" stroke="#c6deff" stroke-width="3"/>
+<path d="M225 85q5-9 11 0m19 0q5-9 11 0m-25 6q5 6 10 0" stroke="#294683" stroke-width="4.5" stroke-linecap="round"/>
+<ellipse cx="221" cy="93" rx="6" ry="3" fill="#ffb9c2"/><ellipse cx="271" cy="93" rx="6" ry="3" fill="#ffb9c2"/>
+</g>
+<path d="M99 92q1-4 5-3l104 44 105-44q4-1 4 3v44q0 15-16 15H115q-16 0-16-15Z" fill="url(#tourLetter)"/>
+<path d="m102 145 78-32 28 11 28-11 78 32q-3 6-14 6H115q-8 0-13-6" fill="#3975f7"/>
+<path d="M103 91 202 133q6 3 12 0l99-42" stroke="#b6e1ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M208 119c-11-14-31 1-16 14l13 11q3 2 6 0l13-11c15-13-5-28-16-14Z" fill="url(#tourHeart)" stroke="white" stroke-width="2.5"/>
+<g transform="translate(268 3) rotate(7) scale(1.34)">
+<path d="M2 11Q1 9 4 8L37 3 17 20Z" fill="#1ed0bc"/><path d="M8 31 13 17 37 3 19 25Z" fill="#10a6ff"/><path d="M8 31 17 22 22 26Z" fill="#243fbd"/><path d="M16 21 37 3 26 36Q25 39 23 36Z" fill="#3368ff"/></g>
+</svg>`;
+
+function help(){
+ const text=s.mode==='register'?'你已经是心跳搭子工作组的产品经理。登记个人信息，选择头像和工牌签名，再点「注册并领取工牌」登录飞鼠。可以直接用随机资料。':s.mode==='signedOut'?'用当前标签页里的账号重新登录，即可回到同事消息。':'点「工牌」查看个人信息或更换照片。和同事聊一聊，看看大家怎么回应你的签名。';
+ show('飞鼠小助手',`<p>${text}</p><p class="sub">这是游戏内的模拟账号，不需要真实身份或密码。照片只在本地裁剪。当前标签页保留账号、头像和进度，重新开始会清空这些内容。</p>`,button('revisitWelcome',ic('reload')+'重看欢迎页','ghost')+button('close','知道了'))
+}
+let newSign=-1;
+function reSign(){
+ newSign=-1;
+ show('重选工牌签名','<p>保留账号、照片和个人信息，重置同事对话和相关日程。</p><div class="signs redo">'+signs.map((v,i)=>button('reSign:'+i,'<i class="radio"></i>'+v,'motto',pressed(false))).join('')+'<input id="redoText" placeholder="自己写一句" maxlength="30" aria-label="新签名" autocomplete="off"></div><small id="redoNotice" role="status"></small>',button('close','取消','ghost')+button('confirmSign','更新签名并重玩'))
+}
+function chooseSign(i){
+ newSign=i;document.querySelectorAll('.redo .motto').forEach((n,j)=>{n.classList.toggle('on',j===newSign);n.setAttribute('aria-pressed',j===newSign)});
+ $('#redoNotice').textContent=''
+}
+function act(a){
+ if(!a)return;clearTimeout(timer);$('#toast').className='';const [k,arg]=a.split(':'),i=+arg;
+ if(k==='usePhoto'){usePhoto();return}
+ if(k==='reSign'){chooseSign(i);if(i===4)$('#redoText').focus();return}
+ if(k==='confirmSign'){
+  if(newSign<0||newSign===4&&!plain($('#redoText').value)){$('#redoNotice').textContent='请先选择或填写新签名。';return}
+  s.sign=newSign;s.custom=plain($('#redoText').value);close();launch(true);return
+ }
+ if(k==='close'){close();return}close();
+ switch(k){
+ case 'upload':pickPhoto();break;
+ case 'removePhoto':s.photo='';refreshForm();break;
+ case 'avatar':s.photo='';s.avatar=i;refreshForm();break;
+ case 'tint':s.tint=i;refreshForm();break;
+ case 'sign':s.sign=i;updateBadge();if(i===4)$('#custom').focus();break;
+ case 'register':if(s.mode==='register')launch();break;
+ case 'dismiss':s.tip=false;$('.ready')?.remove();break;
+ case 'logout':s.mode='signedOut';listMode=false;draw();break;
+ case 'login':if(s.mode==='signedOut'){s.mode='home';go(3)}break;
+ case 'chen':go(3,0);break;
+ case 'help':help();break;
+ case 'revisitWelcome':openWelcome();break;
+ case 'sound':s.sound=!s.sound;if(s.sound)ping();refreshForm();toast(s.sound?'已开启消息提示音':'已静音');break;
+ case 'app':if(i===3&&s.app===3&&matchMedia('(max-width:690px)').matches){listMode=!listMode;draw()}else go(i);break;
+ case 'reset':show('重新注册飞鼠账号？','重新开始将清空当前模拟账号、头像、工牌和聊天记录。',button('close','取消','ghost')+button('resetYes','重新开始'));break;
+ case 'resetYes':{loadId++;const audio=s.sound;s=make();s.sound=audio;listMode=false;draw(true);showWelcomeIfNew();break}
+ case 'roll':s.name=different(names,s.name);s.alias=different(alias,s.alias);s.degree=rand([0,0,1,1,2]);s.exp=rand(experiences.map((_,i)=>i));s.age=(s.exp>=4&&s.exp<8?25:22)+[0,3,6][s.degree]+rand([0,1,2]);s.gender=rand([0,1,2]);s.major=different([0,1,2,3,4,5],s.major);if(!s.photo)s.avatar=different(avas.map((_,i)=>i),s.avatar);if(s.sign!==4||!plain(s.custom))s.sign=rand([0,1,2,3]);refreshForm();break;
+ case 'name':s.name=different(names,s.name);refreshForm();break;
+ case 'nickname':s.alias=different(alias,s.alias);refreshForm();break;
+ case 'again':reSign();break;
+ case 'profile':go(2);break;
+ case 'convos':listMode=true;draw();break;
+ case 'convo':s.channel=i;s.read[i]=true;listMode=false;draw();break;
+ case 'quick':send(i);break;
+ case 'send':send();break;
+ case 'groups':show('我的项目群', ['心跳搭子 · 项目大群','社交互动需求同步','心跳搭子设计评审','客户端性能跟进','用户调研吐槽收集','版本灰度反馈'].slice(0,s.result==='0:1'?6:1).map((t,i)=>'<p class="row groupitem">'+ic('team')+t+'<small>'+(i?'消息免打扰':'已置顶')+'</small></p>').join(''),button('close','返回消息'));break;
+ case 'cal':show('我的日历',`<p><b>周五　14:00</b><br>新人报到 · 已完成</p><hr><p><b>周一　10:00</b><br>心跳搭子工作组 · 调研启动会</p>${s.result==='1:1'?'<hr><p><b>周一　10:30</b><br>如何减少无效会议 · 陈默邀请你参加</p>':''}`,button('close','返回消息'));break;
+ case 'docs':show('云文档 · 心跳搭子工作组',`<p><b>新人须知</b></p><p>带教陈默，直属上级 Alex。四周试用期内，跟进合养小精灵的互动体验，从用户调研到上线答辩。</p>${s.result==='1:0'?'<hr><b>会议精简提案</b><p>能用两行字说完的事情，先在飞鼠里说。出现分歧再约会，不开没有议题的会。</p>':s.result==='3:0'?'<hr><b>互动反馈 · 真的最终版</b><p>小精灵的动效需要避让最后一条聊天气泡。设计和研发周一碰一下。</p>':''}`,button('close','知道了'));break;
+ }
+ save()
+}
+function updateBadge(){
+ const el=$('#badgename');if(!el)return;el.textContent=who();$('#badgemotto').textContent=motto()?'「'+motto()+'」':'等你写下第一句签名';
+ document.querySelectorAll('.motto').forEach((n,i)=>{n.classList.toggle('on',i===s.sign);n.setAttribute('aria-pressed',String(i===s.sign))})
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a);else if(ev.target===$('#dialog')){const r=ev.target.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)close()}});
+
+document.addEventListener('focusin',ev=>{if(ev.target.id==='custom'){s.sign=4;updateBadge();save()}if(ev.target.id==='redoText')chooseSign(4)});
+document.addEventListener('input',ev=>{
+ const {id,value}=ev.target;
+ if(['name','alias','custom'].includes(id)){s[id]=value;if(id==='custom')s.sign=4;updateBadge()}
+ else if(id==='draft')s.draft[s.channel]=value;
+ else if(['age','gender','degree','major','exp'].includes(id))s[id]=Number(value);
+ else return;save()
+});
+document.addEventListener('keydown',ev=>{if(ev.isComposing||ev.keyCode===229)return;if(ev.key==='Enter'&&!ev.shiftKey&&ev.target.id==='draft'){ev.preventDefault();send()}});
+let resizeTick;
+window.addEventListener('resize',()=>{cancelAnimationFrame(resizeTick);resizeTick=requestAnimationFrame(()=>{if(!matchMedia('(max-width:690px)').matches)listMode=false;if(s.mode==='home'&&s.app===3)bottom()})});
+draw(true);showWelcomeIfNew();
+</script></body></html>

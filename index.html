@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>心脏跳动 - 飞鼠（产品经理模拟器 · 四周转正完整版）</title>
+<link rel="icon" type="image/svg+xml" id="feishuIcon">
 <style>
   :root {
     --bg-outer: linear-gradient(135deg, #e8eef8 0%, #f3f5fa 50%, #e5ecf7 100%);
@@ -1481,10 +1482,15 @@
   #activationOverlay [hidden], #staffDialog [hidden], #profileModal [hidden] { display:none !important; }
   .staff-row,.staff-identity,.staff-palette,.staff-tools { display:flex; align-items:center; gap:10px; }
   .staff-row,.staff-palette { justify-content:space-between; }
-  .staff-logo { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:10px; background:var(--brand); vertical-align:middle; font-size:20px; }
+  #feishuLogo { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+  .staff-logo { display:block; width:40px; height:40px; flex:none; }
+  .title-left .staff-logo { width:25px; height:25px; margin-right:-3px; }
+  #staffSky .staff-logo { width:32px; height:32px; }
+  #staffSky .staff-brand { font-size:18px; letter-spacing:1px; color:#173b81; }
+  #staffSky .staff-label { border-left:1px solid #b7cff2; padding-left:10px; margin-left:2px; font-weight:500; font-size:13px; }
   #activationOverlay h2 { font-size:18px; }
   #activationOverlay p,.staff-note,#staffNotice { color:var(--text-sub); font-size:12px; line-height:1.65; }
-  /* 欢迎卡和后续操作提示都使用飞鼠的纸飞机标识。 */
+  /* 飞鼠标志取自欢迎插画，纸飞机用来标识操作指引。 */
   #staffWelcome,#staffLogin { padding:0; width:min(432px,94vw); }
   #staffSky { background:linear-gradient(175deg,#e2efff,#f0f7ff 63%,var(--bg-card)); }
   #staffSky .staff-row { padding:16px 21px 0 24px; color:#2756ad; font-size:14px; }
@@ -1540,7 +1546,7 @@
   body:has(#staffTour:not([hidden])) .time-milestone-popup { opacity:0; pointer-events:none; }
   /* 竖屏把消息区移到浮卡下方，陈默的介绍即使是第一条消息也能滚动阅读。 */
   body:has(#staffTour[data-step="projectDocs"]:not([hidden]) .tourCard[data-side="below"]) #msgStream {
-    margin-top:132px;
+    margin-top:84px;
   }
   @media(max-width:850px) and (max-height:700px) {
     body:has(#staffTour[data-step="projectDocs"]:not([hidden])) #composerAssist { display:none; }
@@ -1633,7 +1639,7 @@
     #staffForm { width:100%; max-height:97dvh; }
     #staffForm header,#staffForm footer { padding:8px 14px; }
     #activationOverlay h2 { font-size:16px; }
-    #staffForm .staff-logo { width:32px; height:32px; font-size:16px; flex:none; }
+    #staffForm .staff-logo { width:32px; height:32px; }
     #staffForm .staff-identity p { font-size:11px; }
     #staffRoll { white-space:nowrap; padding:7px; }
     .staff-grid { display:flex; flex-direction:column-reverse; }
@@ -1672,7 +1678,7 @@
     }
   }
   @media(max-width:380px) {
-    #staffForm .staff-logo { display:none; }
+    #staffForm .staff-logo { width:25px; height:25px; }
     #staffForm header { gap:4px; padding-inline:10px; }
     #staffForm #staffFormTitle { font-size:15px; }
     #staffForm .staff-tools { gap:4px; }
@@ -1689,6 +1695,7 @@
     .titlebar .traffic-lights,.titlebar .app-title,.clock-capsule .slot-pills { display:none; }
     .titlebar .mode-pill { max-width:28vw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
     .title-left,.title-right { min-width:0; gap:4px; }
+    .title-left .staff-logo { width:22px; height:22px; margin:0; }
     .clock-capsule { font-size:11px; padding:4px; gap:4px; }
     .clock-advance-btn { font-size:11px; padding-inline:6px; }
     .workspace { flex-wrap:wrap; min-height:0; }
@@ -1728,6 +1735,12 @@
     .staff-preview .e-badge-top { gap:4px; }
     .staff-preview .e-badge-top>:last-child { flex:none; }
   }
+  /* 横屏时给侧栏留出能直接点按的两列入口。 */
+  @media(max-width:850px) and (max-height:520px) {
+    .nav-rail .dept-chip,.nav-rail .probation-footer-card { display:none; }
+    .nav-rail .nav-list { display:grid; grid-template-columns:1fr 1fr; align-content:start; flex:none; }
+    .nav-rail .plus-menu { top:10px; }
+  }
   @media(max-width:365px) {
     #staffForm label small,#staffForm .staff-logo,.title-left { display:none; }
     #staffForm .avatar-opt { font-size:14px; }
@@ -1748,6 +1761,19 @@
 </style>
 </head>
 <body>
+<!-- 与 assets/feishu-logo.svg 共用图形。渐变放在各弹窗外，切换页面时仍可引用。 -->
+<svg id="feishuLogo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="106 17 124 124" role="img">
+  <title>飞鼠</title>
+  <defs>
+    <linearGradient id="feishuBlue" x1=".3" y1="0" x2=".66" y2="1"><stop stop-color="#7dc6ff"/><stop offset=".5" stop-color="#528bff"/><stop offset="1" stop-color="#2953ec"/></linearGradient>
+  </defs>
+  <g id="feishuMark" fill="none" transform="rotate(-11 167 81)">
+    <path d="M115 59q0-31 32-31h44q31 0 31 32v28q0 28-29 29h-44l-18 12q-5 3-5-3l2-16q-13-7-13-25Z" fill="url(#feishuBlue)" stroke="#f3faff" stroke-width="3.5"/>
+    <path d="M125 56q2-18 24-20" stroke="#fff" stroke-opacity=".5" stroke-linecap="round" stroke-width="3"/>
+    <path d="M150 64v9m30-9v9m-20 7q5 6 11 0" stroke="white" stroke-width="6.5" stroke-linecap="round"/>
+    <ellipse cx="138" cy="77" rx="7" ry="4" fill="#ffa7bd"/><ellipse cx="192" cy="77" rx="7" ry="4" fill="#ffa7bd"/>
+  </g>
+</svg>
 
 <!-- 新员工注册与原生飞鼠共用一份角色资料 -->
 <div id="activationOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="staffTitle">
@@ -1755,20 +1781,13 @@
     <div id="staffSky">
       <div class="staff-row">
         <strong>
-          <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true">
-            <g id="guideMark">
-              <path d="M2 6 30 4 14 16 2 9Q0 7 2 6" fill="#18c9c3"/>
-              <path d="M14 16 30 4 21 28Q20 30 18 27L14 19 5 23 9 15Z" fill="#3370ff"/>
-              <path d="M5 23 14 16 30 4 9 15Z" fill="#1c44bd"/>
-            </g>
-          </svg>
-          新员工指引
+          <svg class="staff-logo" aria-hidden="true" viewBox="106 17 124 124"><use href="#feishuMark"/></svg>
+          <span class="staff-brand">飞鼠</span><span class="staff-label">新员工指引</span>
         </strong>
         <button type="button" class="tool-btn" id="staffSkyAction" onclick="staff.skyAction()">跳过指引</button>
       </div>
     <svg class="tourArt" viewBox="0 0 420 172" fill="none" aria-hidden="true">
 <defs>
-<linearGradient id="tourBlue" x1=".3" y1="0" x2=".66" y2="1"><stop stop-color="#7dc6ff"/><stop offset=".5" stop-color="#528bff"/><stop offset="1" stop-color="#2953ec"/></linearGradient>
 <linearGradient id="tourCloud" x1=".5" y1="0" x2=".46" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dbeaff"/></linearGradient>
 <linearGradient id="tourLetter" x1="0" y1=".2" x2=".85" y2=".9"><stop stop-color="#64c4ff"/><stop offset="1" stop-color="#3162fa"/></linearGradient>
 <linearGradient id="tourHeart" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffadad"/><stop offset="1" stop-color="#ff577f"/></linearGradient>
@@ -1783,12 +1802,7 @@
 <ellipse cx="209" cy="152" rx="132" ry="16" fill="url(#tourShade)"/>
 <path d="M99 92 194 28q14-9 28 0l94 64-7 28H109Z" fill="#6f9fff"/>
 <path d="m101 92 105 43 107-43-99-55q-6-4-12 0Z" fill="#305ae0"/>
-<g transform="rotate(-11 167 81)">
-<path d="M115 59q0-31 32-31h44q31 0 31 32v28q0 28-29 29h-44l-18 12q-5 3-5-3l2-16q-13-7-13-25Z" fill="url(#tourBlue)" stroke="#f3faff" stroke-width="3.5"/>
-<path d="M125 56q2-18 24-20" stroke="#fff" stroke-opacity=".5" stroke-linecap="round" stroke-width="3"/>
-<path d="M150 64v9m30-9v9m-20 7q5 6 11 0" stroke="white" stroke-width="6.5" stroke-linecap="round"/>
-<ellipse cx="138" cy="77" rx="7" ry="4" fill="#ffa7bd"/><ellipse cx="192" cy="77" rx="7" ry="4" fill="#ffa7bd"/>
-</g>
+<use href="#feishuMark"/>
 <g transform="rotate(10 247 88)">
 <path d="M198 80q0-28 29-28h39q28 0 28 27v19q0 17-12 24l2 12q0 6-5 3l-16-9h-37q-28 0-28-26Z" fill="url(#tourCloud)" stroke="#c6deff" stroke-width="3"/>
 <path d="M225 85q5-9 11 0m19 0q5-9 11 0m-25 6q5 6 10 0" stroke="#294683" stroke-width="4.5" stroke-linecap="round"/>
@@ -1810,7 +1824,7 @@
   </section>
   <form id="staffForm" class="modal-card" hidden onsubmit="event.preventDefault();activateAccount()" autocomplete="off">
     <header class="staff-row">
-      <div class="staff-identity"><span class="staff-logo">🐿️</span>
+      <div class="staff-identity"><svg class="staff-logo" aria-hidden="true" viewBox="106 17 124 124"><use href="#feishuMark"/></svg>
         <div><h2 id="staffFormTitle">注册飞鼠账号</h2><p>抖乐 · 心跳搭子工作组 · 产品经理</p></div>
       </div>
       <div class="staff-tools">
@@ -1879,8 +1893,12 @@
   <section class="tourCard" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourCopy">
     <div class="tourContent">
       <div class="tourHead">
-        <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true"><use href="#guideMark"/></svg>
-        新员工指引 <small id="tourCount"></small>
+        <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 6 30 4 14 16 2 9Q0 7 2 6" fill="#18c9c3"/>
+          <path d="M14 16 30 4 21 28Q20 30 18 27L14 19 5 23 9 15Z" fill="#3370ff"/>
+          <path d="M5 23 14 16 30 4 9 15Z" fill="#1c44bd"/>
+        </svg>
+        <span id="tourLabel">新员工指引</span> <small id="tourCount"></small>
         <button type="button" id="tourSkip" onclick="staff.skip()">跳过</button>
       </div>
       <div class="tourText" aria-live="polite" aria-atomic="true">
@@ -1904,6 +1922,7 @@
         <span class="tl-dot tl-yellow"></span>
         <span class="tl-dot tl-green"></span>
       </div>
+      <svg class="staff-logo" aria-hidden="true" viewBox="106 17 124 124"><use href="#feishuMark"/></svg>
       <div class="app-title">心脏跳动 - 飞鼠</div>
       <span class="mode-pill" id="stageHeaderPill">序幕 · 新人入职</span>
     </div>
@@ -1937,8 +1956,8 @@
       <button id="staffMiniFace" class="avatar" onclick="openProfileModal()" aria-label="个人名片与工作状态"></button>
       <button class="btn" onclick="staff.panel('chats')">消息<span id="staffUnread"></span></button>
       <button class="btn" onclick="switchNav('calendar')">日历</button>
-      <button class="btn" onclick="switchNav('docs')">云文档</button>
-      <button class="btn" onclick="staff.panel('rail')">更多</button>
+      <button class="btn" id="mobileDocs" onclick="switchNav('docs')">云文档</button>
+      <button class="btn" id="mobileMore" onclick="staff.panel('rail')">更多</button>
     </div>
     <!-- Col 1: 左侧导航栏 -->
     <aside class="nav-rail">
@@ -2545,6 +2564,9 @@ body:has(#chase3:not([hidden])) #profileModal{align-items:flex-start;padding-top
 <div id="smtiPosterModal" class="overlay hidden" role="dialog" aria-label="SMTI 职场人格转正报告"><article id="ticket4"></article></div>
 <script id="serverAIConfig"></script>
 <script>
+// 标签页图标直接复用内嵌的飞鼠标志，单文件离线打开也能显示。
+document.getElementById('feishuIcon').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(document.getElementById('feishuLogo').outerHTML);
+
 const APP_DEPLOY_CONFIG=Object.assign({
   env:'dev', hideDevSettingsInProd:true, prodBackendEndpoint:'/api/ai/act',
   prodBackendToken:'', enableFullAI:true
@@ -3262,11 +3284,12 @@ const sample=arr=>arr[Math.floor(Math.random()*arr.length)];
 const initial=()=>({realName:sample(names),name:'',gender:'保密',age:'22',degree:'本科',major:'人文社科',experience:'产品实习',avatar:'🦊',badgeTheme:'blue',badgeMotto:'',empNo:'HB-'+(260000+Math.floor(Math.random()*10000))});
 let info=initial(),photo='',registered=false,inSession=false,storageWarning=false;
 let guideSkipped=false,hasDraft=false;
+const seenPages=new Set();
 // 老玩家可以在副本上走完注册指引，退出后仍用原来的资料和进度。
 let replay=null;
 function save(){
   if(replay)return;
-  try{sessionStorage.setItem(storageKey,JSON.stringify({info,photo,registered,guideSkipped}))}
+  try{sessionStorage.setItem(storageKey,JSON.stringify({info,photo,registered,guideSkipped,seenPages:[...seenPages]}))}
   catch{if(!storageWarning){storageWarning=true;$('staffNotice').textContent='浏览器存储不可用，请在本页继续体验。'}}
 }
 function read(){
@@ -3281,6 +3304,7 @@ function read(){
     if(typeof saved.photo==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(saved.photo))photo=saved.photo;
     registered=!!saved.registered;
     guideSkipped=saved.guideSkipped===true;
+    if(Array.isArray(saved.seenPages))for(const key of saved.seenPages)seenPages.add(key);
     return true;
   }catch{return false}
 }
@@ -3465,19 +3489,63 @@ let formPage=0, paused='', current=null,frame=0;
 const query=selector=>document.querySelector(selector);
 const inForm=()=>!$('activationOverlay').classList.contains('hidden')&&!$('staffForm').hidden;
 const onDuty=()=>state.activated&&state.phase==='prologue'&&(!state.prologue.completed||needsMentorBrief());
+// 首次使用提示随当前角色保存。只有实际显示过的卡片才算已读。
+function firstTip(key,node,title,copy,action,go){
+  if(!node||(seenPages.has(key)&&current?.key!==key))return;
+  return {key,once:true,nodes:[node],title,copy,action:action||'知道了',go:go||(action?()=>node.click():null)};
+}
+function rememberPage(key){
+  if(!seenPages.has(key)){seenPages.add(key);save()}
+}
+function pageGuide(){
+  if(state.activeNav==='calendar')
+    return firstTip('calendar',$('mentorSchedule'),'约人之前先看忙闲','点同事的名字，就能切换到对方的日历。看看陈默什么时候有空，查日程不消耗游戏时间。','看陈默的日程');
+  if(state.activeNav==='forum'){
+    const post=query('#subView [data-post="f2"]')||query('#subView .list-card');
+    return firstTip('forum',innerHeight<480?post?.querySelector('h4'):post,'看看前辈的经验帖','心脏圈里有公司新闻、匿名经验帖和吐槽。刷帖不耗游戏时间，遇到难题也可以回来找线索。');
+  }
+  if(state.activeNav==='workbench')
+    return firstTip('workbench',$('attendanceSummary')?.closest('.list-card'),'工作台里能查考勤','这里能看作息、核对飞鼠状态，也能找到数据看板。先点开考勤，看看今天的工作时间。','查看考勤');
+  if(state.activeNav==='docs'){
+    const project=query('#subView [data-doc="project_brief"]');
+    if(project&&needsMentorBrief())
+      return {key:'projectFile',index:3,nodes:[project],title:'陈默说的就是这份文档',copy:'打开「心跳搭子」的项目背景。读完点右上角的 ×，就能回到陈默的会话。',action:'打开项目背景'};
+    const unsigned=!state.prologue.step2DocSigned&&query('#subView [data-doc="onboarding_guide"]');
+    const file=unsigned||query('#subView [data-doc]');
+    return firstTip('docs',file,'在这里找团队文档','项目资料和你写的文档都会出现在这里。点标题打开，阅读不消耗游戏时间。','打开文档');
+  }
+}
+function forumInvite(mobile,panel){
+  if(!state.stage1.forumGuide||state.stage1.step!=='task1'||state.stage1.callsDone||
+     state.activeChatId!=='chenmo'||seenPages.has('forum')||
+     document.activeElement===$('chatInput')||$('chatInput').value.trim())return;
+  if(mobile&&panel!=='rail'){
+    if(!panel&&!seenPages.has('forumEntry'))
+      return firstTip('forumMore',$('mobileMore'),'去心脏圈逛逛','点「更多」打开侧栏，看看同事在心脏圈分享了什么。','打开更多');
+    return;
+  }
+  return firstTip('forumEntry',query('[data-nav="forum"]'),'去心脏圈逛逛','有位前辈给新人写了三条建议。接到第一份任务，先看看大家怎么安排工作。','去心脏圈');
+}
 function guideStep(){
-  if($('staffDialog').open)return;
+  if($('staffDialog').open){
+    const button=$('mailCalendar');
+    if(button)return firstTip('mail',innerHeight<570?button:$('staffDialog'),'收件箱里有一封欢迎信','行政通知和入职信息放在这里。读完这封信，可以去日历确认自己的安排。','查看日历',()=>button.click());
+    return;
+  }
   if(inForm()){
     const [selector,title,copy,action]=replay&&formPage===3
       ? ['#staffSubmit','注册指引结束','正常注册后就会进入飞鼠。重看指引不会更改你的账号，登录后可以继续入职。','返回登录']
       : formSteps[formPage];
     return {key:'form'+formPage,index:formPage,title,copy,action,nodes:[...document.querySelectorAll(selector)]};
   }
-  if(!onDuty()||!$('activationOverlay').classList.contains('hidden')||!$('timeTransition').classList.contains('hidden'))return;
+  if(!state.activated||state.failPending||state.rewinding||!$('activationOverlay').classList.contains('hidden')||!$('timeTransition').classList.contains('hidden'))return;
   const p=state.prologue;
   const step=(key,index,node,title,copy,action)=>node&&{key,index,nodes:[node],title,copy,action};
   const modal=query('.overlay:not(.hidden)');
   if(modal){
+    if(modal===$('searchModal')&&!$('globalSearchInput').value)
+      return firstTip('search',$('globalSearchInput'),'搜同事，也能搜文档','输入同事的姓名或文档标题里的关键词，就能直接打开会话或资料。','开始搜索',()=>$('globalSearchInput').focus());
+    if(!onDuty())return;
     if(modal===$('profileModal')&&!p.step1StatusDone)
       return step('status',0,query('#statusBtnGrid button:nth-child(2)'),'先和大家打个招呼','把工作状态切换为「新人入职中」，同事就知道你今天刚到。','切换状态');
     if(modal===$('equipModal')&&!p.step3EquipClaimed)
@@ -3485,13 +3553,18 @@ function guideStep(){
     return;
   }
   if(state.docDrawerOpen){
+    if(!onDuty())return;
     if($('sigCanvas')?.dataset.signed==='1'&&!p.step2DocSigned)
       return step('sign',1,query('.sig-box .primary'),'签好了吗？','确认后，手写签名就会存入你的入职档案。','确认签署');
     return;
   }
-  if(state.activeNav!=='messages')return;
   const mobile=matchMedia('(max-width:850px)').matches;
-  const panel=query('.workspace').dataset.panel;
+  const panel=mobile&&query('.workspace').dataset.panel;
+  if($('plusMenu').classList.contains('open'))
+    return firstTip('shortcuts',$('plusMenu'),'这里有常用入口','从这里可以快速打开文档、日历、心脏圈和工作台。');
+  if(state.activeNav!=='messages')return panel?null:pageGuide();
+  if(state.phase==='stage1')return forumInvite(mobile,panel);
+  if(!onDuty())return;
   const mentor=p.step3EquipClaimed&&p.step4MentorWelcomed;
   const needsBot=p.step1StatusDone&&!p.step3EquipClaimed&&state.activeChatId!=='bot';
   if(mobile&&panel&&!(panel==='chats'&&(mentor||needsBot)))return;
@@ -3516,7 +3589,8 @@ function guideStep(){
       },1600);
     }
     if(p.projectGuide!=='ready')return;
-    return step('projectDocs',3,$('drawerToggleBtn'),'「心跳搭子」是什么？','读完项目背景，回来和陈默聊聊你的想法。','打开云文档');
+    const entry=mobile?$('mobileDocs'):query('[data-nav="docs"]');
+    return step('projectDocs',3,entry,'「心跳搭子」是什么？','点开'+(mobile?'上方':'左侧')+'的「云文档」，找找陈默提到的项目背景。','打开云文档');
   }
   if(mobile&&panel!=='chats')
     return step('messages',3,query('.staff-mobile .btn'),'带教发来消息了','打开消息列表，找到陈默的会话。','打开消息');
@@ -3533,10 +3607,13 @@ function workGuide(){ scheduleTour() }
 function renderTour(){
   frame=0;
   const step=guideSkipped?null:guideStep();
+  // 原生收件箱位于浏览器顶层，指引需要跟随它进入和退出对话框。
+  const host=step?.key==='mail'?$('staffDialog'):document.body;
+  if(tour.parentNode!==host)host.appendChild(tour);
   $('staffHelp').textContent=replay&&!paused?'退出指引':guideSkipped?'新员工指引':paused?'继续指引':'重看指引';
   $('staffResume').hidden=!onDuty()||!(guideSkipped||paused);
   if(!step||paused===step.key||!step.nodes.length||step.nodes.some(n=>!n.getClientRects().length))return hideTour();
-  if(paused){
+  if(paused&&!step.once){
     paused='';
     $('staffResume').hidden=true;
     $('staffHelp').textContent=replay?'退出指引':'重看指引';
@@ -3547,7 +3624,8 @@ function renderTour(){
   reposition=false;
   if(changed){
     tour.dataset.step=step.key;
-    $('tourCount').textContent=(step.index+1)+' / 4';
+    $('tourLabel').textContent=step.once?'飞鼠使用指引':'新员工指引';
+    $('tourCount').textContent=step.once?'':(step.index+1)+' / 4';
     $('tourTitle').textContent=step.title;
     $('tourCopy').textContent=step.copy;
     $('tourBack').hidden=!inForm();
@@ -3559,6 +3637,7 @@ function renderTour(){
   }
   tour.hidden=false;
   placeTour(step.nodes,moved);
+  if(!tour.hidden&&(step.once||step.key==='projectFile'))rememberPage(step.once?step.key:'docs');
   if(moved&&step.key==='projectDocs')scrollToBottom();
 }
 function formTo(i){
@@ -3568,6 +3647,10 @@ function formTo(i){
 }
 function next(){
   if(!current)return;
+  if(current.once){
+    const {go}=current;
+    hideTour();go?.();scheduleTour();return;
+  }
   if(!inForm()){
     // 复用真实按钮的校验、剧情推进和计时，避免两套操作路径。
     const step=guideStep();
@@ -3589,6 +3672,7 @@ function back(){
   else welcome();
 }
 function skip(){
+  if(current?.once){hideTour();scheduleTour();return}
   if(replay||registered&&!$('staffWelcome').hidden)return finishReplay();
   guideSkipped=true;paused='';hideTour();save();
   if(!$('staffWelcome').hidden)return begin();
@@ -3604,15 +3688,19 @@ function help(){
 }
 function pauseTour(){
   if(!current)return;
+  if(current.once){hideTour();return}
   paused=current.key;hideTour();scheduleTour();
 }
 document.addEventListener('pointerdown',e=>{
-  if(!current||tour.contains(e.target)||current.nodes.some(n=>n.contains(e.target)))return;
+  if(!current||tour.contains(e.target))return;
+  if(current.once)return pauseTour();
+  if(current.nodes.some(n=>n.contains(e.target)))return;
   if(e.target.closest('#staffHelp,#staffRoll'))return;
   pauseTour();
 },true);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&current){e.preventDefault();pauseTour()}
+  if(current?.key==='search'&&e.target===$('globalSearchInput'))pauseTour();
   if(e.key==='Enter'&&inForm()&&current&&!e.isComposing&&e.target.matches('input')){
     e.preventDefault();next();
   }
@@ -3625,9 +3713,9 @@ window.addEventListener('resize',resizeTour);
 window.visualViewport?.addEventListener('resize',resizeTour);
 window.visualViewport?.addEventListener('scroll',scheduleTour);
 const guideObserver=new MutationObserver(scheduleTour);
-for(const el of document.querySelectorAll('.overlay,#timeTransition,#docDrawer,#staffDialog,.workspace'))
+for(const el of document.querySelectorAll('.overlay,#timeTransition,#docDrawer,#staffDialog,.workspace,#plusMenu'))
   guideObserver.observe(el,{attributes:true,attributeFilter:['class','open','data-panel']});
-for(const id of ['msgStream','convScroll'])guideObserver.observe($(id),{childList:true});
+for(const id of ['msgStream','convScroll','subView'])guideObserver.observe($(id),{childList:true});
 // 沿用原型的四向浮卡，按可视窗口和滚动容器裁剪聚光框。
 function placeTour(nodes,reveal){
   const viewport=window.visualViewport;
@@ -3640,7 +3728,7 @@ function placeTour(nodes,reveal){
   if(height<480&&inForm()&&input?.matches('input,select')&&nodes.some(n=>n.contains(input))){
     nodes=[input];
   }
-  const sc=nodes[0].closest('.modal-card,#msgStream,#convScroll,#drawerBody');
+  const sc=nodes[0]===$('staffDialog')?null:nodes[0].closest('.modal-card,#msgStream,#convScroll,#drawerBody,#subView,.nav-list');
   const clip=sc?.getBoundingClientRect();
   const yMin=Math.max(top,clip?.top??top);
   let yMax=Math.min(bottom,clip?.bottom??bottom);
@@ -3664,10 +3752,12 @@ function placeTour(nodes,reveal){
   if(b-t<15||r-l<15)return pauseTour();
   Object.assign(cut.style,{left:l+'px',top:t+'px',width:(r-l)+'px',height:(b-t)+'px'});
   const free={right:right-r-gap-edge,left:l-left-gap-edge,above:t-top-gap-edge,below:bottom-b-gap-edge};
-  card.style.width=Math.min(368,width-2*edge)+'px';
+  const besideRail=width>850&&nodes[0].matches('.nav-item');
+  const maxWidth=besideRail?Math.max(242,query('.conv-pane').clientWidth-30):368;
+  card.style.width=Math.min(maxWidth,width-2*edge)+'px';
   content.style.maxHeight=(height-2*edge)+'px';
   card.classList.remove('compact','brief');
-  if(current.key==='projectDocs')card.classList.add('compact');
+  if((current.key==='projectDocs'||current.once)&&width<=850)card.classList.add('compact');
   const sides=free.right>free.left?['right','left']:['left','right'];
   const favorTop=current.key==='status'&&free.above>=card.offsetHeight;
   const vertical=favorTop||free.above>=free.below?'above':'below';
@@ -3683,7 +3773,7 @@ function placeTour(nodes,reveal){
   }
   const w=card.offsetWidth,h=card.offsetHeight,cx=(l+r)/2,cy=(t+b)/2;
   const x=horizontal?(side==='left'?l-gap-w:r+gap):fit(cx-w/2,left+edge,right-edge-w);
-  const offset=current.key==='projectDocs'?h-23:h/2;
+  const offset=current.key==='projectDocs'&&width<=850?h-23:h/2;
   const y=horizontal?fit(cy-offset,top+edge,bottom-edge-h):(side==='above'?t-gap-h:b+gap);
   card.dataset.side=side;
   card.style.left=Math.round(x)+'px';
@@ -3707,7 +3797,7 @@ function skyAction(){
 function mail(){
   delete document.querySelector('.workspace').dataset.panel;
   show('收件箱 · 欢迎加入心脏跳动',`<p class="staff-note">行政小乔 · 入职日 14:00</p><br><p>${escapeHtml(state.player.name)}，欢迎加入抖乐「心跳搭子」工作组。你的工牌已生效，工号是 ${escapeHtml(state.player.empNo)}。</p><br><p>接下来四周，你将和带教陈默一起优化双人合养小精灵的互动体验。今天先跟着飞鼠小助手完成入职打卡吧。</p>`,
-    '<button class="btn" onclick="staff.close()">关闭</button><button class="btn primary" onclick="staff.close();switchNav(&quot;calendar&quot;)">查看日历</button>');
+    '<button class="btn" onclick="staff.close()">关闭</button><button class="btn primary" id="mailCalendar" onclick="staff.close();switchNav(&quot;calendar&quot;)">查看日历</button>');
 }
 
 
@@ -3863,7 +3953,8 @@ function activateAccount(){ staff.activate() }
 function needsMentorBrief() {
   const p=state.prologue;
   return state.phase==='prologue' && p.step3EquipClaimed && p.step4MentorWelcomed &&
-    p.projectGuide && state.activeNav==='messages' && state.activeChatId==='chenmo';
+    p.projectGuide && p.projectGuide!=='reading' && state.activeChatId==='chenmo' &&
+    (state.activeNav==='messages'||state.activeNav==='docs');
 }
 
 function startPrologueFlow() {
@@ -4193,6 +4284,10 @@ function startStage1(isRewind = false, isFreshReplay = false) {
   state.chats['chenmo'].unread = 0;
   state.chats['chenmo'].flashing = false;
   renderAll();
+  const week=state.stage1;
+  gameSetTimeout(()=>{
+    if(state.phase==='stage1'&&state.stage1===week){week.forumGuide=true;staff.workGuide()}
+  },2200);
 }
 
 // ---------- 外呼 100 位用户受虐实时演出 ----------
@@ -6585,13 +6680,19 @@ function openDocInDrawer(docId) {
   state.docDrawerOpen = true;
   renderDocDrawer();
   if(docId==='project_brief' && state.phase==='prologue'){
-    state.prologue.projectGuide=null;
+    state.prologue.projectGuide=needsMentorBrief()&&state.activeNav==='docs'?'reading':null;
     el2('drawerBody').scrollTop=0;
   }
 }
 function closeDocDrawer() {
   state.docDrawerOpen = false;
   renderDocDrawer();
+  if(state.prologue.projectGuide==='reading'){
+    state.prologue.projectGuide=null;
+    if(state.phase==='prologue'&&state.activeNav==='docs'&&state.activeDocId==='project_brief'){
+      switchNav('messages');scrollToBottom();
+    }
+  }
 }
 function toggleDocDrawer() {
   if(!state.docDrawerOpen && needsMentorBrief())return openDocInDrawer('project_brief');
@@ -7031,7 +7132,7 @@ function renderSubView() {
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
         <button class="btn ${state.calPerson === 'me' ? 'selected' : ''}" onclick="state.calPerson='me';renderSubView()">我的日程（${escapeHtml(state.player.name)}）</button>
-        <button class="btn ${state.calPerson === 'chenmo' ? 'selected' : ''}" onclick="state.calPerson='chenmo';renderSubView()">👨‍💼 陈默｜产品经理</button>
+        <button id="mentorSchedule" class="btn ${state.calPerson === 'chenmo' ? 'selected' : ''}" onclick="state.calPerson='chenmo';renderSubView()">👨‍💼 陈默｜产品经理</button>
         <button class="btn ${state.calPerson === 'linlin' ? 'selected' : ''}" onclick="state.calPerson='linlin';renderSubView()">👩 林琳｜高级产品经理</button>
         ${inSecond()?`<button class="btn ${past?'selected':''}" onclick="state.calPerson='alex';renderSubView()">👔 Alex｜产品总监</button>`:''}
       </div>
@@ -7064,7 +7165,7 @@ function renderSubView() {
         <button class="btn" onclick="switchNav('messages')">← 返回消息</button>
       </div>
       ${docs.map(d => `
-        <div class="list-card clickable" style="display:flex;justify-content:space-between;align-items:center;" onclick="openDocInDrawer('${d.id}')">
+        <div data-doc="${d.id}" class="list-card clickable" style="display:flex;justify-content:space-between;align-items:center;" onclick="openDocInDrawer('${d.id}')">
           <div>
             <span class="tag-pill">${d.category}</span>
             <strong style="font-size:14px;">${escapeHtml(d.title)}</strong>
@@ -7086,7 +7187,7 @@ function renderSubView() {
         <button class="btn" onclick="switchNav('messages')">← 返回消息</button>
       </div>
       ${state.forumPosts.map(p => `
-        <div class="list-card">
+        <div class="list-card" data-post="${escapeHtml(p.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <div>
               <span class="tag-pill ${p.tagType}">${p.tagText}</span>

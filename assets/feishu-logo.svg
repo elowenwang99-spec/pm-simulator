@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="106 17 124 124" role="img">
+  <title>飞鼠</title>
+  <defs>
+    <linearGradient id="feishuBlue" x1=".3" y1="0" x2=".66" y2="1"><stop stop-color="#7dc6ff"/><stop offset=".5" stop-color="#528bff"/><stop offset="1" stop-color="#2953ec"/></linearGradient>
+  </defs>
+  <g id="feishuMark" fill="none" transform="rotate(-11 167 81)">
+    <path d="M115 59q0-31 32-31h44q31 0 31 32v28q0 28-29 29h-44l-18 12q-5 3-5-3l2-16q-13-7-13-25Z" fill="url(#feishuBlue)" stroke="#f3faff" stroke-width="3.5"/>
+    <path d="M125 56q2-18 24-20" stroke="#fff" stroke-opacity=".5" stroke-linecap="round" stroke-width="3"/>
+    <path d="M150 64v9m30-9v9m-20 7q5 6 11 0" stroke="white" stroke-width="6.5" stroke-linecap="round"/>
+    <ellipse cx="138" cy="77" rx="7" ry="4" fill="#ffa7bd"/><ellipse cx="192" cy="77" rx="7" ry="4" fill="#ffa7bd"/>
+  </g>
+</svg>

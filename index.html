@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>心脏跳动 - 飞鼠（产品经理模拟器 · 四周转正完整版）</title>
+<link rel="icon" type="image/svg+xml" id="feishuIcon">
 <style>
   :root {
     --bg-outer: linear-gradient(135deg, #e8eef8 0%, #f3f5fa 50%, #e5ecf7 100%);
@@ -1481,10 +1482,15 @@
   #activationOverlay [hidden], #staffDialog [hidden], #profileModal [hidden] { display:none !important; }
   .staff-row,.staff-identity,.staff-palette,.staff-tools { display:flex; align-items:center; gap:10px; }
   .staff-row,.staff-palette { justify-content:space-between; }
-  .staff-logo { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:10px; background:var(--brand); vertical-align:middle; font-size:20px; }
+  #feishuLogo { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
+  .staff-logo { display:block; width:40px; height:40px; flex:none; }
+  .title-left .staff-logo { width:25px; height:25px; margin-right:-3px; }
+  #staffSky .staff-logo { width:32px; height:32px; }
+  #staffSky .staff-brand { font-size:18px; letter-spacing:1px; color:#173b81; }
+  #staffSky .staff-label { border-left:1px solid #b7cff2; padding-left:10px; margin-left:2px; font-weight:500; font-size:13px; }
   #activationOverlay h2 { font-size:18px; }
   #activationOverlay p,.staff-note,#staffNotice { color:var(--text-sub); font-size:12px; line-height:1.65; }
-  /* 欢迎卡和后续操作提示都使用飞鼠的纸飞机标识。 */
+  /* 飞鼠标志取自欢迎插画，纸飞机用来标识操作指引。 */
   #staffWelcome,#staffLogin { padding:0; width:min(432px,94vw); }
   #staffSky { background:linear-gradient(175deg,#e2efff,#f0f7ff 63%,var(--bg-card)); }
   #staffSky .staff-row { padding:16px 21px 0 24px; color:#2756ad; font-size:14px; }
@@ -1633,7 +1639,7 @@
     #staffForm { width:100%; max-height:97dvh; }
     #staffForm header,#staffForm footer { padding:8px 14px; }
     #activationOverlay h2 { font-size:16px; }
-    #staffForm .staff-logo { width:32px; height:32px; font-size:16px; flex:none; }
+    #staffForm .staff-logo { width:32px; height:32px; }
     #staffForm .staff-identity p { font-size:11px; }
     #staffRoll { white-space:nowrap; padding:7px; }
     .staff-grid { display:flex; flex-direction:column-reverse; }
@@ -1672,7 +1678,7 @@
     }
   }
   @media(max-width:380px) {
-    #staffForm .staff-logo { display:none; }
+    #staffForm .staff-logo { width:25px; height:25px; }
     #staffForm header { gap:4px; padding-inline:10px; }
     #staffForm #staffFormTitle { font-size:15px; }
     #staffForm .staff-tools { gap:4px; }
@@ -1689,6 +1695,7 @@
     .titlebar .traffic-lights,.titlebar .app-title,.clock-capsule .slot-pills { display:none; }
     .titlebar .mode-pill { max-width:28vw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
     .title-left,.title-right { min-width:0; gap:4px; }
+    .title-left .staff-logo { width:22px; height:22px; margin:0; }
     .clock-capsule { font-size:11px; padding:4px; gap:4px; }
     .clock-advance-btn { font-size:11px; padding-inline:6px; }
     .workspace { flex-wrap:wrap; min-height:0; }
@@ -1748,6 +1755,19 @@
 </style>
 </head>
 <body>
+<!-- 与 assets/feishu-logo.svg 共用图形。渐变放在各弹窗外，切换页面时仍可引用。 -->
+<svg id="feishuLogo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="106 17 124 124" role="img">
+  <title>飞鼠</title>
+  <defs>
+    <linearGradient id="feishuBlue" x1=".3" y1="0" x2=".66" y2="1"><stop stop-color="#7dc6ff"/><stop offset=".5" stop-color="#528bff"/><stop offset="1" stop-color="#2953ec"/></linearGradient>
+  </defs>
+  <g id="feishuMark" fill="none" transform="rotate(-11 167 81)">
+    <path d="M115 59q0-31 32-31h44q31 0 31 32v28q0 28-29 29h-44l-18 12q-5 3-5-3l2-16q-13-7-13-25Z" fill="url(#feishuBlue)" stroke="#f3faff" stroke-width="3.5"/>
+    <path d="M125 56q2-18 24-20" stroke="#fff" stroke-opacity=".5" stroke-linecap="round" stroke-width="3"/>
+    <path d="M150 64v9m30-9v9m-20 7q5 6 11 0" stroke="white" stroke-width="6.5" stroke-linecap="round"/>
+    <ellipse cx="138" cy="77" rx="7" ry="4" fill="#ffa7bd"/><ellipse cx="192" cy="77" rx="7" ry="4" fill="#ffa7bd"/>
+  </g>
+</svg>
 
 <!-- 新员工注册与原生飞鼠共用一份角色资料 -->
 <div id="activationOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="staffTitle">
@@ -1755,20 +1775,13 @@
     <div id="staffSky">
       <div class="staff-row">
         <strong>
-          <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true">
-            <g id="guideMark">
-              <path d="M2 6 30 4 14 16 2 9Q0 7 2 6" fill="#18c9c3"/>
-              <path d="M14 16 30 4 21 28Q20 30 18 27L14 19 5 23 9 15Z" fill="#3370ff"/>
-              <path d="M5 23 14 16 30 4 9 15Z" fill="#1c44bd"/>
-            </g>
-          </svg>
-          新员工指引
+          <svg class="staff-logo" aria-hidden="true" viewBox="106 17 124 124"><use href="#feishuMark"/></svg>
+          <span class="staff-brand">飞鼠</span><span class="staff-label">新员工指引</span>
         </strong>
         <button type="button" class="tool-btn" id="staffSkyAction" onclick="staff.skyAction()">跳过指引</button>
       </div>
     <svg class="tourArt" viewBox="0 0 420 172" fill="none" aria-hidden="true">
 <defs>
-<linearGradient id="tourBlue" x1=".3" y1="0" x2=".66" y2="1"><stop stop-color="#7dc6ff"/><stop offset=".5" stop-color="#528bff"/><stop offset="1" stop-color="#2953ec"/></linearGradient>
 <linearGradient id="tourCloud" x1=".5" y1="0" x2=".46" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dbeaff"/></linearGradient>
 <linearGradient id="tourLetter" x1="0" y1=".2" x2=".85" y2=".9"><stop stop-color="#64c4ff"/><stop offset="1" stop-color="#3162fa"/></linearGradient>
 <linearGradient id="tourHeart" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffadad"/><stop offset="1" stop-color="#ff577f"/></linearGradient>
@@ -1783,12 +1796,7 @@
 <ellipse cx="209" cy="152" rx="132" ry="16" fill="url(#tourShade)"/>
 <path d="M99 92 194 28q14-9 28 0l94 64-7 28H109Z" fill="#6f9fff"/>
 <path d="m101 92 105 43 107-43-99-55q-6-4-12 0Z" fill="#305ae0"/>
-<g transform="rotate(-11 167 81)">
-<path d="M115 59q0-31 32-31h44q31 0 31 32v28q0 28-29 29h-44l-18 12q-5 3-5-3l2-16q-13-7-13-25Z" fill="url(#tourBlue)" stroke="#f3faff" stroke-width="3.5"/>
-<path d="M125 56q2-18 24-20" stroke="#fff" stroke-opacity=".5" stroke-linecap="round" stroke-width="3"/>
-<path d="M150 64v9m30-9v9m-20 7q5 6 11 0" stroke="white" stroke-width="6.5" stroke-linecap="round"/>
-<ellipse cx="138" cy="77" rx="7" ry="4" fill="#ffa7bd"/><ellipse cx="192" cy="77" rx="7" ry="4" fill="#ffa7bd"/>
-</g>
+<use href="#feishuMark"/>
 <g transform="rotate(10 247 88)">
 <path d="M198 80q0-28 29-28h39q28 0 28 27v19q0 17-12 24l2 12q0 6-5 3l-16-9h-37q-28 0-28-26Z" fill="url(#tourCloud)" stroke="#c6deff" stroke-width="3"/>
 <path d="M225 85q5-9 11 0m19 0q5-9 11 0m-25 6q5 6 10 0" stroke="#294683" stroke-width="4.5" stroke-linecap="round"/>
@@ -1810,7 +1818,7 @@
   </section>
   <form id="staffForm" class="modal-card" hidden onsubmit="event.preventDefault();activateAccount()" autocomplete="off">
     <header class="staff-row">
-      <div class="staff-identity"><span class="staff-logo">🐿️</span>
+      <div class="staff-identity"><svg class="staff-logo" aria-hidden="true" viewBox="106 17 124 124"><use href="#feishuMark"/></svg>
         <div><h2 id="staffFormTitle">注册飞鼠账号</h2><p>抖乐 · 心跳搭子工作组 · 产品经理</p></div>
       </div>
       <div class="staff-tools">
@@ -1879,7 +1887,11 @@
   <section class="tourCard" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourCopy">
     <div class="tourContent">
       <div class="tourHead">
-        <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true"><use href="#guideMark"/></svg>
+        <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M2 6 30 4 14 16 2 9Q0 7 2 6" fill="#18c9c3"/>
+          <path d="M14 16 30 4 21 28Q20 30 18 27L14 19 5 23 9 15Z" fill="#3370ff"/>
+          <path d="M5 23 14 16 30 4 9 15Z" fill="#1c44bd"/>
+        </svg>
         新员工指引 <small id="tourCount"></small>
         <button type="button" id="tourSkip" onclick="staff.skip()">跳过</button>
       </div>
@@ -1904,6 +1916,7 @@
         <span class="tl-dot tl-yellow"></span>
         <span class="tl-dot tl-green"></span>
       </div>
+      <svg class="staff-logo" aria-hidden="true" viewBox="106 17 124 124"><use href="#feishuMark"/></svg>
       <div class="app-title">心脏跳动 - 飞鼠</div>
       <span class="mode-pill" id="stageHeaderPill">序幕 · 新人入职</span>
     </div>
@@ -2545,6 +2558,9 @@ body:has(#chase3:not([hidden])) #profileModal{align-items:flex-start;padding-top
 <div id="smtiPosterModal" class="overlay hidden" role="dialog" aria-label="SMTI 职场人格转正报告"><article id="ticket4"></article></div>
 <script id="serverAIConfig"></script>
 <script>
+// 标签页图标直接复用内嵌的飞鼠标志，单文件离线打开也能显示。
+document.getElementById('feishuIcon').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(document.getElementById('feishuLogo').outerHTML);
+
 const APP_DEPLOY_CONFIG=Object.assign({
   env:'dev', hideDevSettingsInProd:true, prodBackendEndpoint:'/api/ai/act',
   prodBackendToken:'', enableFullAI:true

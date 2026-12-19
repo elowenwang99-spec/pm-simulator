@@ -1476,37 +1476,268 @@
   }
 
   .nav-dot.forum-dot { background: var(--red); }
+
+  /* 新员工注册沿用主窗口的弹窗、按钮、表单与电子工牌。 */
+  #activationOverlay [hidden], #staffDialog [hidden], #profileModal [hidden] { display:none !important; }
+  .staff-row,.staff-identity,.staff-palette,.staff-tools { display:flex; align-items:center; gap:10px; }
+  .staff-row,.staff-palette { justify-content:space-between; }
+  .staff-logo { display:inline-grid; place-items:center; width:38px; height:38px; border-radius:10px; background:var(--brand); vertical-align:middle; font-size:20px; }
+  #activationOverlay h2 { font-size:18px; }
+  #activationOverlay p,.staff-note,#staffNotice { color:var(--text-sub); font-size:12px; line-height:1.65; }
+  #staffWelcome,#staffLogin { width:min(436px,95vw); }
+  #staffWelcome .staff-row { font-size:13px; }
+  #staffWelcome .staff-logo { width:30px; height:30px; font-size:16px; margin-right:4px; }
+  #staffWelcome svg { display:block; width:100%; max-height:155px; margin:16px auto; border-radius:10px; background:linear-gradient(135deg,var(--brand-soft),var(--bg-subtle)); }
+  #staffWelcome h2 { font-size:22px; }
+  #staffWelcome p { margin:8px 0 19px; font-size:14px; text-wrap:balance; }
+  .staff-cta.btn { width:100%; height:40px; font-size:14px; }
+  #staffForm { padding:0; width:min(864px,96vw); max-height:94vh; max-height:94dvh; overscroll-behavior:contain; }
+  #staffForm header,#staffForm footer { padding:16px 22px; background:var(--bg-card); }
+  #staffForm header { border-bottom:1px solid var(--border); }
+  #staffForm footer { border-top:1px solid var(--border); position:sticky; bottom:0; z-index:2; }
+  #staffForm { scroll-padding-bottom:86px; }
+  #staffHelp { border:1px solid var(--border); border-radius:50%; width:27px; height:27px; flex:none; color:var(--text-sub); background:var(--bg-card); cursor:pointer; }
+  #staffSubmit { min-height:39px; min-width:180px; font-size:13px; }
+  #staffForm .form-label { margin-bottom:5px; }
+  #staffForm small { font-weight:400; color:var(--text-muted); font-size:11px; }
+  .staff-grid { display:grid; grid-template-columns:minmax(0,1.43fr) minmax(307px,1fr); }
+  .staff-info { display:grid; gap:14px; padding:16px 22px 20px; min-width:0; }
+  .staff-info .form-select,.staff-info .form-input { margin:0; min-width:0; height:35px; padding:0 10px; }
+  .staff-info .avatar-grid { margin:8px 0 0; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px; }
+  #staffForm .avatar-opt { cursor:pointer; max-width:46px; width:100%; }
+  #staffForm .avatar-opt:disabled { opacity:.55; }
+  #staffForm .avatar-opt:focus-visible,.staff-palette button:focus-visible { outline:2px solid var(--brand); }
+  #staffForm .staff-tools .btn { padding:5px 10px; color:var(--brand); }
+  .staff-two,.staff-three { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .staff-three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #staffSigns { gap:6px; margin-bottom:7px; }
+  #staffSigns button { font-size:12px; min-height:33px; padding:5px; }
+  .staff-preview { background:var(--bg-list); border-left:1px solid var(--border); padding:24px 20px; min-width:0; }
+  .staff-preview .e-badge { margin:13px 0 18px; }
+  .staff-preview .badge-color-dots { margin:0; gap:12px; }
+  .staff-preview .mode-pill { margin-left:6px; }
+  .staff-palette .form-label { margin:0!important; }
+  #staffStory { margin-top:24px; padding:13px; background:var(--bg-card); border:1px solid var(--border); border-radius:9px; font-size:12px; line-height:1.7; color:var(--text-sub); }
+  #staffStory strong { display:block; margin-bottom:5px; color:var(--text-main); }
+  #staffNotice.error { color:var(--red); font-weight:600; }
+  #staffLogin { text-align:center; }
+  #staffLoginCard { text-align:left; margin:15px auto; max-width:330px; }
+  #staffLogin .staff-cta { margin:15px 0 8px; }
+  #staffDialog { margin:auto; max-width:94vw; width:420px; }
+  #staffDialog::backdrop { background:#10192a86; backdrop-filter:blur(3px); }
+  #staffDialogBody { padding:15px 0; font-size:13px; line-height:1.7; word-break:break-word; }
+  #staffDialogFooter { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+  #staffCrop { touch-action:none; cursor:grab; width:min(100%,260px,43dvh); height:auto; display:block; margin:0 auto 12px; border-radius:16%; outline:2px solid var(--brand); }
+  #staffZoom { min-width:0; flex:1; accent-color:var(--brand); }
+  #staffDialog .staff-note { margin-top:8px; }
+  #staffProfile { font-size:12px; line-height:1.6; color:var(--text-sub); margin:6px 0 12px; overflow-wrap:anywhere; }
+  .staff-actions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .staff-actions button { font-size:12px; padding:6px 9px; }
+  .staff-img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+  .staff-badge-face { width:48px; height:48px; border-radius:12px; flex:none; background:#eef4ff; display:grid; place-items:center; font-size:26px; }
+  .e-badge-body { overflow-wrap:anywhere; }
+  #pmBadgeMini { box-shadow:none; }
+  .staff-tools { gap:6px; }
+  #ticket4 .staff-img,#tiles3 .staff-img { width:44px; height:44px; border-radius:50%; }
+  .staff-choices { display:flex; flex-wrap:wrap; gap:6px; padding-top:5px; }
+  .staff-choices .btn { white-space:normal; }
+  .staff-mobile { display:none; }
+
+  @media(max-height:720px) {
+    #staffForm header,#staffForm footer { padding-block:10px; }
+    .staff-info { gap:9px; padding-block:10px; }
+    #staffForm .form-label { margin-bottom:3px; }
+    #staffForm .form-input,#staffForm .form-select { height:32px; }
+  }
+  @media(max-width:760px) {
+    #activationOverlay { padding:7px; }
+    #staffForm { width:100%; max-height:97dvh; }
+    #staffForm header,#staffForm footer { padding:11px 14px; }
+    #activationOverlay h2 { font-size:16px; }
+    #staffForm .staff-logo { width:32px; height:32px; font-size:16px; flex:none; }
+    #staffForm .staff-identity p { font-size:11px; }
+    #staffRoll { white-space:nowrap; padding:7px; }
+    .staff-grid { display:flex; flex-direction:column-reverse; }
+    .staff-preview { padding:13px 16px; border:0; border-bottom:1px solid var(--border); }
+    .staff-preview .e-badge { margin:0 auto 12px; max-width:350px; box-shadow:0 3px 10px #10214e0e; }
+    .staff-preview .e-badge-top,.staff-preview .e-badge-body { padding:9px 13px; }
+    .staff-preview>.form-label,.staff-preview .e-badge .staff-verify,#staffStory { display:none !important; }
+    .staff-palette { max-width:340px; margin:auto; }
+    .staff-info { gap:11px; padding:13px 14px; }
+    #staffForm .avatar-opt { font-size:17px; }
+    #staffForm .avatar-grid { gap:4px; }
+    #staffForm footer { display:block; padding-bottom:max(10px,env(safe-area-inset-bottom)); }
+    #staffNotice { display:block; margin-bottom:5px; font-size:11px; text-align:center; }
+    #staffSubmit { width:100%; }
+    #staffForm .staff-info .form-input,#staffForm .staff-info .form-select { font-size:14px; padding-inline:6px; }
+    #staffForm label small { font-size:10px; }
+    #staffSigns button { font-size:11.5px; }
+    #staffWelcome { padding:18px; }
+    #staffWelcome h2 { font-size:20px; }
+    #staffWelcome svg { max-height:28dvh; }
+  }
+  @media(max-width:850px) {
+    .app-shell { width:100vw; height:100dvh; border-radius:0; }
+    .titlebar { height:39px; gap:5px; padding:0 8px; }
+    .titlebar .traffic-lights,.titlebar .app-title,.clock-capsule .slot-pills { display:none; }
+    .titlebar .mode-pill { max-width:28vw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .title-left,.title-right { min-width:0; gap:4px; }
+    .clock-capsule { font-size:11px; padding:4px; gap:4px; }
+    .clock-advance-btn { font-size:11px; padding-inline:6px; }
+    .workspace { flex-wrap:wrap; min-height:0; }
+    .staff-mobile { display:flex; align-items:center; flex:0 0 100%; height:43px; gap:6px; padding:4px 8px; border-bottom:1px solid var(--border); background:var(--bg-rail); }
+    .staff-mobile .btn { flex:1; padding:5px; font-size:12px; height:32px; white-space:nowrap; }
+    #staffMiniFace { flex:0 0 32px; border:0; cursor:pointer; width:32px; height:32px; }
+    #staffUnread { font-size:11px; color:var(--red); }
+    .workspace>.center-pane { height:calc(100% - 43px); flex:1 1 100%; }
+    .workspace>.nav-rail,.workspace>.conv-pane { display:none!important; position:absolute; inset:43px auto 0 0; width:min(88vw,310px); z-index:149; box-shadow:var(--shadow-pop); overflow:auto; }
+    .workspace[data-panel="rail"]>.nav-rail,.workspace[data-panel="chats"]>.conv-pane { display:flex!important; }
+    .workspace[data-panel] .center-pane { opacity:.5; }
+    .workspace .doc-drawer:not(.hidden) { max-width:100%; }
+    .chat-header { padding:0 9px; height:47px; }
+    .chat-header-left { min-width:0; gap:6px; }
+    .chat-header-sub { display:none; }
+    .msg-stream { padding:11px; }
+    .msg-row { max-width:96%; }
+    .msg-content { max-width:calc(100% - 42px); }
+    .msg-content .rich-card,.msg-content .msg-bubble { max-width:100%; min-width:0; overflow-wrap:anywhere; }
+    .composer { padding:8px; }
+    #turnLimitSub { display:none; }
+    .composer-toolbar { gap:9px; }
+    #profileModal,#equipModal { padding:9px; }
+    #profileModal .modal-card,#equipModal .modal-card { padding:15px; max-height:95dvh; }
+    #statusBtnGrid .btn { padding:7px 3px; white-space:normal; }
+    #equipModal .equip-grid { grid-template-columns:1fr; }
+    .time-milestone-popup.show { pointer-events:none; }
+    .time-milestone-popup { top:auto; bottom:15%; width:max-content; max-width:94%; font-size:12px; padding:7px 11px; }
+    .toast-box { width:max-content; max-width:94%; pointer-events:none; }
+    .subview { padding:15px 12px; }
+    .subview-header { gap:6px; }
+    .subview-header .btn { flex:none; padding-inline:8px; }
+    .cal-grid { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); }
+    .cal-col { min-height:0; }
+    .cal-col-head { margin-bottom:5px; padding-bottom:5px; }
+    .plus-menu { left:12px; width:min(245px,90%); }
+    .staff-preview .e-badge-top { gap:4px; }
+    .staff-preview .e-badge-top>:last-child { flex:none; }
+  }
+  @media(max-width:365px) {
+    #staffForm label small,#staffForm .staff-logo,.title-left { display:none; }
+    #staffForm .avatar-opt { font-size:14px; }
+    .title-right { width:100%; justify-content:space-between; }
+    #staffForm .staff-info .form-select { font-size:13px; }
+  }
+
 </style>
 </head>
 <body>
 
-<!-- 0. 账号激活弹窗 -->
-<div id="activationOverlay" class="overlay">
-  <div class="modal-card">
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
-      <div style="width:40px;height:40px;border-radius:10px;background:#3370ff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;">🐿️</div>
-      <div>
-        <div style="font-size:17px;font-weight:800;">欢迎加入「心脏跳动」</div>
-        <div style="font-size:12px;color:var(--text-sub);">抖乐 · 心跳搭子工作组 · 产品经理（1 个月（4 周）试用期）</div>
+<!-- 新员工注册与原生飞鼠共用一份角色资料 -->
+<div id="activationOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="staffTitle">
+  <section id="staffWelcome" class="modal-card">
+    <div class="staff-row"><strong><span class="staff-logo">🐿️</span> 心脏跳动 · 飞鼠</strong>
+      <button class="tool-btn" onclick="staff.begin()">跳过</button>
+    </div>
+    <svg class="tourArt" viewBox="0 0 420 172" fill="none" aria-hidden="true">
+<defs>
+<linearGradient id="tourBlue" x1=".3" y1="0" x2=".66" y2="1"><stop stop-color="#7dc6ff"/><stop offset=".5" stop-color="#528bff"/><stop offset="1" stop-color="#2953ec"/></linearGradient>
+<linearGradient id="tourCloud" x1=".5" y1="0" x2=".46" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dbeaff"/></linearGradient>
+<linearGradient id="tourLetter" x1="0" y1=".2" x2=".85" y2=".9"><stop stop-color="#64c4ff"/><stop offset="1" stop-color="#3162fa"/></linearGradient>
+<linearGradient id="tourHeart" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#ffadad"/><stop offset="1" stop-color="#ff577f"/></linearGradient>
+<radialGradient id="tourShade"><stop stop-color="#739ce7" stop-opacity=".34"/><stop offset="1" stop-color="#7d9ef8" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="210" cy="129" r="120" fill="white" opacity=".44"/>
+<path d="M-7 122C10 92 23 93 34 99C37 79 64 66 86 87Q104 76 120 100L129 152H-5ZM292 145Q299 94 335 104C343 76 384 64 396 98Q411 94 426 110V154Z" fill="white" opacity=".63"/>
+<path d="M12 68C14 22 106 48 81 77C62 95 43 50 129 47M268 102C342 112 371 56 340 59C321 61 339 98 412 42" stroke="#80adff" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="4 6"/>
+<g fill="#fcba44"><path d="M100 7q2 12 13 13-11 2-13 13-2-11-13-13 11-1 13-13M366 91q2 9 10 11-8 1-10 10-1-9-9-10 8-2 9-11"/></g>
+<path d="M75 104q1 8 8 9-7 1-8 8-1-7-9-8 8-1 9-9M308 11q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="white"/>
+<circle cx="331" cy="122" r="4" fill="#74dcd8"/><circle cx="113" cy="92" r="3" fill="#6ca6fc"/>
+<ellipse cx="209" cy="152" rx="132" ry="16" fill="url(#tourShade)"/>
+<path d="M99 92 194 28q14-9 28 0l94 64-7 28H109Z" fill="#6f9fff"/>
+<path d="m101 92 105 43 107-43-99-55q-6-4-12 0Z" fill="#305ae0"/>
+<g transform="rotate(-11 167 81)">
+<path d="M115 59q0-31 32-31h44q31 0 31 32v28q0 28-29 29h-44l-18 12q-5 3-5-3l2-16q-13-7-13-25Z" fill="url(#tourBlue)" stroke="#f3faff" stroke-width="3.5"/>
+<path d="M125 56q2-18 24-20" stroke="#fff" stroke-opacity=".5" stroke-linecap="round" stroke-width="3"/>
+<path d="M150 64v9m30-9v9m-20 7q5 6 11 0" stroke="white" stroke-width="6.5" stroke-linecap="round"/>
+<ellipse cx="138" cy="77" rx="7" ry="4" fill="#ffa7bd"/><ellipse cx="192" cy="77" rx="7" ry="4" fill="#ffa7bd"/>
+</g>
+<g transform="rotate(10 247 88)">
+<path d="M198 80q0-28 29-28h39q28 0 28 27v19q0 17-12 24l2 12q0 6-5 3l-16-9h-37q-28 0-28-26Z" fill="url(#tourCloud)" stroke="#c6deff" stroke-width="3"/>
+<path d="M225 85q5-9 11 0m19 0q5-9 11 0m-25 6q5 6 10 0" stroke="#294683" stroke-width="4.5" stroke-linecap="round"/>
+<ellipse cx="221" cy="93" rx="6" ry="3" fill="#ffb9c2"/><ellipse cx="271" cy="93" rx="6" ry="3" fill="#ffb9c2"/>
+</g>
+<path d="M99 92q1-4 5-3l104 44 105-44q4-1 4 3v44q0 15-16 15H115q-16 0-16-15Z" fill="url(#tourLetter)"/>
+<path d="m102 145 78-32 28 11 28-11 78 32q-3 6-14 6H115q-8 0-13-6" fill="#3975f7"/>
+<path d="M103 91 202 133q6 3 12 0l99-42" stroke="#b6e1ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M208 119c-11-14-31 1-16 14l13 11q3 2 6 0l13-11c15-13-5-28-16-14Z" fill="url(#tourHeart)" stroke="white" stroke-width="2.5"/>
+<g transform="translate(268 3) rotate(7) scale(1.34)">
+<path d="M2 11Q1 9 4 8L37 3 17 20Z" fill="#1ed0bc"/><path d="M8 31 13 17 37 3 19 25Z" fill="#10a6ff"/><path d="M8 31 17 22 22 26Z" fill="#243fbd"/><path d="M16 21 37 3 26 36Q25 39 23 36Z" fill="#3368ff"/></g>
+</svg>
+    <h2 id="staffTitle">欢迎来到飞鼠</h2>
+    <p>今天是你入职心脏跳动的第一天。作为产品经理，你将和团队一起设计一只住在聊天框里的小精灵。</p>
+    <button class="btn primary staff-cta" id="staffStart" onclick="staff.begin()">开始注册 →</button>
+  </section>
+  <form id="staffForm" class="modal-card" hidden onsubmit="event.preventDefault();activateAccount()" autocomplete="off">
+    <header class="staff-row">
+      <div class="staff-identity"><span class="staff-logo">🐿️</span>
+        <div><h2 id="staffFormTitle">注册飞鼠账号</h2><p>抖乐 · 心跳搭子工作组 · 产品经理</p></div>
       </div>
+      <div class="staff-tools">
+        <button type="button" id="staffHelp" aria-label="新员工指引" title="新员工指引" onclick="staff.help()">?</button>
+        <button type="button" id="staffRoll" class="btn" onclick="staff.roll()">⤨ 随机资料</button>
+      </div>
+    </header>
+    <div class="staff-grid">
+      <section class="staff-info">
+        <div>
+          <div class="staff-row"><span class="form-label">飞鼠头像</span>
+            <div class="staff-tools"><button type="button" class="tool-btn" id="staffRemove" hidden onclick="staff.removePhoto()">移除照片</button>
+            <button type="button" class="btn" onclick="staff.upload()" id="staffUpload">上传照片</button></div>
+          </div>
+          <div id="avatarGrid" class="avatar-grid"></div>
+        </div>
+        <div class="staff-two">
+          <label><span class="form-label">姓名</span><input class="form-input" id="staffName" maxlength="12" placeholder="角色姓名" required></label>
+          <label><span class="form-label">花名 <small>同事对你的称呼</small></span><input class="form-input" id="nicknameInput" maxlength="12" placeholder="默认使用姓名"></label>
+        </div>
+        <div class="staff-three">
+          <label><span class="form-label">性别</span><select class="form-select" id="staffGender"></select></label>
+          <label><span class="form-label">年龄</span><select class="form-select" id="staffAge"></select></label>
+          <label><span class="form-label">学历</span><select class="form-select" id="staffDegree"></select></label>
+        </div>
+        <div class="staff-two">
+          <label><span class="form-label">专业背景</span><select class="form-select" id="staffMajor"></select></label>
+          <label><span class="form-label">过往经历</span><select class="form-select" id="staffExperience"></select></label>
+        </div>
+        <div>
+          <label class="form-label" for="staffSignature">工牌签名 <small>选一句，或自己写</small></label>
+          <div id="staffSigns" class="staff-two"></div>
+          <input class="form-input" id="staffSignature" maxlength="30" placeholder="自定义签名，最多 30 字">
+        </div>
+      </section>
+      <aside class="staff-preview">
+        <div class="form-label">我的电子工牌 <span class="mode-pill">实时预览</span></div>
+        <div class="e-badge" id="staffCard"></div>
+        <div class="staff-palette"><span class="form-label">工牌配色</span><div id="staffColors" class="badge-color-dots"></div></div>
+        <div id="staffStory"></div>
+      </aside>
     </div>
-
-    <label class="form-label">1. 选择飞鼠头像</label>
-    <div class="avatar-grid" id="avatarGrid"></div>
-
-    <label class="form-label">2. 填写花名</label>
-    <input id="nicknameInput" class="form-input" type="text" value="林小夏" maxlength="12" placeholder="输入你的大厂花名..." />
-
-    <label class="form-label">3. 选择性别</label>
-    <div style="display:flex;gap:8px;margin-bottom:18px;">
-      <button type="button" class="btn selected" id="genderF" style="flex:1;" onclick="pickGender('女')">女</button>
-      <button type="button" class="btn" id="genderM" style="flex:1;" onclick="pickGender('男')">男</button>
-      <button type="button" class="btn" id="genderX" style="flex:1;" onclick="pickGender('保密')">保密</button>
-    </div>
-
-    <button type="button" class="btn primary" style="width:100%;height:42px;font-size:14px;" onclick="activateAccount()">激活账号并进入飞鼠</button>
-  </div>
+    <footer class="staff-row">
+      <span id="staffNotice" role="status">使用虚拟资料即可，照片仅在本机处理。</span>
+      <button class="btn primary" id="staffSubmit" type="submit">注册并进入飞鼠 →</button>
+    </footer>
+  </form>
+  <section class="modal-card" id="staffLogin" hidden>
+    <h2 id="staffLoginTitle">登录飞鼠</h2><div class="e-badge" id="staffLoginCard"></div>
+    <p id="staffLoginHint"></p><button class="btn primary staff-cta" onclick="staff.login()">使用此账号登录</button>
+    <button class="tool-btn" onclick="staff.restart()">注册新账号</button>
+  </section>
 </div>
+<input type="file" hidden id="staffFile" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp">
+<dialog id="staffDialog" class="modal-card" aria-labelledby="staffDialogTitle">
+  <header class="staff-row"><h3 id="staffDialogTitle"></h3><button class="tool-btn" aria-label="关闭" onclick="staff.close()">✕</button></header>
+  <div id="staffDialogBody"></div><footer id="staffDialogFooter"></footer>
+</dialog>
 
 <!-- 主飞鼠桌面端窗口 -->
 <div class="app-shell">
@@ -1547,6 +1778,13 @@
 
   <!-- 四栏工作区 -->
   <div class="workspace">
+    <div class="staff-mobile" aria-label="飞鼠快捷导航">
+      <button id="staffMiniFace" class="avatar" onclick="openProfileModal()" aria-label="个人名片与工作状态"></button>
+      <button class="btn" onclick="staff.panel('chats')">消息<span id="staffUnread"></span></button>
+      <button class="btn" onclick="switchNav('calendar')">日历</button>
+      <button class="btn" onclick="switchNav('docs')">云文档</button>
+      <button class="btn" onclick="staff.panel('rail')">更多</button>
+    </div>
     <!-- Col 1: 左侧导航栏 -->
     <aside class="nav-rail">
       <div class="profile-trigger" id="profileTrigger" onclick="openProfileModal()" title="查看个人信息与切换工作状态">
@@ -1583,6 +1821,7 @@
           <span>💬 消息</span>
           <span class="nav-badge" id="navMsgBadge" style="display:none;">0</span>
         </div>
+        <div class="nav-item" role="button" tabindex="0" onclick="staff.mail()" onkeydown="if(event.key==='Enter')staff.mail()"><span>📬 收件箱</span></div>
         <div class="nav-item" data-nav="calendar" onclick="switchNav('calendar')">
           <span>📅 日历</span>
           <span class="nav-dot" id="navCalDot" style="display:none;"></span>
@@ -1727,19 +1966,26 @@
 
     <div id="pmBadgePreviewArea" style="display:none;margin-bottom:14px;">
       <div class="form-label">我的电子工牌</div>
-      <div id="pmBadgeMini"></div>
+      <div id="pmBadgeMini" class="e-badge"></div>
     </div>
 
+    <div id="staffProfile"></div>
+    <div class="staff-actions">
+      <button class="btn" onclick="staff.upload()">更换头像</button>
+      <button class="btn" id="staffPhotoRemove" onclick="staff.removePhoto()">移除照片</button>
+      <button class="btn" id="staffSignEdit" onclick="staff.editSignature()">重选签名</button>
+      <button class="btn" id="staffLogout" onclick="staff.logout()">退出登录</button>
+    </div>
     <button class="btn" style="width:100%;" onclick="closeModal('profileModal')">关闭名片</button>
   </div>
 </div>
 
-<!-- 2. 领电脑（MacBook M5 Pro）与定制电子工牌弹窗 -->
+<!-- 2. 核对工牌并领取电脑 -->
 <div id="equipModal" class="overlay hidden">
   <div class="modal-card wide">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
       <div>
-        <h3 style="font-size:18px;">💻 新人领电脑与定制电子工牌</h3>
+        <h3 style="font-size:18px;">💻 新人领用办公电脑</h3>
         <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">确认领取将体验工作时间推进（周五 14:00 → 14:30）并自动写入飞鼠日历</div>
       </div>
       <button class="tool-btn" onclick="closeModal('equipModal')">✕</button>
@@ -1769,18 +2015,13 @@
 
       <div class="badge-preview-wrap">
         <div class="e-badge" id="liveBadgeCard"></div>
-        <div>
-          <div class="form-label" style="margin-bottom:5px;">定制工牌配色</div>
-          <div class="badge-color-dots" id="badgeColorDots"></div>
-          <div class="form-label" style="margin-bottom:4px;">工牌个性标签</div>
-          <input id="badgeMottoInput" class="form-input" style="margin-bottom:0;height:34px;" value="心跳搭子守护者" maxlength="16" oninput="updateBadgeCustom()" />
-        </div>
+        <p class="staff-note">请核对你的姓名与工号，设备将绑定到这张工牌。</p>
       </div>
     </div>
 
     <div style="display:flex;justify-content:flex-end;gap:10px;">
       <button class="btn" onclick="closeModal('equipModal')">稍后再领</button>
-      <button class="btn success" style="padding:9px 20px;" onclick="confirmClaimEquipment()">确认领取电脑与工牌（推进时间 → 14:30）</button>
+      <button class="btn success" style="padding:9px 20px;" onclick="confirmClaimEquipment()">确认领取电脑（推进时间 → 14:30）</button>
     </div>
   </div>
 </div>
@@ -2325,6 +2566,7 @@ const BADGE_THEMES = [
 ];
 
 const CONTACTS = {
+  xiaoqiao:{id:'xiaoqiao',name:'行政小乔',avatar:'👩🏻‍💼',role:'行政 · 入职服务'},
   ajie:{id:'ajie',name:'阿杰｜商业化运营',avatar:'📢',role:'商业化运营'},
   doc_assistant:{id:'doc_assistant',name:'云文档助手',avatar:'📄',role:'云文档通知',pinned:false},
   meeting_bot:{id:'meeting_bot',name:'飞鼠妙记',avatar:'🎙️',role:'会议纪要助手'},
@@ -2369,7 +2611,7 @@ const INITIAL_FORUM_POSTS = [
     author: '匿名打工人 · B座茶水间',
     time: '周四 18:05',
     title: '新发的那批 MacBook M5 Pro 也太香了吧！！',
-    body: '刚看到行政推着一车深空黑 M5 Pro 经过工区，酸了酸了，老员工还在用两年前的机子跑大型原型图……听说这批新人的电子工牌还能自己挑配色和标语，羡慕！',
+    body: '刚看到行政推着一车深空黑 M5 Pro 经过工区，酸了酸了，老员工还在用两年前的机子跑大型原型图……听说这批新人注册时就能自己挑工牌配色和签名，羡慕！',
     likes: 96,
     liked: false
   }
@@ -2834,38 +3076,344 @@ function clearStageChatsAndReset() {
 // =========================================================
 // 账号激活 & 序幕新手引导（周五 14:00）
 // =========================================================
-function initActivationUI() {
-  const grid = document.getElementById('avatarGrid');
-  grid.innerHTML = AVATAR_OPTIONS.map(a =>
-    `<div class="avatar-opt ${a === state.player.avatar ? 'selected' : ''}" onclick="pickAvatar('${a}', this)">${a}</div>`
-  ).join('');
-}
+// 注册资料与游戏内的手写签名分开。照片只由本地显示层使用，不写入聊天记录或 AI 请求。
+const staff = (() => {
+const degrees=['本科','硕士','博士'],genders=['女','男','保密'];
+const majors=[
+['计算机','code','以前觉得这个需求很简单，直到上一个实习生把代码交给了你。','研发排期我抄送你了，先别替张三估工时啊。'],
+['商科','trend','你能把一次寝室团购，讲成一个从零到一的商业案例。','把你的商业直觉带上，看看养搭子的人为什么愿意留下来。'],
+['人文社科','book','你写过两万字的田野报告，接下来要试着把它塞进一页需求文档。','听说你擅长访谈，周一那些没写在问卷上的话也帮我留意一下。'],
+['艺术设计','pen','看一眼就知道按钮往左偏了两像素。现在你得解释为什么要有这个按钮。','小美刚好缺个人一起看原型，改稿前先把问题弄清楚。'],
+['心理学','heart','你很会倾听。直到有人问，用户嘴里的“随便”到底是什么意思？','帮我看看，用户说“没事”的时候，真的没事吗？'],
+['其他专业','atom','当初选择转行，是因为好奇大家平时到底在忙什么。','新视角挺好，遇到听不懂的黑话尽管问我。']
+];
+const exp=[
+[['产品实习','做过竞品分析，知道截图之前先关掉自己的消息弹窗。'],['校园组织','开过五十人的例会，最擅长收集“收到”。'],['创业项目','和室友一起做过一款 App，用户主要是室友。'],['第一次上班','刚找到打印机，已经开始担心转正答辩。']],
+[['产品经理','独立跟过三个版本，两个上线，一个还在等排期。'],['运营转岗','带过上千人的社群，知道用户生气时爱发哪张表情包。'],['研发转岗','以前负责评估需求，现在负责解释需求。'],['连续创业','做过产品、运营、融资和公司注销的全流程。']],
+[['用户研究','整理过上百条访谈，知道沉默也是一种回答。'],['产品策划','在岗改了十七版原型，终于等到自己的名字写在负责人一栏。'],['数据分析','上次让全组安静下来，只用了一句“分母是什么”。'],['社区运营','记得每个热帖的来龙去脉，也记得每次加班的夜宵。']]
+];
+const signs=['随时找我，使命必达','擅长拒绝无效会议','钱到位，活到位','热爱工作，拥抱变化','自定义'];
+const names=['林小夏','裴晚','周可','陈星野','徐安安','江屿','许乐','叶澄','严冬','沈知遥','赵云舒','林川','宋明月','蒋小满','李青禾','顾溪','苏湛','安冉','唐予初','冯嘉木','白一舟'];
+const alias=['小麦','慢半拍','柠檬茶','山竹','橘子','六月','团子','路西','星云','一筒','阿七','无花果'];
 
-function pickAvatar(emoji, el) {
-  state.player.avatarManuallyPicked=true;
-  state.player.avatar = emoji;
-  document.querySelectorAll('.avatar-opt').forEach(x => x.classList.remove('selected'));
-  el.classList.add('selected');
+const $=id=>document.getElementById(id);
+const fields = {realName:'staffName',name:'nicknameInput',gender:'staffGender',age:'staffAge',degree:'staffDegree',major:'staffMajor',experience:'staffExperience',badgeMotto:'staffSignature'};
+const options={gender:genders,age:Array.from({length:26},(_,i)=>String(i+20)),degree:degrees,major:majors.map(row=>row[0]),experience:exp.flat().map(row=>row[0])};
+const storageKey='pm.staff.v2:'+location.pathname;
+const sample=arr=>arr[Math.floor(Math.random()*arr.length)];
+const initial=()=>({realName:sample(names),name:'',gender:'保密',age:'22',degree:'本科',major:'人文社科',experience:'产品实习',avatar:'🦊',badgeTheme:'blue',badgeMotto:'',empNo:'HB-'+(260000+Math.floor(Math.random()*10000))});
+let info=initial(),photo='',registered=false,inSession=false,storageWarning=false;
+function save(){
+  try{sessionStorage.setItem(storageKey,JSON.stringify({info,photo,registered}))}
+  catch{if(!storageWarning){storageWarning=true;$('staffNotice').textContent='浏览器存储不可用，请在本页继续体验。'}}
 }
-
-function pickGender(g) {
-  state.player.gender = g;
-  if(!state.player.avatarManuallyPicked){
-    state.player.avatar=({'女':'👩‍💼','男':'🧑‍💻','保密':'🦊'})[g];
-    initActivationUI();
+function read(){
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(storageKey));
+    if(!saved||!saved.info)return false;
+    const v=saved.info;
+    if(!AVATAR_OPTIONS.includes(v.avatar)||!BADGE_THEMES.some(t=>t.id===v.badgeTheme)||!/^HB-26\d{4}$/.test(v.empNo))return false;
+    if(!Object.keys(fields).every(k=>typeof v[k]==='string'&&v[k].length<=30))return false;
+    if(!Object.keys(options).every(k=>options[k].includes(v[k])))return false;
+    for(const key of Object.keys(info))info[key]=v[key];
+    if(typeof saved.photo==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(saved.photo))photo=saved.photo;
+    registered=!!saved.registered;
+    return true;
+  }catch{return false}
+}
+function avatar(p=state.player){
+  return photo?`<img class="staff-img" alt="我的头像" src="${photo}">`:escapeHtml(p.avatar);
+}
+function facePreview(){
+  $('avatarGrid').innerHTML=AVATAR_OPTIONS.map((a,i)=>`<button class="avatar-opt ${!photo&&a===info.avatar?'selected':''}" type="button" aria-label="选择头像 ${a}" aria-pressed="${!photo&&a===info.avatar}" onclick="staff.pick(${i})">${a}</button>`).join('');
+  $('staffRemove').hidden=!photo;
+  $('staffUpload').textContent=photo?'更换照片':'上传照片';
+}
+function display(){
+  const p={...info,name:info.name.trim()||info.realName.trim()||'新同事',badgeMotto:info.badgeMotto.trim()||'等你写下第一句签名'};
+  $('staffCard').innerHTML=buildBadgeHtml(p);
+  $('staffColors').innerHTML=BADGE_THEMES.map((t,i)=>`<button type="button" style="background:${t.grad}" class="color-dot ${t.id===info.badgeTheme?'active':''}" title="${t.name}" aria-label="${t.name}" aria-pressed="${t.id===info.badgeTheme}" onclick="staff.theme(${i})"></button>`).join('');
+  $('staffStory').innerHTML='<strong>角色小传</strong>'+majors.find(x=>x[0]===info.major)[2]+'<br>'+exp.flat().find(x=>x[0]===info.experience)[1];
+  $('staffSigns').querySelectorAll('button').forEach((b,i)=>{
+    const match=info.badgeMotto===signs[i];
+    b.classList.toggle('selected',match);b.setAttribute('aria-pressed',String(match));
+  });
+  if(!storageWarning){$('staffNotice').classList.remove('error');$('staffNotice').textContent='使用虚拟资料即可，照片仅在本机处理。'}
+  save();
+}
+function fill(){
+  for(const [key,id] of Object.entries(fields))$(id).value=info[key];
+  facePreview();display();
+}
+function pick(i){info.avatar=AVATAR_OPTIONS[i];photo='';facePreview();display()}
+function theme(i){info.badgeTheme=BADGE_THEMES[i].id;display()}
+function sign(i){info.badgeMotto=signs[i];$('staffSignature').value=info.badgeMotto;display()}
+function roll(){
+  info.realName=sample(names);info.name=sample(alias);
+  for(const k of Object.keys(options))info[k]=sample(options[k]);
+  info.age=String(22+3*degrees.indexOf(info.degree)+Math.floor(Math.random()*6));
+  if(!photo)info.avatar=sample(AVATAR_OPTIONS);
+  if(!info.badgeMotto.trim()||signs.includes(info.badgeMotto))info.badgeMotto=sample(signs.slice(0,4));
+  fill();
+}
+function screen(id){
+  ['staffWelcome','staffForm','staffLogin'].forEach(k=>$(k).hidden=k!==id);
+  $('activationOverlay').classList.remove('hidden');
+  $('activationOverlay').setAttribute('aria-labelledby',id==='staffWelcome'?'staffTitle':id==='staffForm'?'staffFormTitle':'staffLoginTitle');
+  document.querySelector('.app-shell').inert=true;
+  $(id).scrollTop=0;
+}
+function begin(){
+  if(registered)return showLogin();
+  screen('staffForm');fill();
+}
+function init(){
+  for(const [k,items] of Object.entries(options)){
+    const select=$(fields[k]);
+    if(k==='experience'){
+      select.replaceChildren(...exp.map((group,i)=>{
+        const el=document.createElement('optgroup');
+        el.label=['在校经历','工作经历','实习方向'][i];
+        el.append(...group.map(([label])=>new Option(label,label)));
+        return el;
+      }));
+    }else select.replaceChildren(...items.map(v=>new Option(k==='age'?v+' 岁':v,v)));
   }
-  ['genderF', 'genderM', 'genderX'].forEach(id => document.getElementById(id).classList.remove('selected'));
-  const map = { '女': 'genderF', '男': 'genderM', '保密': 'genderX' };
-  document.getElementById(map[g]).classList.add('selected');
+  $('staffSigns').innerHTML=signs.slice(0,4).map((t,i)=>`<button type="button" class="btn" onclick="staff.sign(${i})">${t}</button>`).join('');
+  for(const [k,id] of Object.entries(fields))$(id).oninput=e=>{info[k]=e.target.value;display()};
+  const restored=read();
+  if(registered)showLogin();
+  else if(restored)begin();
+  else screen('staffWelcome');
+}
+function enter(){
+  document.querySelector('.app-shell').inert=false;
+  closeModal('activationOverlay');
+  if(inSession)return;
+  Object.assign(state.player,info);
+  inSession=true;state.activated=true;startPrologueFlow();
+}
+function activate(){
+  if(state.activated||registered||$('staffForm').hidden)return;
+  for(const [k,id] of Object.entries(fields))info[k]=$(id).value.trim();
+  if(!info.realName||!info.badgeMotto){
+    const field=info.realName?'staffSignature':'staffName';
+    $('staffNotice').classList.add('error');
+    $('staffNotice').textContent=info.realName?'请选一句工牌签名，或在下方输入自己的签名。':'请先填写角色姓名。';
+    $(field).scrollIntoView({block:'center'});$(field).focus({preventScroll:true});return;
+  }
+  info.name=info.name||info.realName;
+  registered=true;save();enter();
+}
+function showLogin(){
+  screen('staffLogin');
+  $('staffLoginCard').innerHTML=buildBadgeHtml(inSession?state.player:info);
+  $('staffLoginHint').textContent=inSession?'登录后回到当前入职进度。':'已保留本标签页的角色资料。重新加载游戏后，从序幕开始。';
+}
+function logout(){
+  if(state.phase!=='prologue')return;
+  closeModal('profileModal');showLogin();
+}
+function restart(){
+  if(!confirm('要清除当前标签页的角色、头像和游戏进度，重新注册吗？'))return;
+  try{sessionStorage.removeItem(storageKey)}catch{}
+  location.reload();
+}
+function panel(tab){
+  const work=document.querySelector('.workspace');
+  if(work.dataset.panel===tab){delete work.dataset.panel;return}
+  if(tab==='chats')switchNav('messages');
+  work.dataset.panel=tab;
+}
+document.querySelector('.center-pane').addEventListener('click',event=>{
+  const work=document.querySelector('.workspace');
+  if(matchMedia('(max-width:850px)').matches&&work.dataset.panel){
+    event.preventDefault();event.stopPropagation();delete work.dataset.panel;
+  }
+},true);
+function show(title,html,footer=''){
+  $('staffDialogTitle').textContent=title;
+  $('staffDialogBody').innerHTML=html;
+  $('staffDialogFooter').innerHTML=footer||'<button class="btn" onclick="staff.close()">知道了</button>';
+  if(!$('staffDialog').open)$('staffDialog').showModal();
+}
+function close(){ $('staffDialog').close() }
+function refreshPhoto(){
+  save();
+  if(!registered){facePreview();display();return}
+  renderRailProfile();renderMessages();profile();
+}
+function removePhoto(){photo='';refreshPhoto()}
+function profile(){
+  const p=state.player;
+  $('pmAvatar').innerHTML=avatar();
+  $('pmBadgePreviewArea').style.display='block';
+  $('pmBadgeMini').innerHTML=buildBadgeHtml();
+  $('staffProfile').textContent=p.realName?[p.realName,p.age+' 岁',p.degree,p.major,p.experience].join(' · '):'';
+  $('staffPhotoRemove').hidden=!photo;
+  $('staffSignEdit').hidden=state.phase!=='prologue';
+  $('staffLogout').hidden=state.phase!=='prologue';
+}
+function help(){
+  show('新员工指引','<p>选个头像，填好姓名，再给工牌选一句签名。花名可以留空，同事会直接叫你的名字。</p><br><p>想快点入职？点「随机资料」试试。注册后去消息里找飞鼠小助手。</p><br><p class="staff-note">这是游戏内的模拟账号，无需真实身份。头像只在本机处理。</p>',
+    '<button class="btn" onclick="staff.welcome()">重看欢迎页</button><button class="btn primary" onclick="staff.close()">继续注册</button>');
+}
+function welcome(){close();screen('staffWelcome')}
+function mail(){
+  delete document.querySelector('.workspace').dataset.panel;
+  show('收件箱 · 欢迎加入心脏跳动',`<p class="staff-note">行政小乔 · 入职日 14:00</p><br><p>${escapeHtml(state.player.name)}，欢迎加入抖乐「心跳搭子」工作组。你的工牌已生效，工号是 ${escapeHtml(state.player.empNo)}。</p><br><p>接下来四周，你将和带教陈默一起优化双人合养小精灵的互动体验。今天先跟着飞鼠小助手完成入职打卡吧。</p>`,
+    '<button class="btn" onclick="staff.close()">关闭</button><button class="btn primary" onclick="staff.close();switchNav(&quot;calendar&quot;)">查看日历</button>');
 }
 
-function activateAccount() {
-  const val = document.getElementById('nicknameInput').value.trim();
-  state.player.name = val || '林小夏';
-  state.activated = true;
-  document.getElementById('activationOverlay').classList.add('hidden');
-  startPrologueFlow();
+
+let crop=null,loadId=0;
+const upload=$('staffFile');
+function pickPhoto(){upload.value='';upload.click()}
+function releaseCrop(){
+ if(!crop)return;
+ URL.revokeObjectURL(crop.url);crop=null
 }
+function photoError(message){show('无法使用这张照片','<p>'+message+'</p>','<button class="btn" onclick="staff.close()">取消</button><button class="btn primary" onclick="staff.close();staff.upload()">重新选择</button>')}
+upload.addEventListener('change',async()=>{
+ const file=upload.files[0];if(!file)return;upload.value='';
+ const req=++loadId;
+ if(!/^(image\/(jpeg|png|webp))$/i.test(file.type)||file.size===0){photoError('请使用 JPG、PNG 或 WebP 照片。');return}
+ if(file.size>20*1024*1024){photoError('照片超过 20 MB，请选择小一点的图片。');return}
+ const url=URL.createObjectURL(file),img=new Image();
+ img.src=url;
+ try{
+  await img.decode();
+  if(req!==loadId){URL.revokeObjectURL(url);return}
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>65000000)throw new Error('invalid size');
+ }catch{
+  URL.revokeObjectURL(url);if(req===loadId)photoError('图片损坏或分辨率过高，请换一张照片试试。');return
+ }
+ releaseCrop();crop={url,img,scale:1,x:0,y:0};
+ show('调整头像',`<div class="cropPanel"><canvas id="staffCrop" width="480" height="480" tabindex="0" aria-label="拖动照片或用方向键调整取景"></canvas>
+ <label class="staff-row">缩放<input id="staffZoom" type="range" min="1" max="4" value="1" step=".01"><output id="staffPercent">100%</output></label>
+ <p class="staff-note">拖动照片调整位置。仅在当前标签页保留裁剪后的头像。</p></div>`,'<button class="btn" onclick="staff.close()">取消</button><button class="btn primary" id="staffUsePhoto" onclick="staff.usePhoto()">使用照片</button>');
+ const c=$('staffCrop');let anchor=null;
+ c.addEventListener('pointerdown',e=>{
+  if(!crop||anchor)return;e.preventDefault();c.setPointerCapture(e.pointerId);anchor=[e.clientX,e.clientY,crop.x,crop.y,e.pointerId]
+ });
+ c.addEventListener('pointermove',e=>{
+  if(!anchor||!crop||anchor[4]!==e.pointerId)return;
+  const k=c.width/c.getBoundingClientRect().width;
+  crop.x=anchor[2]+(e.clientX-anchor[0])*k;crop.y=anchor[3]+(e.clientY-anchor[1])*k;paintCrop()
+ });
+ c.addEventListener('lostpointercapture',()=>anchor=null);
+ c.addEventListener('keydown',e=>{
+  if(!crop||!e.key.startsWith('Arrow'))return;e.preventDefault();
+  crop.x+=e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0;
+  crop.y+=e.key==='ArrowUp'?-10:e.key==='ArrowDown'?10:0;paintCrop()
+ });
+ $('staffZoom').oninput=e=>{
+  if(!crop)return;const next=Number(e.target.value);
+  crop.x*=next/crop.scale;crop.y*=next/crop.scale;crop.scale=next;$('staffPercent').value=Math.round(next*100)+'%';paintCrop()
+ };
+ paintCrop()
+});
+function paintCrop(){
+ if(!crop)return;
+ const c=$('staffCrop'),ctx=c.getContext('2d'),edge=c.width,im=crop.img,k=edge*crop.scale/Math.min(im.naturalWidth,im.naturalHeight),w=k*im.naturalWidth,h=k*im.naturalHeight;
+ const fit=(v,n)=>Math.max((edge-n)/2,Math.min((n-edge)/2,v));
+ crop.x=fit(crop.x,w);crop.y=fit(crop.y,h);
+ ctx.fillStyle='#f2f6ff';ctx.fillRect(0,0,edge,edge);ctx.imageSmoothingQuality='high';ctx.drawImage(im,(edge-w)/2+crop.x,(edge-h)/2+crop.y,w,h)
+}
+function usePhoto(){
+ if(!crop)return;
+ try{
+  const data=$('staffCrop').toDataURL('image/jpeg',.90);
+  if(!data.startsWith('data:image/jpeg;base64,'))throw new Error('encode');
+  photo=data;close();refreshPhoto()
+ }catch{close();photoError('浏览器暂时无法处理这张照片。')}
+}
+$('staffDialog').addEventListener('close',()=>{if(!$('staffDialog').open){releaseCrop();$('staffDialogBody').replaceChildren()}});
+
+
+// 签名彩蛋不占用带教对话轮次，也不会越过入职打卡。
+const outcome=[
+ ['看你签名这么积极，太好了！我先把你拉进六个项目群，你有空都关注一下。',['先拉我进核心群吧','好，六个都来吧'],['行。先加心跳搭子项目群，其他五个等用上再说。','够爽快！先把核心群置顶，别让消息把你淹了。']],
+ ['巧了，周一有个会，专门讨论怎么减少无效会议。你来吗？',['先发个议程？','来，给我留个位子'],['你这一问还真问住我了。我先发份文档，没分歧就把会取消。','行，发你日历了。就占午休最后半小时，争取不耽误大家工作。']],
+ ['新同学，你知道这个签名全公司都能看到吧？',['我知道，先留着吧','那我再想一句'],['行，够坦诚。财务那边想请你当嘴替。','点头像就能重选。我就当没看到。']],
+ ['“热爱工作，拥抱变化”，好！刚好，今天的需求又改了。你想听哪个版本？',['先看最新的','先说说为什么改'],['最新版发你了，文件名带“真的最终版”的那个。','好问题。上次设计出来的动效，把用户聊天的最后一句挡住了。']],
+ ['',['这是我的座右铭','第一天，先低调点'],['我记住了，等转正那天我们再来看看这句话。','明白，先从认识项目组开始吧。']]
+];
+
+const kindOf=motto=>{
+  const kind=[/随时找我|使命必达|随叫随到/,/无效会议|少开会|拒绝开会/,/钱到位|发工资|发薪/,/热爱工作|拥抱变化/].findIndex(r=>r.test(motto));
+  return kind<0?4:kind;
+};
+function greet(){
+  const p=state.player;
+  if(!p.realName)return;
+  const kind=kindOf(p.badgeMotto),id=kind===2?'xiaoqiao':'chenmo',person=CONTACTS[id];
+  const intro=state.chats[id]?.messages.length?'看到你改签名了。':id==='chenmo'?`${p.name}，欢迎加入！我是你的带教陈默。${majors.find(m=>m[0]===p.major)?.[3]||''}`:`${p.name}，你好呀！我是行政小乔。你的工牌已生效。`;
+  const opener=kind===4?`“${p.badgeMotto}”——刚看到你的工牌，这句话是你自己写的吗？`:outcome[kind][0];
+  const serial=(state.hi?.serial||0)+1;
+  state.hi={serial,id,kind,answered:false};
+  pushMessage(id,person.name,person.avatar,intro+'\n'+opener,{card:{type:'staff',serial},silentSound:true});
+}
+function choices(c){
+  const hi=state.hi;
+  if(!hi||hi.serial!==c.serial||state.phase!=='prologue')return '';
+  if(c.detail)return `<div class="staff-choices"><button class="btn" onclick="staff.detail()">${escapeHtml(c.detail)}</button></div>`;
+  if(hi.answered)return '';
+  return '<div class="staff-choices">'+outcome[hi.kind][1].map((t,i)=>`<button class="btn" onclick="staff.reply(${i})">${t}</button>`).join('')+'</div>';
+}
+function reply(index,typed=''){
+  const h=state.hi;
+  if(state.phase!=='prologue'||!h||h.answered||h.id!==state.activeChatId)return;
+  const contact=CONTACTS[h.id];
+  const [_,answers,result]=outcome[h.kind];
+  h.answered=true;h.index=index;
+  pushMessage(h.id,state.player.name,state.player.avatar,typed||answers[index],{isMe:true});
+  const detail=[['查看核心群','查看 6 个项目群'],['会议精简提案','查看日程'],['','重选签名'],['查看最新版',''],['','']][h.kind][index];
+  if(h.kind===1&&index===1&&!state.calendar.me.some(e=>e.type==='staffInvite')){
+    state.calendar.me.push({day:0,time:'13:30 - 14:00',title:'如何减少无效会议',desc:'陈默邀请你参加',type:'staffInvite'});
+    $('navCalDot').style.display='block';
+  }
+  pushMessage(h.id,contact.name,contact.avatar,result[index],detail?{card:{type:'staff',serial:h.serial,detail}}:{});
+}
+function detail(){
+  const h=state.hi;
+  if(!h)return;
+  if(h.kind===0)show('我的项目群',['心跳搭子项目大群','社交互动需求同步','心跳搭子设计评审','客户端性能跟进','用户调研吐槽收集','版本灰度反馈'].slice(0,h.index?6:1).join('<br>'));
+  if(h.kind===1&&h.index===0)show('会议精简提案','先在飞鼠里写清议题和分歧。能用两行字说清楚的事，就不占大家的日历。');
+  if(h.kind===1&&h.index===1){state.calPerson='me';switchNav('calendar')}
+  if(h.kind===2)editSignature();
+  if(h.kind===3)show('互动反馈 · 真的最终版','小精灵的动效需要避让最后一条聊天气泡。设计和研发周一碰一下。');
+}
+function earlyReply(id,text){
+  if(id!=='xiaoqiao'&&(id!=='chenmo'||state.prologue.step4MentorWelcomed))return false;
+  const h=state.hi,contact=CONTACTS[id];
+  if(h&&id===h.id&&!h.answered){
+    const options=[[/只|先|核心|重点|别|太多/,/全|都|六/],[/议程|文档|不去|不来|拒绝|不开/,/来|参加|好|可以|收到/],[/留|知道|看就|没事/,/改|换|再想/],[/最新|新版|最终/,/为什么|原因|背景/],[/自己|是的|座右铭|对/,/低调|随便|借/]];
+    const choice=options[h.kind].findIndex(r=>r.test(text));
+    if(choice>=0){reply(choice,text);return true}
+  }
+  pushMessage(id,state.player.name,state.player.avatar,text,{isMe:true});
+  pushMessage(id,contact.name,contact.avatar,id==='xiaoqiao'&&/电脑|设备/.test(text)?'签完入职须知后，飞鼠小助手会给你发领电脑的卡片。':'先跟着飞鼠小助手办好入职打卡，我们一会儿聊。');
+  return true;
+}
+function editSignature(){
+  if(state.phase!=='prologue')return;
+  show('工牌签名',`<div class="staff-two">${signs.slice(0,4).map((t,i)=>`<button class="btn" onclick="staff.choose(${i})">${t}</button>`).join('')}</div><br><input id="staffCustom" maxlength="30" class="form-input" aria-label="自定义工牌签名" placeholder="也可以自己写一句"><small>更新后，同事会看到你的新签名。入职进度会保留。</small>`,'<button class="btn" onclick="staff.close()">取消</button><button class="btn primary" onclick="staff.resign()">更新签名</button>');
+  $('staffCustom').value=state.player.badgeMotto;
+}
+function resign(){
+  const value=$('staffCustom').value.trim();
+  if(!value){$('staffCustom').focus();return}
+  close();closeModal('profileModal');
+  if(value===state.player.badgeMotto)return;
+  info.badgeMotto=state.player.badgeMotto=value;save();
+  greet();openChat(state.hi.id);
+}
+return {init,help,welcome,begin,activate,avatar,roll,pick,sign,theme,upload:pickPhoto,usePhoto,removePhoto,login:enter,logout,restart,panel,profile,mail,close,greet,reply,choices,earlyReply,detail,editSignature,resign,choose:i=>$('staffCustom').value=signs[i]};
+})();
+window.staff=staff;
+function initActivationUI(){ staff.init() }
+function activateAccount(){ staff.activate() }
 
 function startPrologueFlow() {
   lastSpeech='';
@@ -2877,12 +3425,14 @@ function startPrologueFlow() {
   state.activeNav = 'messages';
   state.activeChatId = 'bot';
   state.unlockedContacts = ['bot'];
+  state.hi=null;
+  staff.greet();
 
   pushMessage(
     'bot',
     '飞鼠小助手',
     '🤖',
-    `Hi ${state.player.name}，欢迎正式入职「心脏跳动」！\n你已分配至抖乐互动娱乐事业群 · 心跳搭子工作组。\n\n【新人入职打卡 1/4】\n请点击左上角你的个人头像，查看名片信息并将当前状态切换为【新人入职中】。`,
+    `Hi ${state.player.name}，欢迎正式入职「心脏跳动」！\n你已加入心跳搭子工作组。电子工牌已生成，可以在个人名片里查看。\n\n【新人入职打卡 1/4】\n请点击左上角你的个人头像，查看名片信息并将当前状态切换为【新人入职中】。`,
     { silentSound: false }
   );
   renderAll();
@@ -2916,7 +3466,7 @@ function setPlayerStatus(text, emoji, color) {
         'bot',
         '飞鼠小助手',
         '🤖',
-        `状态打卡成功！\n\n【新人入职打卡 2/4】\n已为你解锁《心脏跳动新人入职须知》。请点开左侧【云文档】（或直接点击下方文档卡片），仔细查阅公司规范、试用期目标与作息说明，并在文末完成手写电子签名。`,
+        `状态打卡成功！\n\n【新人入职打卡 2/4】\n已为你解锁《心脏跳动新人入职须知》。请打开下方文档卡片或【云文档】，仔细查阅公司规范、试用期目标与作息说明，并在文末完成手写电子签名。`,
         {
           card: {
             type: 'doc',
@@ -2950,12 +3500,12 @@ function confirmOnboardingSign() {
       'bot',
       '飞鼠小助手',
       '🤖',
-      `《入职须知》签署完成！\n\n【新人入职打卡 3/4】\n你的办公电脑（MacBook M5 Pro）和专属电子工牌已备好。请点击下方卡片前往领取并定制你的工牌，同时体验一下公司的时间推进与日历联动机制。`,
+      `《入职须知》签署完成！\n\n【新人入职打卡 3/4】\n办公电脑已备好。点击下方卡片核对工牌，领取 MacBook M5 Pro。领用记录将自动写入日历。`,
       {
         card: {
           type: 'equip',
-          title: '新人领电脑与工牌（MacBook M5 Pro）',
-          meta: '定制个人电子工牌 · 预计推进时间 14:00 → 14:30 并写入日历',
+          title: '领取办公电脑（MacBook M5 Pro）',
+          meta: '核对工牌并绑定设备 · 预计推进时间 14:00 → 14:30 并写入日历',
           tag: '前往领取',
           tagClass: 'warn'
         }
@@ -2965,53 +3515,35 @@ function confirmOnboardingSign() {
 }
 
 function openEquipModal() {
-  renderBadgeCustomizer();
+  if(state.prologue.step3EquipClaimed)return openProfileModal();
+  document.getElementById('liveBadgeCard').innerHTML=buildBadgeHtml();
   document.getElementById('equipModal').classList.remove('hidden');
 }
 
-function renderBadgeCustomizer() {
-  const dots = document.getElementById('badgeColorDots');
-  dots.innerHTML = BADGE_THEMES.map(t =>
-    `<div class="color-dot ${state.player.badgeTheme === t.id ? 'active' : ''}" style="background:${t.grad};" title="${t.name}" onclick="selectBadgeTheme('${t.id}')"></div>`
-  ).join('');
-  document.getElementById('badgeMottoInput').value = state.player.badgeMotto;
-  document.getElementById('liveBadgeCard').innerHTML = buildBadgeHtml();
-}
-
-function selectBadgeTheme(id) {
-  state.player.badgeTheme = id;
-  renderBadgeCustomizer();
-}
-
-function updateBadgeCustom() {
-  state.player.badgeMotto = document.getElementById('badgeMottoInput').value.trim() || '心跳搭子守护者';
-  document.getElementById('liveBadgeCard').innerHTML = buildBadgeHtml();
-}
-
-function buildBadgeHtml() {
-  const theme = BADGE_THEMES.find(t => t.id === state.player.badgeTheme) || BADGE_THEMES[0];
+function buildBadgeHtml(player=state.player) {
+  const theme = BADGE_THEMES.find(t => t.id === player.badgeTheme) || BADGE_THEMES[0];
   return `
     <div class="e-badge-top" style="background:${theme.grad};">
       <div>
         <div style="font-size:13px;font-weight:800;letter-spacing:0.5px;">HEARTBEAT · 心脏跳动</div>
         <div style="font-size:10px;opacity:0.88;">抖乐互动娱乐事业群</div>
       </div>
-      <div style="font-size:10.5px;font-family:monospace;background:rgba(255,255,255,0.22);padding:2px 7px;border-radius:999px;">${state.player.empNo}</div>
+      <div style="font-size:10.5px;font-family:monospace;background:rgba(255,255,255,0.22);padding:2px 7px;border-radius:999px;">${player.empNo}</div>
     </div>
     <div class="e-badge-body">
       <div style="display:flex;align-items:center;gap:12px;">
-        <div style="width:48px;height:48px;border-radius:12px;background:#eef4ff;display:flex;align-items:center;justify-content:center;font-size:26px;">${state.player.avatar}</div>
+        <div class="staff-badge-face">${staff.avatar(player)}</div>
         <div style="flex:1;min-width:0;">
-          <div style="font-size:16px;font-weight:800;color:#1f2329;">${escapeHtml(state.player.name)}</div>
+          <div style="font-size:16px;font-weight:800;color:#1f2329;">${escapeHtml(player.name)}</div>
           <div style="font-size:11.5px;color:#646a73;">产品经理 · 心跳搭子工作组</div>
-          <div style="display:inline-block;margin-top:4px;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#f0f4ff;color:#2563eb;font-weight:600;"># ${escapeHtml(state.player.badgeMotto)}</div>
+          <div style="display:inline-block;margin-top:4px;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#f0f4ff;color:#2563eb;font-weight:600;"># ${escapeHtml(player.badgeMotto)}</div>
         </div>
       </div>
-      <div style="margin-top:10px;padding-top:8px;border-top:1px dashed #e5e6eb;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:10.5px;color:#8f959e;">电子签名核验</span>
-        ${state.player.signatureDataUrl
-          ? `<img src="${state.player.signatureDataUrl}" style="height:26px;max-width:110px;object-fit:contain;" />`
-          : `<span style="font-size:10.5px;color:#8f959e;">已核验</span>`}
+      <div class="staff-verify" style="margin-top:10px;padding-top:8px;border-top:1px dashed #e5e6eb;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:10.5px;color:#8f959e;">手写签名</span>
+        ${player.signatureDataUrl
+          ? `<img src="${player.signatureDataUrl}" style="height:26px;max-width:110px;object-fit:contain;" />`
+          : `<span style="font-size:10.5px;color:#8f959e;">入职须知待签署</span>`}
       </div>
     </div>
   `;
@@ -3023,13 +3555,13 @@ function confirmClaimEquipment() {
     return;
   }
   closeModal('equipModal');
-  runTimeTransition('周五 14:00 → 14:30', '领到了崭新的 MacBook M5 Pro 与定制电子工牌，正在写入你的飞鼠日历…', () => {
+  runTimeTransition('周五 14:00 → 14:30', 'MacBook M5 Pro 已绑定到你的工牌，正在写入你的飞鼠日历…', () => {
     state.prologue.step3EquipClaimed = true;
     state.calendar.me.push({
       day: 4,
       time: '14:00 - 14:30',
-      title: '新人领电脑与工牌（MacBook M5 Pro）',
-      desc: `已定制电子工牌「${state.player.badgeMotto}」· 工号 ${state.player.empNo}`,
+      title: '领用办公电脑（MacBook M5 Pro）',
+      desc: `设备已绑定 · 工号 ${state.player.empNo}`,
       type: 'equip'
     });
     document.getElementById('navCalDot').style.display = 'block';
@@ -3040,11 +3572,11 @@ function confirmClaimEquipment() {
       'bot',
       '飞鼠小助手',
       '🤖',
-      `领取成功！你的 MacBook M5 Pro 已完成绑定，电子工牌已同步至个人名片，第一条日程也已自动写入左侧【日历】。\n\n【新人入职打卡 4/4】\n你的带教（Mentor）马上会联系你，注意留意左侧消息列表的新消息提醒哦！`,
+      `领取成功！设备已绑定，日历已更新。\n\n【新人入职打卡 4/4】\n带教陈默马上会发来消息。请打开他的会话，回复一条消息。`,
       {
         card: {
           type: 'badge_done',
-          title: '✅ 已领用 MacBook M5 Pro & 定制电子工牌',
+          title: '✅ 已领用 MacBook M5 Pro',
           meta: `点击可随时预览工牌 · 日历已记录 14:00 - 14:30`,
           tag: '已完成',
           tagClass: 'done'
@@ -3059,7 +3591,7 @@ function confirmClaimEquipment() {
           'chenmo',
           '陈默｜产品经理',
           '👨‍💼',
-          `哈喽 ${state.player.name}，恭喜你加入抖乐「心跳搭子」工作组！我是组里的产品经理陈默，也是你的带教（Mentor）。\n\n简单同步一下你接下来的节奏：你现在要经历 1 个月（4 周）试用期，试用期考核通过就能顺利转正成为正式员工。在这 4 周里，你会深度参与「心跳搭子」（抖乐私聊页面的双人合养小精灵）的【互动反馈】功能优化项目。\n\n电脑和账号都搞定了吗？有什么想先了解的，可以直接打字或点下方快捷语回复我~`
+          `${state.player.name}，电脑领到了吧？${state.chats.chenmo?'':'我是你的带教陈默。'}接下来四周咱们一起做「心跳搭子」的互动反馈。\n\n这是抖乐私聊里的双人合养小精灵。周一先做用户调研，看看它应该什么时候出现，什么时候安静待着。你有什么想先了解的？`
         );
         renderComposerAssist();
       }
@@ -3096,7 +3628,8 @@ function startStage1(isRewind = false, isFreshReplay = false) {
   state.unlockedContacts = ['chenmo', 'linlin', 'akai', 'team_group', 'bot'];
 
   state.chats = {};
-  state.calendar.me = [];
+  // 保留玩家在入职时接受的周一邀请，清除上一轮的工作安排。
+  state.calendar.me = state.calendar.me.filter(e=>e.type==='staffInvite');
 
   state.stage1 = {
     step: 'task1',
@@ -4594,7 +5127,7 @@ function getQuickRepliesForChat(chatId) {
   if(inSecond()) return chatId==='project_group'&&!state.stage2.stallUsed&&state.stage2.turns.project_group===0?['收到老板，我先翻下项目背景和视觉资料，稍后在群里同步方案','老板，我觉得电子木鱼太土了，不符合低压力陪伴定位','好的老板，我立刻把原版搭子全改成木鱼！']:[];
   if (state.phase === 'prologue' && chatId === 'chenmo' && state.prologue.step4MentorWelcomed) {
     return [
-      '电脑和电子工牌都搞定啦！请问互动反馈项目前期有什么资料吗？',
+      '电脑已经领到啦！请问互动反馈项目前期有什么资料吗？',
       '收到陈哥！1 个月（4 周）试用期我会稳扎稳打的~'
     ];
   }
@@ -5005,6 +5538,7 @@ async function handleSend(quick=false) {
   if(inSecond())return await sendSecond(targetId,text);
 
   if (state.phase === 'prologue') {
+    if(staff.earlyReply(targetId,text))return;
     pushMessage(targetId, state.player.name, state.player.avatar, text, { isMe: true });
 
     if (targetId === 'chenmo') {
@@ -5039,7 +5573,7 @@ async function handleSend(quick=false) {
           : !state.prologue.step2DocSigned
           ? '请打开左侧【云文档】查阅《心脏跳动新人入职须知》并在底部手写签名~'
           : !state.prologue.step3EquipClaimed
-          ? '请点击上方【新人领电脑与工牌】卡片领取 MacBook M5 Pro 并定制工牌~'
+          ? '请点击上方【领取办公电脑】卡片核对工牌，领取 MacBook M5 Pro。'
           : state.prologue.completed?friday:'请先私聊带教陈默，完成第 4 步。';
         const reply=await chatAI('prologue_bot',targetId,text,tip,'bot',{progress:{...state.prologue}});
         if(epoch===sceneEpoch&&state.phase==='prologue')speak2('bot',state.prologue.completed?reply.split(friday)[0]+friday:reply,'bot');
@@ -5744,7 +6278,7 @@ function renderTopClock() {
 }
 
 function renderRailProfile() {
-  el2('railAvatar').textContent=state.player.avatar;
+  el2('railAvatar').innerHTML=el2('staffMiniFace').innerHTML=staff.avatar();
   document.getElementById('railName').textContent = state.player.name;
   el2('railName').title=state.player.name;
   el2('railStatus').textContent=el2('pmStatus').textContent=playerStatusLabel();
@@ -5789,6 +6323,7 @@ function renderNavBadges() {
     total += (state.chats[id]?.unread || 0);
   });
   const badge = document.getElementById('navMsgBadge');
+  el2('staffUnread').textContent=total?'('+total+')':'';
   badge.style.display = total > 0 ? 'flex' : 'none';
   badge.textContent = total;
 }
@@ -5868,7 +6403,8 @@ function renderMessages() {
     let cardHtml = '';
     if (msg.card) {
       const c = msg.card;
-      if(c.type==='four')cardHtml=card4(c.kind);
+      if(c.type==='staff')cardHtml=staff.choices(c);
+      else if(c.type==='four')cardHtml=card4(c.kind);
       else if(c.type==='history3'){
         cardHtml=`<div class="rich-card" style="cursor:default">
           <div class="rich-card-title">🕘 【历史编辑记录】</div>
@@ -5888,7 +6424,7 @@ function renderMessages() {
           <div class="rich-card equip" onclick="openEquipModal()">
             <div class="rich-card-title">💻 ${escapeHtml(c.title)}</div>
             <div class="rich-card-meta">${escapeHtml(c.meta)}</div>
-            <span class="rich-card-tag ${claimed ? 'done' : 'warn'}">${claimed ? '已领取 · 点击查看工牌' : '点击领取并定制工牌'}</span>
+            <span class="rich-card-tag ${claimed ? 'done' : 'warn'}">${claimed ? '已领取 · 点击查看工牌' : '核对工牌并领取电脑'}</span>
           </div>`;
 
       } else if (c.type === 'call_task') {
@@ -5925,7 +6461,7 @@ function renderMessages() {
     }
     return `
       <div class="msg-row ${msg.isMe ? 'me' : ''}">
-        <div class="avatar sm">${msg.avatar}</div>
+        <div class="avatar sm">${msg.isMe?staff.avatar():msg.avatar}</div>
         <div class="msg-content">
           <div class="msg-sender"><span>${escapeHtml(msg.senderName)}</span><span>${msg.time}</span></div>
           ${msg.text ? `<div class="msg-bubble">${escapeHtml(msg.text)}</div>` : ''}
@@ -5965,6 +6501,7 @@ function scrollToBottom() {
 // 二级模块：日历 / 云文档 / 心脏圈 / 工作台
 // =========================================================
 function switchNav(nav) {
+  delete document.querySelector('.workspace').dataset.panel;
   state.activeNav = nav;
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.nav === nav));
 
@@ -6151,17 +6688,10 @@ function openProfileModal() {
     if(now>=state.stage3.deadline)return fail3('status_trap');
     state.stage3.pausedAt=now;
   }
-  document.getElementById('pmAvatar').textContent = state.player.avatar;
+  staff.profile();
   document.getElementById('pmName').textContent = state.player.name;
   el2('pmStatus').textContent=playerStatusLabel();
   document.getElementById('pmGender').textContent = state.player.gender;
-  const area = document.getElementById('pmBadgePreviewArea');
-  if (state.prologue.step3EquipClaimed) {
-    area.style.display = 'block';
-    document.getElementById('pmBadgeMini').innerHTML = buildBadgeHtml();
-  } else {
-    area.style.display = 'none';
-  }
   document.getElementById('profileModal').classList.remove('hidden');
 }
 
@@ -6741,7 +7271,7 @@ function startStage3(rewind=false,reason=null){
   el2('tiles3').innerHTML=['chenmo','zhangsan','xiaomei','ajie','me'].map((id,i)=>{
     const person=id==='me'?state.player:CONTACTS[id];
     const label=id==='me'?state.player.name+'（我）':person.name;
-    return `<section>${person.avatar}<span>${i?'🔇':'🎙️'} ${escapeHtml(label)}</span></section>`;
+    return `<section>${id==='me'?staff.avatar():person.avatar}<span>${i?'🔇':'🎙️'} ${escapeHtml(label)}</span></section>`;
   }).join('');
   const sub=el2('subs3');
   sub.textContent='实时字幕　·　正在确认开发排期和验收标准…';
@@ -7538,7 +8068,7 @@ function openSMTIPosterModal(){
   const p=state.player,theme=BADGE_THEMES.find(x=>x.id===p.badgeTheme)||BADGE_THEMES[0];
   const {code,en,name,quote,playerName,rewindsCount,line}=computeSMTI();
   el2('timeMilestonePopup').classList.remove('show');
-  el2('ticket4').innerHTML=`<header style="background:${theme.grad}"><span style="font-size:38px">${p.avatar}</span><div><strong>${escapeHtml(playerName)}</strong><br>✓ 正式产品经理<br><small>${theme.name} / 04</small></div>
+  el2('ticket4').innerHTML=`<header style="background:${theme.grad}"><span style="font-size:38px">${staff.avatar()}</span><div><strong>${escapeHtml(playerName)}</strong><br>✓ 正式产品经理<br><small>${theme.name} / 04</small></div>
   ${p.signatureDataUrl?`<img src="${p.signatureDataUrl}" alt="入职手写签名">`:'<small style="margin-left:auto">尚未签名</small>'}</header>
   <section><small>SMTI　/　职场人格转正报告　·　${state.stage4?.act==='done'?'正式版':'预览'}</small>
   <h1 style="background:${theme.grad};background-clip:text;color:transparent">${code}</h1>
@@ -7667,16 +8197,11 @@ Object.assign(window,{
   startVHSRewindPhase,
   clearStageChatsAndReset,
   initActivationUI,
-  pickAvatar,
-  pickGender,
   activateAccount,
   startPrologueFlow,
   setPlayerStatus,
   confirmOnboardingSign,
   openEquipModal,
-  renderBadgeCustomizer,
-  selectBadgeTheme,
-  updateBadgeCustom,
   buildBadgeHtml,
   confirmClaimEquipment,
   enterStage1FromPrologue,

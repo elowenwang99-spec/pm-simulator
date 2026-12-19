@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>心脏跳动 - 飞鼠（产品经理模拟器 · 四周转正完整版）</title>
 <link rel="icon" type="image/svg+xml" id="feishuIcon">
 <style>
@@ -1544,12 +1544,8 @@
   #tourGo:focus-visible,#staffStart:focus-visible { outline-color:#144bbd; }
   #tourGo:after { content:"→"; margin-left:5px; }
   body:has(#staffTour:not([hidden])) .time-milestone-popup { opacity:0; pointer-events:none; }
-  /* 竖屏把消息区移到浮卡下方，陈默的介绍即使是第一条消息也能滚动阅读。 */
-  body:has(#staffTour[data-step="projectDocs"]:not([hidden]) .tourCard[data-side="below"]) #msgStream {
-    margin-top:84px;
-  }
-  @media(max-width:850px) and (max-height:700px) {
-    body:has(#staffTour[data-step="projectDocs"]:not([hidden])) #composerAssist { display:none; }
+  @media(max-width:850px) and (max-height:700px), (max-width:1024px) and (max-height:520px) and (pointer:coarse) {
+    body:has(#staffTour:is([data-step="projectBack"],[data-step="forumBack"]):not([hidden])) #composerAssist { display:none; }
   }
   @media(max-width:420px), (max-height:640px) {
     .tourHead { padding:11px 13px 0 17px; }
@@ -1626,7 +1622,8 @@
   #ticket4 .staff-img,#tiles3 .staff-img { width:44px; height:44px; border-radius:50%; }
   .staff-choices { display:flex; flex-wrap:wrap; gap:6px; padding-top:5px; }
   .staff-choices .btn { white-space:normal; }
-  .staff-mobile { display:none; }
+  .phone-only,.phone-icon { display:none; }
+  .phone-symbols { position:absolute; pointer-events:none; }
 
   @media(max-height:720px) {
     #staffForm header,#staffForm footer { padding-block:10px; }
@@ -1689,63 +1686,194 @@
     #staffForm footer { position:static; }
     #staffForm { scroll-padding:6px; }
   }
-  @media(max-width:850px) {
-    .app-shell { width:100vw; height:100dvh; border-radius:0; }
-    .titlebar { height:39px; gap:5px; padding:0 8px; }
-    .titlebar .traffic-lights,.titlebar .app-title,.clock-capsule .slot-pills { display:none; }
-    .titlebar .mode-pill { max-width:28vw; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-    .title-left,.title-right { min-width:0; gap:4px; }
-    .title-left .staff-logo { width:22px; height:22px; margin:0; }
-    .clock-capsule { font-size:11px; padding:4px; gap:4px; }
-    .clock-advance-btn { font-size:11px; padding-inline:6px; }
-    .workspace { flex-wrap:wrap; min-height:0; }
-    .staff-mobile { display:flex; align-items:center; flex:0 0 100%; height:43px; gap:6px; padding:4px 8px; border-bottom:1px solid var(--border); background:var(--bg-rail); }
-    .staff-mobile .btn { flex:1; padding:5px; font-size:12px; height:32px; white-space:nowrap; }
-    #staffMiniFace { flex:0 0 32px; border:0; cursor:pointer; width:32px; height:32px; }
-    #staffUnread { font-size:11px; color:var(--red); }
-    .workspace>.center-pane { height:calc(100% - 43px); flex:1 1 100%; }
-    .workspace>.nav-rail,.workspace>.conv-pane { display:none!important; position:absolute; inset:43px auto 0 0; width:min(88vw,310px); z-index:149; box-shadow:var(--shadow-pop); overflow:auto; }
-    .workspace[data-panel="rail"]>.nav-rail,.workspace[data-panel="chats"]>.conv-pane { display:flex!important; }
-    .workspace[data-panel] .center-pane { opacity:.5; }
-    .workspace .doc-drawer:not(.hidden) { max-width:100%; }
-    .chat-header { padding:0 9px; height:47px; }
-    .chat-header-left { min-width:0; gap:6px; }
-    .chat-header-sub { display:none; }
-    .msg-stream { padding:11px; }
-    .msg-row { max-width:96%; }
+  @media(max-width:850px), (max-width:1024px) and (max-height:520px) and (pointer:coarse) {
+    /* 游戏的时间条与手机页面分开，切换会话不丢失推进按钮。 */
+    html { -webkit-text-size-adjust:100%; }
+    body { align-items:flex-start; overscroll-behavior-y:none; }
+    .app-shell { width:100%; height:var(--phone-h,100dvh); padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); border:0; border-radius:0; box-shadow:none; }
+    .titlebar { min-height:33px; height:auto; padding:3px 12px; gap:6px; background:var(--bg-shell); border:0; }
+    .titlebar .traffic-lights,.titlebar .app-title,.clock-capsule .slot-pills,.clock-capsule .night-tag { display:none; }
+    .titlebar .mode-pill { padding:0; background:none; font-weight:500; font-size:11px; color:var(--text-sub); white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+    .title-left,.title-right { min-width:0; gap:6px; }
+    .title-left .staff-logo { width:21px; height:21px; margin:0; }
+    .clock-capsule { background:none; padding:0; border:none; font-size:11px; color:var(--text-sub); white-space:nowrap; }
+    .titlebar .stealth-settings-btn { padding:3px; font-size:13px; }
+    .titlebar:has(#clockAdvanceBtn:not(.hidden)) .title-left { display:none; }
+    .titlebar:has(#clockAdvanceBtn:not(.hidden)) .title-right { width:100%; justify-content:space-between; gap:4px; }
+    .titlebar #clockAdvanceBtn,.titlebar #prepHint4:not([hidden])+#clockAdvanceBtn { min-height:32px; white-space:normal; padding:4px 7px; font-size:12px; line-height:1.3; }
+    .titlebar:has(#prepHint4:not([hidden])) .title-right { flex-wrap:wrap; }
+    .titlebar:has(#prepHint4:not([hidden])) #clockAdvanceBtn { order:2; width:100%; }
+    .phone-only { display:flex; }
+    .phone-icon { display:block; width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+    .workspace { flex-direction:column; min-height:0; }
+    .workspace>.nav-rail,.workspace:not([data-page="messages"])>.conv-pane { display:none!important; }
+    .workspace[data-page="messages"] .center-pane { display:none; }
+    .workspace[data-page="messages"]:has(#timeTransition:not(.hidden)) .center-pane { display:flex; position:absolute; inset:0; z-index:170; }
+    .workspace>.center-pane { min-height:0; }
+    #chatView,#subView { min-height:0; }
+    .workspace[data-page="chat"] :is(#phoneHead,#phoneTabs),.phone-keyboard #phoneTabs { display:none; }
+    #phoneHead { align-items:center; padding:4px 8px 8px 16px; min-height:55px; gap:10px; }
+    #phoneTitle { font-size:21px; font-weight:650; white-space:nowrap; letter-spacing:.4px; }
+    #staffMiniFace,#phoneChatFace { border:0; cursor:pointer; width:36px; height:36px; background:#e6f1ff; }
+    #phoneStatus { display:none; }
+    [data-page="messages"] #phoneStatus { display:block; color:var(--text-sub); font-size:11px; background:var(--bg-subtle); padding:4px 8px; border-radius:14px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .phone-actions { margin-left:auto; display:flex; align-items:center; }
+    .phone-tool,#phoneTabs button { border:0; background:none; font:inherit; color:inherit; cursor:pointer; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; }
+    .phone-tool { width:41px; height:42px; display:flex; border-radius:12px; flex:none; }
+    .phone-tool:active,.conv-item:active,#phoneTabs button:active { background:var(--bg-subtle); }
+    .workspace>.plus-menu { top:50px; right:12px; left:auto; width:min(250px,92%); max-height:calc(100% - 54px); overflow:auto; border-radius:15px; }
+    .plus-menu-item { min-height:44px; font-size:14px; }
+    #phoneTabs { flex:none; border-top:1px solid var(--border-soft); background:var(--bg-shell); padding:2px 4px max(3px,env(safe-area-inset-bottom)); }
+    #phoneTabs button { flex:1; position:relative; display:flex; flex-direction:column; gap:3px; height:56px; font-size:11px; color:var(--text-sub); }
+    #phoneTabs button[aria-current] { color:var(--brand); font-weight:600; }
+    #phoneTabs button[aria-current] svg { fill:currentColor; --phone-inner:white; }
+    :is(#staffUnread,#phoneBackUnread):not(:empty),#phoneTabs button::after { position:absolute; top:1px; left:calc(50% + 5px); border:2px solid var(--bg-shell); background:#f54a45; color:#fff; border-radius:20px; }
+    :is(#staffUnread,#phoneBackUnread):not(:empty) { min-width:19px; padding:0 4px; line-height:15px; font-weight:500; font-size:11px; }
+    #phoneBack { position:relative; }
+    #phoneBackUnread:not(:empty) { left:19px; top:0; }
+    .workspace:has(#navCalDot[style*="block"]) #mobileCalendar::after,
+    .workspace:has(#navDocDot[style*="block"]) #mobileDocs::after,
+    .workspace:has(#navForumDot[style*="block"]) #mobileForum::after { content:""; width:8px; height:8px; top:4px; }
+    /* 全屏会话列表 */
+    #convPane { flex:1; min-height:0; width:100%; border:0; background:var(--bg-shell); }
+    .conv-search { padding:0 16px 3px; position:relative; border:0; }
+    .conv-search .phone-icon { position:absolute; left:28px; top:9px; width:18px; height:18px; color:var(--text-muted); }
+    .conv-search input { border:0; padding:0 12px 0 38px; height:36px; background:var(--bg-subtle); border-radius:10px; font-size:16px; }
+    .conv-search input::placeholder { font-size:14px; color:var(--text-muted); }
+    .conv-tabs { gap:25px; padding:0 17px; font-size:14px; align-items:center; border-color:var(--border-soft); }
+    .conv-tab { padding:12px 2px 10px; border-bottom:2px solid transparent; }
+    .conv-tabs #staffResume { order:1; margin-left:auto; background:var(--brand-soft); border:none; padding:6px 10px; border-radius:16px; }
+    #convScroll { padding:0; gap:0; }
+    #convScroll .conv-item { flex:none; gap:13px; padding:0 16px; border:0; border-radius:0; animation:none; }
+    #convScroll .conv-item:not(:active) { background:var(--bg-shell); }
+    #convScroll .avatar { height:48px; width:48px; font-size:24px; background:var(--brand-soft); }
+    #convScroll [data-contact="chenmo"] .avatar { background:#fff0dc; }
+    #convScroll [data-contact="linlin"] .avatar,#convScroll [data-contact="xiaoqiao"] .avatar { background:#ffebef; }
+    #convScroll [data-contact$="group"] .avatar { background:#d9f5ee; }
+    #convScroll .avatar-unread-badge { top:-2px; right:-3px; border-color:var(--bg-shell); box-shadow:none; font-size:11px; height:20px; min-width:20px; padding:0 4px; }
+    .conv-body { border-bottom:1px solid var(--border-soft); padding:14px 0; }
+    .conv-name { font-size:16px; font-weight:550; }
+    .conv-time { font-size:12px; }
+    .conv-top { margin-bottom:5px; }
+    .conv-status-pill { max-width:35%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:11px; }
+    .conv-preview,.typing3 { font-size:14px; line-height:20px; }
+    /* 独立聊天页，输入时为软键盘和安全区留出空间。 */
+    .chat-header { order:-1; padding:0 12px 0 3px; height:58px; gap:5px; }
+    .chat-header-left { gap:3px; }
+    #chatHeaderAvatar,#drawerToggleBtn span { display:none; }
+    .chat-header-left>div:last-child>div { flex-direction:column; align-items:flex-start!important; gap:2px!important; min-width:0; }
+    #chatHeaderName { font-size:16px; max-width:100%; }
+    #chatHeaderStatus { font-size:11px; color:var(--text-sub); background:none; padding:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+    #drawerToggleBtn { border:none; padding:8px; }
+    #phoneChatFace { width:31px; height:31px; font-size:16px; }
+    #staffResume { padding:5px; }
+    .msg-stream { gap:17px; padding:16px 12px; min-height:0; overscroll-behavior:contain; }
+    .msg-row { max-width:96%; gap:8px; flex-shrink:0; }
     .msg-content { max-width:calc(100% - 42px); }
     .msg-content .rich-card,.msg-content .msg-bubble { max-width:100%; min-width:0; overflow-wrap:anywhere; }
-    .composer { padding:8px; }
+    .msg-bubble { padding:10px 12px; font-size:15px; line-height:1.58; }
+    .msg-sender { font-size:12px; }
+    .rich-card-title { font-size:15px; }
+    .rich-card-meta { font-size:13px; }
+    .composer { flex:none; padding:8px 12px max(6px,env(safe-area-inset-bottom)); gap:6px; }
     #turnLimitSub { display:none; }
-    .composer-toolbar { gap:9px; }
+    .composer-row { order:1; align-items:center; gap:8px; }
+    .composer textarea { min-width:0; min-height:40px; padding:8px 12px; height:40px; font-size:16px; background:var(--bg-subtle); border-radius:11px; }
+    .composer.expanded { height:min(275px,50%); overflow:auto; }
+    .composer.expanded textarea { height:100%; }
+    #sendBtn { min-height:39px; padding:8px 15px; border-radius:10px; font-size:15px; }
+    .composer-toolbar { order:2; gap:11px; font-size:14px; }
+    .composer-tool { padding:5px; }
+    .composer-assist { border:0; padding:0; gap:5px; }
+    .quick-chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+    .quick-chip { flex:none; max-width:95%; font-size:12px; padding:7px 12px; white-space:normal; }
+    .phone-keyboard .composer-assist,.phone-keyboard .composer-toolbar { display:none; }
+    .workspace .doc-drawer:not(.hidden) { position:absolute; width:100%; inset:0; padding-bottom:env(safe-area-inset-bottom); box-shadow:none; border:none; z-index:170; }
+    .drawer-header { padding:6px 10px 6px 17px; min-height:53px; }
+    .drawer-header [onclick="toggleDrawerWide()"] { display:none; }
+    .drawer-header [onclick="closeDocDrawer()"] { width:42px; height:40px; border:0; font-size:18px; }
+    .drawer-body { padding:18px; font-size:15px; overflow-wrap:anywhere; }
+    .drawer-body table { display:block; max-width:100%; overflow:auto; }
+    .drawer-body input,.drawer-body textarea,.drawer-body select,#globalSearchInput { font-size:16px; }
+    .overlay { padding:10px; max-height:var(--phone-h,100dvh); }
+    .modal-card { max-height:calc(var(--phone-h,100dvh) - 20px); max-width:100%; }
+    #staffForm:is(.modal-card) { max-height:calc(var(--phone-h,100dvh) - 14px); }
+    #staffForm :is(input,select) { font-size:16px; }
+    .phone-keyboard .modal-card { max-height:calc(var(--phone-h) - 20px)!important; }
+    .time-transition { padding:16px; }
     #profileModal,#equipModal { padding:9px; }
     #profileModal .modal-card,#equipModal .modal-card { padding:15px; max-height:95dvh; }
     #statusBtnGrid .btn { padding:7px 3px; white-space:normal; }
     #equipModal .equip-grid { grid-template-columns:1fr; }
     .time-milestone-popup.show { pointer-events:none; }
     .time-milestone-popup { top:auto; bottom:15%; width:max-content; max-width:94%; font-size:12px; padding:7px 11px; }
-    .toast-box { width:max-content; max-width:94%; pointer-events:none; }
-    .subview { padding:15px 12px; }
+    .toast-box { bottom:calc(72px + env(safe-area-inset-bottom)); width:max-content; max-width:94%; pointer-events:none; }
+    .subview { padding:0 16px 20px; overscroll-behavior:contain; min-width:0; overflow-wrap:anywhere; }
     .subview-header { gap:6px; }
     .subview-header .btn { flex:none; padding-inline:8px; }
-    .cal-grid { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); }
-    .cal-col { min-height:0; }
-    .cal-col-head { margin-bottom:5px; padding-bottom:5px; }
-    .plus-menu { left:12px; width:min(245px,90%); }
+    .subview-header:has(>div):has(>[onclick="switchNav('messages')"]) { display:none; }
+    #dashboardHeader ~ .list-card h2 { font-size:18px; }
+    #dashboardHeader ~ .list-card h3 { font-size:16px; }
+    .subview .list-card { padding:14px; }
+    .subview .list-card[data-doc] { border:0; border-bottom:1px solid var(--border-soft); border-radius:0; margin:0; padding:15px 0; gap:10px; }
+    .list-card[data-doc] .phone-icon { color:var(--brand); padding:7px; background:var(--brand-soft); border-radius:9px; width:38px; height:40px; }
+    .list-card[data-doc]>div { flex:1; }
+    .list-card[data-doc]>span { white-space:nowrap; }
+    .list-card[data-doc] strong { font-size:15px!important; line-height:1.55; }
+    .list-card[data-doc] .tag-pill { display:none; }
+    .list-card[data-post] { border:none; border-radius:0; margin:0 -16px; padding:16px 18px; border-top:7px solid var(--bg-subtle); }
+    .list-card[data-post] h4 { font-size:16px!important; line-height:1.5; }
+    .list-card[data-post] p { font-size:15px!important; }
+    .phone-apps { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:10px!important; }
+    .phone-apps .list-card { min-width:0; padding:12px; line-height:1.6; background:var(--bg-subtle); border:0; }
+    .phone-apps .list-card>div:first-child { flex-wrap:wrap; }
+    .phone-apps .tag-pill { margin:0; }
+    #attendanceSummary { max-width:100%; text-overflow:ellipsis; overflow:hidden; }
+    .cal-people { flex-wrap:nowrap!important; overflow-x:auto; scrollbar-width:none; padding:4px 0; }
+    .cal-people button { flex:none; padding-inline:8px; min-height:37px; border-radius:18px; font-size:13px; }
+    .cal-people .cal-extra { display:none; }
+    .phone-days { gap:4px; margin:0 0 14px; padding-bottom:10px; border-bottom:1px solid var(--border-soft); }
+    .phone-days button { flex:1; cursor:pointer; border:0; padding:10px 0; border-radius:10px; background:none; color:var(--text-sub); position:relative; font-size:14px; }
+    .phone-days [aria-pressed="true"] { background:var(--brand); color:white; }
+    .phone-days .busy:after { position:absolute; left:calc(50% - 2px); bottom:3px; width:4px; height:4px; border-radius:50%; background:currentColor; content:""; }
+    .cal-grid { display:block; }
+    .cal-col:not(.phone-day) { display:none; }
+    .cal-col,.cal-col.today { padding:2px 0; min-height:0; border:0; box-shadow:none; background:none; }
+    .cal-col-head { font-size:15px; border:0; }
+    .cal-event { padding:12px 14px; font-size:15px; line-height:1.6; }
+    .cal-event div:last-child { font-size:13px!important; }
+    .call-modal-card { max-height:92dvh; overflow:auto; padding:15px; }
+    .call-stats-row { flex-wrap:wrap; }
+    .redline-inline-banner { bottom:12px; max-height:88%; overflow:auto; }
+    .msg-content .staff-choices { flex-wrap:wrap; }
     .staff-preview .e-badge-top { gap:4px; }
     .staff-preview .e-badge-top>:last-child { flex:none; }
   }
-  /* 横屏时给侧栏留出能直接点按的两列入口。 */
-  @media(max-width:850px) and (max-height:520px) {
-    .nav-rail .dept-chip,.nav-rail .probation-footer-card { display:none; }
-    .nav-rail .nav-list { display:grid; grid-template-columns:1fr 1fr; align-content:start; flex:none; }
-    .nav-rail .plus-menu { top:10px; }
+  @media(max-width:850px) and (max-height:520px), (max-width:1024px) and (max-height:520px) and (pointer:coarse) {
+    #phoneHead { padding-block:0; min-height:42px; }
+    #phoneTabs button { height:39px; flex-direction:row; gap:5px; }
+    #staffUnread:not(:empty) { left:calc(50% - 13px); top:0; }
+    #phoneTabs button::after { left:calc(50% - 10px); }
+    .titlebar { min-height:28px; padding-block:1px; }
+    .chat-header { height:42px; }
+    #chatHeaderStatus,.composer .turn-limit-row { display:none; }
+    .composer { padding:4px 10px; gap:4px; }
+    .composer-toolbar { gap:14px; font-size:12px; }
+    .composer-tool { padding:2px 4px; }
+    .composer-assist:has(.quick-chips:empty) { display:none; }
+    .composer-assist .quick-chip { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:4px 8px; }
+    .msg-stream { padding:7px 12px; }
+    .workspace>.plus-menu { top:37px; max-height:calc(100% - 38px); }
+    .plus-menu-item { min-height:32px; padding:6px; }
+    .drawer-header { min-height:42px; padding:0 12px; }
   }
   @media(max-width:365px) {
-    #staffForm label small,#staffForm .staff-logo,.title-left { display:none; }
+    #staffForm label small,#staffForm .staff-logo,.titlebar .mode-pill { display:none; }
+    #phoneHead { gap:6px; padding-right:4px; }
+    #phoneHead .phone-tool { width:38px; }
+    #phoneTitle { font-size:19px; }
+    .conv-tabs { gap:16px; }
     #staffForm .avatar-opt { font-size:14px; }
-    .title-right { width:100%; justify-content:space-between; }
-    #staffForm .staff-info .form-select { font-size:13px; }
   }
 
   /* 横屏时把可操作区域和浮卡并排放置。 */
@@ -1952,12 +2080,26 @@
 
   <!-- 四栏工作区 -->
   <div class="workspace">
-    <div class="staff-mobile" aria-label="飞鼠快捷导航">
+    <svg class="phone-symbols" aria-hidden="true" width="0" height="0"><defs>
+      <g id="phone-back"><path d="m14.5 5-7 7 7 7"/></g>
+      <g id="phone-search"><circle cx="10.6" cy="10.6" r="7.4"/><path d="m16 16 5 5"/></g>
+      <g id="phone-mail"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6.5 7 5.5q1.5 1.15 3 0l7-5.5"/></g>
+      <g id="phone-plus"><circle cx="12" cy="12" r="9.3"/><path d="M12 7.5v9m-4.5-4.5h9"/></g>
+      <g id="phone-messages"><path d="M21.5 11.4c0 4.9-4 8.3-9.5 8.3a12 12 0 0 1-3.9-.6l-5 1.6 1.6-4.2a8.4 8.4 0 0 1-2.2-5.1c0-4.7 4.1-8.5 9.5-8.5s9.5 3.8 9.5 8.5Z"/><path d="M8 11.5h.05m3.9 0H12m3.95 0H16" stroke-width="2.5" stroke="var(--phone-inner,currentColor)"/></g>
+      <g id="phone-calendar"><rect x="3" y="4.6" width="18" height="16.6" rx="3"/><path d="M7.8 2.5v4m8.4-4v4"/><path stroke="var(--phone-inner,currentColor)" d="M3.5 9.3h17M8 13h1m3 0h1m3 0h.2M8 17h1m3 0h1"/></g>
+      <g id="phone-docs"><path d="M4.5 5a2.5 2.5 0 0 1 2.5-2.5h7.1l5.4 5.4v11.2a2.4 2.4 0 0 1-2.4 2.4H7A2.5 2.5 0 0 1 4.5 19Z"/><path stroke="var(--phone-inner,currentColor)" d="M13.7 3v5.2h5.2M8.5 12h7m-7 4h5"/></g>
+      <g id="phone-forum"><path d="M12 21.3C9.5 19.4 2 14.5 2 8.9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 10 2.9c0 5.6-7.5 10.5-10 12.4Z"/><path stroke="var(--phone-inner,currentColor)" fill="none" d="M6 12.1h3l1.7-3.5 2.4 7 1.9-3.5h3"/></g>
+      <g id="phone-workbench"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></g>
+    </defs></svg>
+    <div id="phoneHead" class="phone-only">
       <button id="staffMiniFace" class="avatar" onclick="openProfileModal()" aria-label="个人名片与工作状态"></button>
-      <button class="btn" onclick="staff.panel('chats')">消息<span id="staffUnread"></span></button>
-      <button class="btn" onclick="switchNav('calendar')">日历</button>
-      <button class="btn" id="mobileDocs" onclick="switchNav('docs')">云文档</button>
-      <button class="btn" id="mobileMore" onclick="staff.panel('rail')">更多</button>
+      <h1 id="phoneTitle">消息</h1>
+      <span id="phoneStatus"></span>
+      <div class="phone-actions">
+        <button class="phone-tool" onclick="staff.mail()" aria-label="收件箱"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-mail"/></svg></button>
+        <button class="phone-tool" onclick="openSearchModal()" aria-label="搜索联系人与云文档"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-search"/></svg></button>
+        <button class="phone-tool" onclick="togglePlusMenu(event)" aria-label="新建" aria-controls="plusMenu"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-plus"/></svg></button>
+      </div>
     </div>
     <!-- Col 1: 左侧导航栏 -->
     <aside class="nav-rail">
@@ -2021,8 +2163,8 @@
 
     <!-- Col 2: 消息列表 -->
     <section class="conv-pane" id="convPane">
-      <div class="conv-search">
-        <input id="convSearchInput" type="text" placeholder="搜索联系人或消息..." oninput="renderConvList()" />
+      <div class="conv-search"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-search"/></svg>
+        <input id="convSearchInput" type="search" aria-label="搜索联系人或消息" placeholder="搜索联系人或消息..." oninput="renderConvList()" />
       </div>
       <div class="conv-tabs">
         <span class="conv-tab active" id="tabAll" onclick="setConvFilter('all')">全部</span>
@@ -2041,6 +2183,7 @@
 <div id="chase3" hidden>⚠️ 警告：你的飞鼠状态仍为【<span id="liveStatus3"></span>】，阿杰｜商业化运营正在发起私聊语音确认，<b id="voice3"></b> 后将强行拉你入会！</div>
         <div class="chat-header">
           <div class="chat-header-left">
+            <button id="phoneBack" class="phone-only phone-tool" onclick="phoneUI.back()" aria-label="返回消息列表"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-back"/></svg><span id="phoneBackUnread" aria-hidden="true"></span></button>
             <div class="avatar sm" id="chatHeaderAvatar">🤖</div>
             <div>
               <div style="display:flex;align-items:center;gap:8px;">
@@ -2051,7 +2194,8 @@
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <button class="tool-btn" id="staffResume" hidden onclick="staff.resume()">新员工指引</button>
-            <button class="tool-btn" id="drawerToggleBtn" onclick="toggleDocDrawer()">📄 云文档</button>
+            <button class="tool-btn" id="drawerToggleBtn" aria-label="云文档" onclick="toggleDocDrawer()"><span>📄 云文档</span><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-docs"/></svg></button>
+            <button id="phoneChatFace" class="avatar phone-only" onclick="openProfileModal()" aria-label="个人名片与工作状态"></button>
           </div>
         </div>
 
@@ -2073,7 +2217,7 @@
             <span class="composer-tool" style="margin-left:auto;" onclick="toggleComposerExpand()">⤢ 放大</span>
           </div>
           <div class="composer-row">
-            <textarea id="chatInput" placeholder="输入消息，按 Enter 发送..." onkeydown="handleInputKey(event)"></textarea>
+            <textarea aria-label="输入消息" enterkeyhint="send" id="chatInput" placeholder="输入消息，按 Enter 发送..." onkeydown="handleInputKey(event)"></textarea>
             <button class="btn primary" id="sendBtn" onclick="handleSend()">发送</button>
           </div>
         </div>
@@ -2101,6 +2245,13 @@
       </div>
       <div class="drawer-body" id="drawerBody"></div>
     </aside>
+    <nav id="phoneTabs" class="phone-only" aria-label="飞鼠导航">
+      <button type="button" id="mobileMessages" data-tab="messages" onclick="switchNav('messages')"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-messages"/></svg><span>消息</span><b id="staffUnread"></b></button>
+      <button type="button" id="mobileCalendar" data-tab="calendar" onclick="switchNav('calendar')"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-calendar"/></svg><span>日历</span></button>
+      <button type="button" id="mobileDocs" data-tab="docs" onclick="switchNav('docs')"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-docs"/></svg><span>云文档</span></button>
+      <button type="button" id="mobileForum" data-tab="forum" onclick="switchNav('forum')"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-forum"/></svg><span>心脏圈</span></button>
+      <button type="button" id="mobileWorkbench" data-tab="workbench" onclick="switchNav('workbench')"><svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-workbench"/></svg><span>工作台</span></button>
+    </nav>
   </div>
 </div>
 
@@ -2554,6 +2705,37 @@ body:has(#chase3:not([hidden])) #profileModal{align-items:flex-start;padding-top
 #clockCapsule.haunt{animation:flicker4 .24s steps(2) infinite}
 @keyframes flicker4{50%{opacity:.35;background:#ef4444}}
 .stack4{padding:14px;background:#467bff10;border:1px solid #719aff50;border-radius:12px;line-height:1.9}
+@media(max-width:850px), (max-width:1024px) and (max-height:520px) and (pointer:coarse){
+  #room3 { padding:14px; max-height:calc(var(--phone-h,100dvh) - 20px); }
+  #room3 header,#actions3 { flex-wrap:wrap; gap:6px; }
+  #room3 #tiles3 { gap:5px; margin:10px auto; }
+  #room3 #tiles3 section { min-width:0; height:clamp(65px,14dvh,120px); }
+  #room3 #tiles3:has(.gone) section:not(.gone) { width:46%; }
+  #room3 #choices3 { position:sticky; bottom:0; background:#181c27; padding-top:8px; }
+  #room3 #meter3 { margin:0 0 9px; }
+  #room3 #actions3 button { padding:10px 6px; font-size:13px; }
+  #room3 #actions3 strong { font-size:16px; }
+  #voiceCall3 { right:12px; width:calc(100% - 24px); top:calc(106px + env(safe-area-inset-top)); max-height:calc(100dvh - 118px - env(safe-area-inset-top)); }
+  #notice3,#chase3,#meetingBar4 { max-height:29dvh; overflow:auto; flex-shrink:0; }
+  #ticket4 section,#ticket4 footer { padding:16px; }
+  #alarm4 { width:90%; }
+  #end4,#ticket4 { max-width:100%; overflow-wrap:anywhere; }
+  @media(max-height:690px) {
+    #room3 #tiles3 .gone { display:none; }
+    #room3 #tiles3 section { width:46%; }
+    #room3 #tiles3 span { font-size:11px; left:3px; }
+    #room3 #subs3 { font-size:13px; padding:9px; }
+  }
+  @media(max-height:520px) {
+    #room3 #tiles3 { flex-wrap:nowrap; }
+    #room3 #tiles3:has(.gone) { display:none; }
+    #room3 #subs3 { margin-top:5px; font-size:12px; padding:6px; }
+    #room3 header { display:none; }
+    #voiceCall3 .caller3,#voiceCall3 small { display:none; }
+    #voiceCall3 { padding:10px 14px; }
+    #voiceCall3 p,#voiceCall3 h3,#voiceCall3 .callHint3 { margin:4px auto; padding:3px; }
+  }
+}
 </style>
 <div id="alarm4" hidden></div>
 <div id="curtain4" class="overlay hidden"><div id="end4">
@@ -3132,7 +3314,7 @@ function pushMessage(chatId, senderName, avatar, text, opts = {}) {
   });
   chat.lastTs = Date.now() + Math.random();
 
-  const isViewingThisChat = (state.activeNav === 'messages' && state.activeChatId === chatId);
+  const isViewingThisChat = (!phoneUI.list() && state.activeNav === 'messages' && state.activeChatId === chatId);
   if (!opts.isMe && !isViewingThisChat) {
     chat.unread += 1;
     chat.flashing = true;
@@ -3155,7 +3337,7 @@ function openChat(chatId) {
     state.chats[chatId].unread = 0;
     state.chats[chatId].flashing = false;
   }
-  switchNav('messages');
+  switchNav('messages',true);
   renderComposerAssist();
   scrollToBottom();
   if(chatId==='linlin' && investigate('linlin')) speak2('linlin','笑死，刚看大家状态秒变了吧😂 偷偷跟你说，云文档里那份《最终版》是去年离职老哥写的，早作废了！Alex 上周五专门拉会拍板过解压皮肤的事，你翻下他日历就懂了。对了，纪要里千万别写老板瞎拍脑袋！','linlin');
@@ -3441,18 +3623,6 @@ function restart(){
   try{sessionStorage.removeItem(storageKey)}catch{}
   location.reload();
 }
-function panel(tab){
-  const work=document.querySelector('.workspace');
-  if(work.dataset.panel===tab){delete work.dataset.panel;return}
-  if(tab==='chats')switchNav('messages');
-  work.dataset.panel=tab;
-}
-document.querySelector('.center-pane').addEventListener('click',event=>{
-  const work=document.querySelector('.workspace');
-  if(matchMedia('(max-width:850px)').matches&&work.dataset.panel){
-    event.preventDefault();event.stopPropagation();delete work.dataset.panel;
-  }
-},true);
 function show(title,html,footer=''){
   $('staffDialogTitle').textContent=title;
   $('staffDialogBody').innerHTML=html;
@@ -3515,16 +3685,16 @@ function pageGuide(){
     return firstTip('docs',file,'在这里找团队文档','项目资料和你写的文档都会出现在这里。点标题打开，阅读不消耗游戏时间。','打开文档');
   }
 }
-function forumInvite(mobile,panel){
+function forumInvite(mobile){
   if(!state.stage1.forumGuide||state.stage1.step!=='task1'||state.stage1.callsDone||
      state.activeChatId!=='chenmo'||seenPages.has('forum')||
      document.activeElement===$('chatInput')||$('chatInput').value.trim())return;
-  if(mobile&&panel!=='rail'){
-    if(!panel&&!seenPages.has('forumEntry'))
-      return firstTip('forumMore',$('mobileMore'),'去心脏圈逛逛','点「更多」打开侧栏，看看同事在心脏圈分享了什么。','打开更多');
+  if(phoneUI.chat()){
+    if(!seenPages.has('forumEntry'))
+      return firstTip('forumBack',$('phoneBack'),'去心脏圈看看','返回消息列表，底部的心脏圈里有前辈写给新人的经验帖。','返回消息');
     return;
   }
-  return firstTip('forumEntry',query('[data-nav="forum"]'),'去心脏圈逛逛','有位前辈给新人写了三条建议。接到第一份任务，先看看大家怎么安排工作。','去心脏圈');
+  return firstTip('forumEntry',mobile?$('mobileForum'):query('[data-nav="forum"]'),'去心脏圈逛逛','有位前辈给新人写了三条建议。接到第一份任务，先看看大家怎么安排工作。','去心脏圈');
 }
 function guideStep(){
   if($('staffDialog').open){
@@ -3558,29 +3728,28 @@ function guideStep(){
       return step('sign',1,query('.sig-box .primary'),'签好了吗？','确认后，手写签名就会存入你的入职档案。','确认签署');
     return;
   }
-  const mobile=matchMedia('(max-width:850px)').matches;
-  const panel=mobile&&query('.workspace').dataset.panel;
+  const mobile=phoneUI.mobile();
+  const list=phoneUI.list();
   if($('plusMenu').classList.contains('open'))
     return firstTip('shortcuts',$('plusMenu'),'这里有常用入口','从这里可以快速打开文档、日历、心脏圈和工作台。');
-  if(state.activeNav!=='messages')return panel?null:pageGuide();
-  if(state.phase==='stage1')return forumInvite(mobile,panel);
+  if(state.activeNav!=='messages')return pageGuide();
+  if(state.phase==='stage1')return forumInvite(mobile);
   if(!onDuty())return;
   const mentor=p.step3EquipClaimed&&p.step4MentorWelcomed;
-  const needsBot=p.step1StatusDone&&!p.step3EquipClaimed&&state.activeChatId!=='bot';
-  if(mobile&&panel&&!(panel==='chats'&&(mentor||needsBot)))return;
+  const needsBot=p.step1StatusDone&&!p.step3EquipClaimed&&(list||state.activeChatId!=='bot');
   if(needsBot){
-    const node=mobile&&panel!=='chats'?query('.staff-mobile .btn'):query('#convScroll [data-contact="bot"]');
+    if(phoneUI.chat())return step('assistantBack',p.step2DocSigned?2:1,$('phoneBack'),'返回消息列表','飞鼠小助手给你发来了入职任务。','返回消息');
+    const node=query('#convScroll [data-contact="bot"]');
     return step('assistant',p.step2DocSigned?2:1,node,'回到飞鼠小助手','打开小助手的消息，继续入职打卡。','查看消息');
   }
   if(!p.step1StatusDone)
-    return step('profile',0,$(mobile?'staffMiniFace':'profileTrigger'),'工牌已生成','点击高亮的头像，查看你的电子工牌，完成第一次状态打卡。','查看工牌');
+    return step('profile',0,$(mobile?(list?'staffMiniFace':'phoneChatFace'):'profileTrigger'),'工牌已生成','点击高亮的头像，查看你的电子工牌，完成第一次状态打卡。','查看工牌');
   if(!p.step2DocSigned)
     return step('document',1,query('#msgStream [data-doc="onboarding_guide"]'),'读一读入职须知','打开这份文档，读完后在末尾手写花名，确认电子签署。','打开须知');
   if(!p.step3EquipClaimed)
     return step('equipment',2,query('#msgStream .rich-card.equip'),'电脑已经备好了','点这张领用卡，核对工牌和设备信息。','查看设备');
   if(!mentor)return;
-  if(state.activeChatId==='chenmo'){
-    if((mobile&&panel)||!needsMentorBrief())return;
+  if(state.activeChatId==='chenmo'&&needsMentorBrief()&&(!list||p.projectGuide!=='pending')){
     // 先留时间读带教消息。提前打开文档或离开序幕时，计时结束也不会重新弹卡。
     if(p.projectGuide==='pending'){
       p.projectGuide='waiting';
@@ -3589,11 +3758,13 @@ function guideStep(){
       },1600);
     }
     if(p.projectGuide!=='ready')return;
+    if(phoneUI.chat())return step('projectBack',3,$('phoneBack'),'陈默发来了项目资料','返回消息列表，从底部的「云文档」找到项目背景。','返回消息');
     const entry=mobile?$('mobileDocs'):query('[data-nav="docs"]');
-    return step('projectDocs',3,entry,'「心跳搭子」是什么？','点开'+(mobile?'上方':'左侧')+'的「云文档」，找找陈默提到的项目背景。','打开云文档');
+    return step('projectDocs',3,entry,'「心跳搭子」是什么？','点开'+(mobile?'底部':'左侧')+'的「云文档」，找找陈默提到的项目背景。','打开云文档');
   }
-  if(mobile&&panel!=='chats')
-    return step('messages',3,query('.staff-mobile .btn'),'带教发来消息了','打开消息列表，找到陈默的会话。','打开消息');
+  if(state.activeChatId==='chenmo'&&!p.projectGuide)return;
+  if(phoneUI.chat())
+    return step('messages',3,$('phoneBack'),'带教发来消息了','返回消息列表，找到陈默的会话。','返回消息');
   return step('mentor',3,query('#convScroll [data-contact="chenmo"]'),'带教发来消息了','打开陈默的会话，看看你要接手的第一个项目。','查看消息');
 }
 function hideTour(){
@@ -3638,7 +3809,7 @@ function renderTour(){
   tour.hidden=false;
   placeTour(step.nodes,moved);
   if(!tour.hidden&&(step.once||step.key==='projectFile'))rememberPage(step.once?step.key:'docs');
-  if(moved&&step.key==='projectDocs')scrollToBottom();
+  if(moved&&step.key==='projectBack')scrollToBottom();
 }
 function formTo(i){
   formPage=i;
@@ -3714,7 +3885,7 @@ window.visualViewport?.addEventListener('resize',resizeTour);
 window.visualViewport?.addEventListener('scroll',scheduleTour);
 const guideObserver=new MutationObserver(scheduleTour);
 for(const el of document.querySelectorAll('.overlay,#timeTransition,#docDrawer,#staffDialog,.workspace,#plusMenu'))
-  guideObserver.observe(el,{attributes:true,attributeFilter:['class','open','data-panel']});
+  guideObserver.observe(el,{attributes:true,attributeFilter:['class','open','data-page']});
 for(const id of ['msgStream','convScroll','subView'])guideObserver.observe($(id),{childList:true});
 // 沿用原型的四向浮卡，按可视窗口和滚动容器裁剪聚光框。
 function placeTour(nodes,reveal){
@@ -3757,7 +3928,7 @@ function placeTour(nodes,reveal){
   card.style.width=Math.min(maxWidth,width-2*edge)+'px';
   content.style.maxHeight=(height-2*edge)+'px';
   card.classList.remove('compact','brief');
-  if((current.key==='projectDocs'||current.once)&&width<=850)card.classList.add('compact');
+  if(width<=850&&(current.once||['projectBack','messages','assistantBack'].includes(current.key)))card.classList.add('compact');
   const sides=free.right>free.left?['right','left']:['left','right'];
   const favorTop=current.key==='status'&&free.above>=card.offsetHeight;
   const vertical=favorTop||free.above>=free.below?'above':'below';
@@ -3773,8 +3944,7 @@ function placeTour(nodes,reveal){
   }
   const w=card.offsetWidth,h=card.offsetHeight,cx=(l+r)/2,cy=(t+b)/2;
   const x=horizontal?(side==='left'?l-gap-w:r+gap):fit(cx-w/2,left+edge,right-edge-w);
-  const offset=current.key==='projectDocs'&&width<=850?h-23:h/2;
-  const y=horizontal?fit(cy-offset,top+edge,bottom-edge-h):(side==='above'?t-gap-h:b+gap);
+  const y=horizontal?fit(cy-h/2,top+edge,bottom-edge-h):(side==='above'?t-gap-h:b+gap);
   card.dataset.side=side;
   card.style.left=Math.round(x)+'px';
   card.style.top=Math.round(y)+'px';
@@ -3795,7 +3965,6 @@ function skyAction(){
   else skip();
 }
 function mail(){
-  delete document.querySelector('.workspace').dataset.panel;
   show('收件箱 · 欢迎加入心脏跳动',`<p class="staff-note">行政小乔 · 入职日 14:00</p><br><p>${escapeHtml(state.player.name)}，欢迎加入抖乐「心跳搭子」工作组。你的工牌已生效，工号是 ${escapeHtml(state.player.empNo)}。</p><br><p>接下来四周，你将和带教陈默一起优化双人合养小精灵的互动体验。今天先跟着飞鼠小助手完成入职打卡吧。</p>`,
     '<button class="btn" onclick="staff.close()">关闭</button><button class="btn primary" id="mailCalendar" onclick="staff.close();switchNav(&quot;calendar&quot;)">查看日历</button>');
 }
@@ -3944,7 +4113,7 @@ function resign(){
   info.badgeMotto=state.player.badgeMotto=value;save();
   greet();openChat(state.hi.id);
 }
-return {init,skyAction,welcome,skip,resume,next,back,help,workGuide,begin,activate,avatar,roll,pick,sign,theme,upload:pickPhoto,usePhoto,removePhoto,login:enter,logout,restart,panel,profile,mail,close,greet,reply,choices,earlyReply,detail,editSignature,resign,choose:i=>$('staffCustom').value=signs[i]};
+return {init,skyAction,welcome,skip,resume,next,back,help,workGuide,begin,activate,avatar,roll,pick,sign,theme,upload:pickPhoto,usePhoto,removePhoto,login:enter,logout,restart,profile,mail,close,greet,reply,choices,earlyReply,detail,editSignature,resign,choose:i=>$('staffCustom').value=signs[i]};
 })();
 window.staff=staff;
 function initActivationUI(){ staff.init() }
@@ -3964,8 +4133,8 @@ function startPrologueFlow() {
   state.phase = 'prologue';
   document.getElementById('stageHeaderPill').textContent = '序幕 · 新人入职';
   setClock(1, 4, '14:00', { silentMilestone: false });
-  state.activeNav = 'messages';
   state.activeChatId = 'bot';
+  displayNav('messages');
   state.unlockedContacts = ['bot'];
   state.hi=null;
   staff.greet();
@@ -3974,7 +4143,7 @@ function startPrologueFlow() {
     'bot',
     '飞鼠小助手',
     '🤖',
-    `Hi ${state.player.name}，欢迎正式入职「心脏跳动」！\n你已加入心跳搭子工作组。电子工牌已生成，可以在个人名片里查看。\n\n【新人入职打卡 1/4】\n请点击左上角你的个人头像，查看名片信息并将当前状态切换为【新人入职中】。`,
+    `Hi ${state.player.name}，欢迎正式入职「心脏跳动」！\n你已加入心跳搭子工作组。电子工牌已生成，可以在个人名片里查看。\n\n【新人入职打卡 1/4】\n请点击你的个人头像，查看名片信息并将当前状态切换为【新人入职中】。`,
     { silentSound: false }
   );
   renderAll();
@@ -4036,7 +4205,7 @@ function confirmOnboardingSign() {
   updateProgressLabel();
   renderDocDrawer();
   showToast('✅ 电子签名已归档至入职档案');
-  if(document.getElementById('staffTour').matches('[data-step="sign"]:not([hidden])'))closeDocDrawer();
+  if(phoneUI.chat()||document.getElementById('staffTour').matches('[data-step="sign"]:not([hidden])'))closeDocDrawer();
 
   gameSetTimeout(() => {
     pushMessage(
@@ -4168,8 +4337,8 @@ function startStage1(isRewind = false, isFreshReplay = false) {
   state.failPending = false;
   state.phase = 'stage1';
   state.docDrawerOpen = false;
-  state.activeNav = 'messages';
   state.activeChatId = 'chenmo';
+  displayNav('messages',true);
   state.unlockedContacts = ['chenmo', 'linlin', 'akai', 'team_group', 'bot'];
 
   state.chats = {};
@@ -4416,7 +4585,7 @@ function finishCallSimulation() {
           'bot',
           '飞鼠小助手',
           '🤖',
-          '新人首周日程提醒：已为你自动排入周二上午 10:00 - 12:00【必参】抖乐新人业务通识会（已同步至左侧飞鼠【日历】），请注意合理安排调研时间。'
+          '新人首周日程提醒：已为你自动排入周二上午 10:00 - 12:00【必参】抖乐新人业务通识会（已同步至飞鼠【日历】），请注意合理安排调研时间。'
         );
       }, 2800);
     }
@@ -4838,7 +5007,7 @@ function submitCallSheet(customPlayerMsg = null) {
       gameSetTimeout(() => {
         triggerRedlineRewind(
           '错过陈默审阅窗口（未查日历）',
-          '陈默周二 15:00 - 17:30 全程在闭门评审会，拖过 15:00 才提交导致审阅排期直接卡死。请先查阅左侧【日历】确认陈默忙闲，抓核心增量提前留出审阅窗！',
+          '陈默周二 15:00 - 17:30 全程在闭门评审会，拖过 15:00 才提交导致审阅排期直接卡死。请先查阅【日历】确认陈默忙闲，抓核心增量提前留出审阅窗！',
           () => startStage1(true, false)
         );
       }, 950);
@@ -5094,8 +5263,8 @@ function startStage1Task2(isRewind = false) {
   // 清空周三起点脏对话，保留干净的周三开局
   state.chats = {};
   state.docDrawerOpen = false;
-  state.activeNav = 'messages';
   state.activeChatId = 'chenmo';
+  displayNav('messages',true);
   if (!state.unlockedContacts.includes('akai')) state.unlockedContacts.push('akai');
   if (!state.docsUnlocked.includes('task2_summary_doc')) state.docsUnlocked.unshift('task2_summary_doc');
 
@@ -5368,8 +5537,8 @@ function startStage1Task3(isRewind = false) {
 
   state.chats = {};
   state.docDrawerOpen = false;
-  state.activeNav = 'messages';
   state.activeChatId = 'chenmo';
+  displayNav('messages',true);
   if (!state.unlockedContacts.includes('akai')) state.unlockedContacts.push('akai');
   if (!state.unlockedContacts.includes('xiaomei')) state.unlockedContacts.push('xiaomei');
   if (!state.docsUnlocked.includes('task3_plan_doc')) state.docsUnlocked.unshift('task3_plan_doc');
@@ -5535,7 +5704,7 @@ function overtimeTask3Trap() {
 function finalizeTask3Downgrade() {
   if (state.rewinding || state.stage1.step !== 'task3') return;
   if (!state.stage1.alignedXiaomei) {
-    showToast('先去左侧回复【小美｜交互设计】确认轻量贴纸动效方案再收口吧！');
+    showToast('先去回复【小美｜交互设计】确认轻量贴纸动效方案再收口吧！');
     return;
   }
   runTimeTransition(
@@ -5793,7 +5962,7 @@ function renderComposerAssist() {
 
   if (!limit || !limit.active) {
     wrap.classList.add('hidden');
-    input.placeholder = '输入消息，按 Enter 发送...';
+    input.placeholder = phoneUI.chat()?'输入消息':'输入消息，按 Enter 发送...';
     return;
   }
 
@@ -5806,12 +5975,12 @@ function renderComposerAssist() {
     sub.textContent = chips.length?'关键同步与博弈建议自己组织语言打字，快捷语点击即发':'请在下方输入你的回复';
     if(chips[0]===downgradeSync)sub.textContent='可以自由输入，也可以点击快捷语发送';
     input.placeholder = chatId === 'chenmo' && state.phase === 'stage1' && state.stage1.step === 'task3' && state.stage1.task3CrisisTriggered
-      ? '自由打字向陈默说明当前风险、备选降级方案与交付节奏…'
-      : `给 ${CONTACTS[chatId]?.name || ''} 发消息，按 Enter 发送…`;
+      ? phoneUI.chat()?'说明风险、备选方案和节奏':'自由打字向陈默说明当前风险、备选降级方案与交付节奏…'
+      : phoneUI.chat()?`发消息给${CONTACTS[chatId]?.name.split('｜')[0] || '同事'}`:`给 ${CONTACTS[chatId]?.name || ''} 发消息，按 Enter 发送…`;
   } else {
     badge.textContent = `本阶段对话已达 ${limit.max}/${limit.max} 轮上限`;
     sub.textContent = '请通过云文档卡片或右上角时间流转继续推进';
-    input.placeholder = '本阶段对话轮次已用完（仍可随时通过云文档卡片操作或推进时间）';
+    input.placeholder = phoneUI.chat()?'轮次已用完，可操作文档或推进时间':'本阶段对话轮次已用完（仍可随时通过云文档卡片操作或推进时间）';
   }
 
   chipsRow.innerHTML = left > 0
@@ -6024,7 +6193,7 @@ async function evaluateStage1Linlin(userText) {
     if (/阿凯|6 条|全写/.test(userText)) {
       return `哈哈阿凯那是典型的“传话筒”写法！用户说要送话费、抱怨号码被标骚扰、顺口让加美颜，这些跟「心跳搭子互动反馈」半毛钱关系没有，陈哥最烦总结里掺噪音了。`;
     }
-    return `陈哥周三下午好像也锁了闭门会？我记不清具体几点了，你自己切左侧【日历】翻下他周三的排期就看到了~`;
+    return `陈哥周三下午好像也锁了闭门会？我记不清具体几点了，你自己切【日历】翻下他周三的排期就看到了~`;
   }
   if (s1.step === 'task3') {
     if (/小美|性能|实现不了|插单|怎么处理/.test(userText)) {
@@ -6039,7 +6208,7 @@ async function evaluateStage1Linlin(userText) {
   if (/骂|哭|挂断|惨|累|冒烟/.test(userText)) {
     return `摸摸头哈哈！我入职那周也被用户骂到自闭😂 那些吐槽最狠的用户其实全是宝藏，比干巴巴的满意/不满意打勾值钱多了。`;
   }
-  return `陈哥平时看文档最反感纯打勾表，但也别为了面面俱到靠加班硬卷！对了，左侧【云文档】库里翻翻能找到一期留下的历史反馈归档，另外他周二下午日程好像锁了闭门会，你自己去【日历】瞄一眼避开就行~`;
+  return `陈哥平时看文档最反感纯打勾表，但也别为了面面俱到靠加班硬卷！对了，【云文档】库里翻翻能找到一期留下的历史反馈归档，另外他周二下午日程好像锁了闭门会，你自己去【日历】瞄一眼避开就行~`;
 }
 
 function evaluateStage1Akai(userText) {
@@ -6118,9 +6287,9 @@ async function handleSend(quick=false) {
     if (targetId === 'bot') {
 
         const tip = !state.prologue.step1StatusDone
-          ? '请先点击左上角你的头像，把状态改为【新人入职中】哦~'
+          ? '请先点击你的头像，把状态改为【新人入职中】哦~'
           : !state.prologue.step2DocSigned
-          ? '请打开左侧【云文档】查阅《心脏跳动新人入职须知》并在底部手写签名~'
+          ? '请打开【云文档】查阅《心脏跳动新人入职须知》并在底部手写签名~'
           : !state.prologue.step3EquipClaimed
           ? '请点击上方【领取办公电脑】卡片核对工牌，领取 MacBook M5 Pro。'
           : state.prologue.completed?friday:'请先私聊带教陈默，完成第 4 步。';
@@ -6229,7 +6398,7 @@ async function handleSend(quick=false) {
     if (targetId === 'xiaomei') {
       if (s1.turns.xiaomei >= 3) {
         gameSetTimeout(() => {
-          pushMessage('xiaomei', '小美｜交互设计', '🎨', '示意图我这边画好了，你赶紧同步完陈哥，点开右上角【📄 云文档】（或左侧【云文档】）里的优化方案定稿提交哈！');
+          pushMessage('xiaomei', '小美｜交互设计', '🎨', '示意图我这边画好了，你赶紧同步完陈哥，点开【云文档】里的优化方案定稿提交哈！');
         }, npcReplyDelay(400));
         return;
       }
@@ -6269,7 +6438,7 @@ async function handleSend(quick=false) {
     }
 
     if (targetId === 'bot') {
-      return await freeChat('stage1_colleagues',targetId,text,'请在左侧【日历】查看会议和可用时段，在左侧【云文档】查阅调研资料与历史反馈。');
+      return await freeChat('stage1_colleagues',targetId,text,'请在【日历】查看会议和可用时段，在【云文档】查阅调研资料与历史反馈。');
 
 
     }
@@ -6335,7 +6504,7 @@ function getDocHtml(docId) {
 
       <h4>4. 飞鼠特定节点与核心动作介绍</h4>
       <ul>
-        <li><strong>个人头像与状态：</strong>点击左上角头像可查看名片并随时切换状态（正在努力上班 / 新人入职中 / 会议中 / 外出/休假中）。</li>
+        <li><strong>个人头像与状态：</strong>点击头像可查看名片并随时切换状态（正在努力上班 / 新人入职中 / 会议中 / 外出/休假中）。</li>
         <li><strong>消息与右侧文档抽屉：</strong>与同事、带教、上下游沟通；右侧云文档抽屉可随时展开对照查阅。</li>
         <li><strong>日历：</strong>查看自己与老板/同事的忙闲日程与历史会议记录。</li>
         <li><strong>心脏圈：</strong>公司内部匿名论坛，常态化开放，可随时查阅经验贴、个人吐槽与公司新闻。</li>
@@ -6421,7 +6590,7 @@ function getDocHtml(docId) {
       ` : `
         <div class="doc-placeholder-box">
           [待补充：一期历史调研对比结论]<br/>
-          尚未与历史产品反馈文档进行数据交叉验证（可自行在左侧云文档库或搜索栏查找）。
+          尚未与历史产品反馈文档进行数据交叉验证（可自行在云文档库或搜索栏查找）。
         </div>
       `}
 
@@ -6690,7 +6859,7 @@ function closeDocDrawer() {
   if(state.prologue.projectGuide==='reading'){
     state.prologue.projectGuide=null;
     if(state.phase==='prologue'&&state.activeNav==='docs'&&state.activeDocId==='project_brief'){
-      switchNav('messages');scrollToBottom();
+      switchNav('messages',true);scrollToBottom();
     }
   }
 }
@@ -6709,6 +6878,7 @@ function renderDocDrawer() {
   const drawer = document.getElementById('docDrawer');
   const toggleBtn = document.getElementById('drawerToggleBtn');
   drawer.classList.toggle('hidden', !state.docDrawerOpen);
+  phoneUI.syncHistory();
   drawer.classList.toggle('wide', state.docDrawerWide);
   if (toggleBtn) toggleBtn.classList.toggle('active', state.docDrawerOpen);
   if (!state.docDrawerOpen) return;
@@ -6839,7 +7009,8 @@ function renderTopClock() {
 }
 
 function renderRailProfile() {
-  el2('railAvatar').innerHTML=el2('staffMiniFace').innerHTML=staff.avatar();
+  el2('phoneStatus').textContent=state.player.statusText;
+  el2('railAvatar').innerHTML=el2('staffMiniFace').innerHTML=el2('phoneChatFace').innerHTML=staff.avatar();
   document.getElementById('railName').textContent = state.player.name;
   el2('railName').title=state.player.name;
   el2('railStatus').textContent=el2('pmStatus').textContent=playerStatusLabel();
@@ -6885,7 +7056,8 @@ function renderNavBadges() {
     total += (state.chats[id]?.unread || 0);
   });
   const badge = document.getElementById('navMsgBadge');
-  el2('staffUnread').textContent=total?'('+total+')':'';
+  el2('phoneBackUnread').textContent=el2('staffUnread').textContent=total?String(total):'';
+  el2('phoneBack').setAttribute('aria-label',total?'返回消息列表，'+total+' 条未读':'返回消息列表');
   badge.style.display = total > 0 ? 'flex' : 'none';
   badge.textContent = total;
 }
@@ -6912,7 +7084,7 @@ function renderConvList() {
     const chat = state.chats[id] || { messages: [], unread: 0 };
     if (state.convFilter === 'unread' && chat.unread <= 0) return false;
     if (state.convFilter === 'pinned' && !conversationPinned(id)) return false;
-    if (kw && !meta.name.toLowerCase().includes(kw)) return false;
+    if(kw&&!meta.name.toLowerCase().includes(kw)&&!chat.messages.some(m=>m.text?.toLowerCase().includes(kw)))return false;
     return true;
   });
 
@@ -7062,21 +7234,23 @@ function scrollToBottom() {
 // =========================================================
 // 二级模块：日历 / 云文档 / 心脏圈 / 工作台
 // =========================================================
-function switchNav(nav) {
-  delete document.querySelector('.workspace').dataset.panel;
+function displayNav(nav,conversation=false) {
   state.activeNav = nav;
+  phoneUI.show(conversation?'chat':nav);
   document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.nav === nav));
 
   const isChat = nav === 'messages';
   document.getElementById('convPane').style.display = isChat ? 'flex' : 'none';
   document.getElementById('chatView').style.display = isChat ? 'flex' : 'none';
   document.getElementById('subView').style.display = isChat ? 'none' : 'block';
-
+}
+function switchNav(nav,conversation=false) {
+  displayNav(nav,conversation);
   if (nav === 'calendar') document.getElementById('navCalDot').style.display = 'none';
   if (nav === 'docs') document.getElementById('navDocDot').style.display = 'none';
   if (nav === 'forum') document.getElementById('navForumDot').style.display = 'none';
 
-  if (isChat) {
+  if (nav === 'messages') {
     renderConvList();
     renderChatHeader();
     renderMessages();
@@ -7117,6 +7291,19 @@ function refreshAttendance(){
   else if(el2('attendanceSummary'))el2('attendanceSummary').textContent=playerStatusLabel();
 }
 Object.assign(window,{getDocOwner,showAttendance,chat4});
+function phoneCalendarDay(day) {
+  const box=el2('subView');
+  box.querySelectorAll('.phone-days button').forEach((b,i)=>b.setAttribute('aria-pressed',i===day));
+  box.querySelectorAll('.cal-col').forEach((c,i)=>c.classList.toggle('phone-day',i===day));
+}
+function changeCalendarPerson(person) {
+  // 对比不同同事的忙闲时，保留正在查看的工作日。
+  const day=[...el2('subView').querySelectorAll('.phone-days button')].findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  state.calPerson=person;
+  renderSubView();
+  if(day>=0)phoneCalendarDay(day);
+}
+
 function renderSubView() {
   const box = document.getElementById('subView');
   if (state.activeNav === 'calendar') {
@@ -7130,15 +7317,18 @@ function renderSubView() {
         </div>
         <button class="btn" onclick="switchNav('messages')">← 返回消息</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-        <button class="btn ${state.calPerson === 'me' ? 'selected' : ''}" onclick="state.calPerson='me';renderSubView()">我的日程（${escapeHtml(state.player.name)}）</button>
-        <button id="mentorSchedule" class="btn ${state.calPerson === 'chenmo' ? 'selected' : ''}" onclick="state.calPerson='chenmo';renderSubView()">👨‍💼 陈默｜产品经理</button>
-        <button class="btn ${state.calPerson === 'linlin' ? 'selected' : ''}" onclick="state.calPerson='linlin';renderSubView()">👩 林琳｜高级产品经理</button>
-        ${inSecond()?`<button class="btn ${past?'selected':''}" onclick="state.calPerson='alex';renderSubView()">👔 Alex｜产品总监</button>`:''}
+      <div class="cal-people" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <button class="btn ${state.calPerson === 'me' ? 'selected' : ''}" onclick="changeCalendarPerson('me')">我的日程<span class="cal-extra">（${escapeHtml(state.player.name)}）</span></button>
+        <button id="mentorSchedule" class="btn ${state.calPerson === 'chenmo' ? 'selected' : ''}" onclick="changeCalendarPerson('chenmo')">👨‍💼 陈默<span class="cal-extra">｜产品经理</span></button>
+        <button class="btn ${state.calPerson === 'linlin' ? 'selected' : ''}" onclick="changeCalendarPerson('linlin')">👩 林琳<span class="cal-extra">｜高级产品经理</span></button>
+        ${inSecond()?`<button class="btn ${past?'selected':''}" onclick="changeCalendarPerson('alex')">👔 Alex<span class="cal-extra">｜产品总监</span></button>`:''}
+      </div>
+      <div class="phone-only phone-days" aria-label="工作日">
+        ${DAY_NAMES.map((day,i)=>`<button class="${events.some(e=>e.day===i)?'busy':''}" aria-pressed="${state.clock.dayIndex===i}" onclick="phoneCalendarDay(${i})">${day}</button>`).join('')}
       </div>
       <div class="cal-grid">
         ${DAY_NAMES.map((day, idx) => `
-          <div class="cal-col ${!past && idx === state.clock.dayIndex ? 'today' : ''}">
+          <div class="cal-col ${idx===state.clock.dayIndex?'phone-day':''} ${!past && idx === state.clock.dayIndex ? 'today' : ''}">
             <div class="cal-col-head">
               <span>${past?(state.clock.week===2?'上周':'第1周·'):''}${day}</span>
               ${!past && idx === state.clock.dayIndex ? `<span style="color:var(--brand);font-size:11px;">今日 ${state.clock.timeStr}</span>` : ''}
@@ -7166,6 +7356,7 @@ function renderSubView() {
       </div>
       ${docs.map(d => `
         <div data-doc="${d.id}" class="list-card clickable" style="display:flex;justify-content:space-between;align-items:center;" onclick="openDocInDrawer('${d.id}')">
+          <svg class="phone-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#phone-docs"/></svg>
           <div>
             <span class="tag-pill">${d.category}</span>
             <strong style="font-size:14px;">${escapeHtml(d.title)}</strong>
@@ -7217,7 +7408,7 @@ function renderSubView() {
         </div>
         <button class="btn" onclick="switchNav('messages')">← 返回消息</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+      <div class="phone-apps" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
         ${apps.map(a => `
           <div class="list-card clickable" style="margin:0;" onclick="if('${a.icon}'==='📍')showAttendance();else if('${a.icon}'==='📊'&&state.stage4)inspectStage4Dashboard();else showToast('${a.icon}'==='📊'?'暂无上线中的灰度版本':'当前工作日考勤与流程状态正常')">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -7491,7 +7682,7 @@ function insertAt() {
   insertText(`@${meta ? meta.name.split(/[｜ ]/)[0] : '陈默'} `);
 }
 function handleInputKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
     handleSend();
   }
@@ -7640,7 +7831,7 @@ async function sendSecond(id,text){
   if(id!=='project_group')return freeChat('stage2_colleagues',id,text,{
     linlin:s.rewinds?'我在排队，今天食堂的鱼看起来也很有功德。':'嘘，我的面还没上桌。',
     chenmo:'我在群里。你说，我听。',akai:'我已经把“收到”设成输入法首选词了。'
-    ,xiaomei:'设计这边等项目群定完范围再开工。',team_group:'具体方案放项目大群对齐吧。',alex:'方案在大群说，大家一起听听。',bot:'你可以在左侧查看日历和云文档。'
+    ,xiaomei:'设计这边等项目群定完范围再开工。',team_group:'具体方案放项目大群对齐吧。',alex:'方案在大群说，大家一起听听。',bot:'你可以查看日历和云文档。'
   }[id]);
 
   const buffering=/先.{0,6}(查|看|翻|了解|研究|核对|确认|梳理)|(?:晚点|稍后|一会|等会|回头|下午|待会).{0,8}(同步|回|说|给|发|报)/.test(text);
@@ -7726,7 +7917,7 @@ const tips3={
   ],
   "status_trap": [
     "《日程空着，不代表现在有空》",
-    "有次我在赶交付，飞鼠却一直亮着绿灯。后来才记得，点左上角头像就能把状态切到会议中或外出，省去不少临时电话。"
+    "有次我在赶交付，飞鼠却一直亮着绿灯。后来才记得，点头像就能把状态切到会议中或外出，省去不少临时电话。"
   ],
   "minutes_delete_trap": [
     "《千万别直接删纪要！飞鼠是有历史编辑记录的！》",
@@ -8279,7 +8470,7 @@ function inspectStage4Dashboard(){
     showToast('🔍 曝光为 0，埋点报错 404。请私聊【张三｜客户端主程】核对灰度开关。');
   }
   renderConvList();
-  el2('subView').innerHTML=`<div class="subview-header"><h2>📊 数据看板 · 功德+1</h2><button class="btn" onclick="switchNav('messages')">← 返回消息</button></div>
+  el2('subView').innerHTML=`<div class="subview-header" id="dashboardHeader"><h2>📊 数据看板 · 功德+1</h2><button class="btn" onclick="switchNav('messages')">← 返回消息</button></div>
   <div class="list-card">抖乐 / 彩蛋灰度　·　${getShortTime()}<h3>客户端崩溃率：0.00%　　 客服工单投诉：${s.grayscaleFixed?3:0} 条</h3></div>
   <div class="list-card">核心漏斗 · 实时上报<h2 style="line-height:2;color:${s.grayscaleFixed?'#0ca678':'var(--red)'}">${s.grayscaleFixed?'灰度曝光人数：52,400 人<br>双人私聊回复率：+18.4%<br>埋点状态：✅ 正常上报':'灰度曝光人数：0 人<br>埋点上报状态：⚠️ 404 未生效'}</h2>
   ${s.grayscaleFixed?`<svg viewBox="0 0 480 100" style="width:100%;max-width:660px" role="img" aria-label="14:00 至 16:30 累计曝光上升趋势示意">
@@ -8299,7 +8490,7 @@ function composer4(id,wrap,badge,sub,row,input){
   wrap.classList.toggle('hidden',!choices.length);
   badge.textContent='快捷发送';
   sub.textContent='也可以自由输入';
-  input.placeholder='输入消息，按 Enter 发送…';
+  input.placeholder=phoneUI.chat()?'输入消息':'输入消息，按 Enter 发送…';
   row.innerHTML=choices.map((t,i)=>`<button class="quick-chip" onclick="quick4(${i})">${t}</button>`).join('');
   s.choices=choices;
 }
@@ -8338,7 +8529,7 @@ async function send4(id,t){
     return speak2('alex','收到，等真实数据出来再同步。');
   }
   if(id!=='zhangsan')return;
-  if(!s.dashboardChecked)return speak2(id,'我这边看发布平台显示推送成功了呀，你要不先去左侧【工作台 → 📊 数据看板】帮我瞄一眼实时曝光曲线？',id);
+  if(!s.dashboardChecked)return speak2(id,'我这边看发布平台显示推送成功了呀，你要不先去【工作台 → 📊 数据看板】帮我瞄一眼实时曝光曲线？',id);
   const a=await callGameAI('stage4_launch_chat',aiContext(),{id,text:t,flags:['fix_grayscale'],prompt:'玩家看过看板。若私聊提醒零曝光、灰度开关、埋点或流量异常，则立即补开10%灰度热更并确认，否则追问。'});
   if(epoch!==sceneEpoch||s.act!=='launch')return;
   if(a?!a.fix_grayscale:!/0|０|曝光|埋点|404|灰度|开关|放量|白名单|流量|零人|没上报|数据异常|数据不对/.test(t)){
@@ -8877,6 +9068,102 @@ Object.assign(window,{
   finishStage3Weekend,
   fail3
 });
+// 手机端只管理当前可见的页面。剧情、消息和文档仍使用原来的游戏状态。
+const phoneUI=(()=>{
+  const media=matchMedia('(max-width:850px), (max-width:1024px) and (max-height:520px) and (pointer:coarse)');
+  const work=document.querySelector('.workspace');
+  const tabs=[...el2('phoneTabs').querySelectorAll('[data-tab]')];
+  const resumeHome=el2('staffResume').parentElement;
+  const menuHome=el2('plusMenu').parentElement;
+  const list=()=>media.matches&&work.dataset.page==='messages';
+  const chat=()=>media.matches&&work.dataset.page==='chat';
+  let page='messages';
+  function show(next){
+    if(page!==next)el2('subView').scrollTop=0;
+    page=next;
+    work.dataset.page=next;
+    const more=el2('plusMenu');
+    const host=media.matches?work:menuHome;
+    if(more.parentNode!==host){closePlusMenu();host.append(more)}
+    const holder=list()?document.querySelector('.conv-tabs'):resumeHome;
+    if(el2('staffResume').parentNode!==holder)holder.prepend(el2('staffResume'));
+    for(const tab of tabs){
+      const active=tab.dataset.tab===state.activeNav;
+      if(active)el2('phoneTitle').textContent=tab.querySelector('span').textContent;
+      if(active)tab.setAttribute('aria-current','page');
+      else tab.removeAttribute('aria-current');
+    }
+    syncHistory();
+  }
+  function viewport(){
+    if(!media.matches){
+      document.documentElement.style.removeProperty('--phone-h');
+      document.body.classList.remove('phone-keyboard');
+      return;
+    }
+    const view=window.visualViewport;
+    const h=view&&view.scale===1?view.height:innerHeight;
+    document.documentElement.style.setProperty('--phone-h',Math.round(h)+'px');
+    document.body.classList.toggle('phone-keyboard',innerHeight-h>100);
+    if(chat()&&document.activeElement===el2('chatInput'))scrollToBottom();
+  }
+  // 只在飞鼠内部有上一层时接管一次系统返回，根页面仍可正常离开。
+  const overlays=['searchModal','profileModal','settingsModal'].map(el2);
+  let backEntry=false,returning=false;
+  function syncHistory(){
+    if(returning)return;
+    const deep=media.matches&&state.activated&&(page!=='messages'||state.docDrawerOpen||
+      el2('staffDialog').open||el2('plusMenu').classList.contains('open')||
+      overlays.some(el=>!el.classList.contains('hidden')));
+    if(deep===backEntry)return;
+    try{
+      if(deep)history.pushState({feishu:true},'');
+      else if(history.state?.feishu){history.back();returning=true}
+      backEntry=deep;
+    }catch{} // 受限的本地预览仍提供页面返回键。
+  }
+  function back(){
+    if(!media.matches||work.inert||!el2('timeTransition').classList.contains('hidden'))return;
+    if(el2('staffDialog').open)return staff.close();
+    if(el2('plusMenu').classList.contains('open'))return closePlusMenu();
+    const modal=document.querySelector('.overlay:not(.hidden)');
+    if(modal){
+      if(overlays.includes(modal))closeModal(modal.id);
+      return;
+    }
+    if(state.docDrawerOpen)return closeDocDrawer();
+    if(page==='workbench'&&(el2('attendanceDetail')||el2('dashboardHeader')))return switchNav('workbench');
+    if(page!=='messages')switchNav('messages');
+  }
+  const overlayChanges=new MutationObserver(syncHistory);
+  for(const el of [...overlays,el2('plusMenu'),el2('staffDialog')])
+    overlayChanges.observe(el,{attributes:true,attributeFilter:['class','open']});
+  window.addEventListener('popstate',()=>{
+    if(returning){returning=false;syncHistory();return}
+    if(!backEntry)return;
+    backEntry=false;back();syncHistory();
+  });
+  let start=null;
+  work.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    start=e.touches.length===1&&t.clientX<28&&!e.target.closest('canvas,input,textarea,select,button')?t:null;
+  },{passive:true});
+  work.addEventListener('touchcancel',()=>{start=null});
+  work.addEventListener('touchend',e=>{
+    if(!start)return;
+    const t=e.changedTouches[0],dx=t.clientX-start.clientX,dy=Math.abs(t.clientY-start.clientY);
+    start=null;
+    if(dx>70&&dx>dy*2)back();
+  },{passive:true});
+  media.addEventListener('change',()=>{
+    show(page);viewport();
+    if(!list()&&state.activeNav==='messages'){renderMessages();renderComposerAssist();scrollToBottom()}
+  });
+  window.addEventListener('resize',viewport);
+  window.visualViewport?.addEventListener('resize',viewport);
+  viewport();show(page);
+  return {mobile:()=>media.matches,show,list,chat,syncHistory,back};
+})();
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initActivationUI);
 } else {

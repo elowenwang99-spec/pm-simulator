@@ -2,7 +2,9 @@
 
 > **飞鼠入职体验 V2 · 原生游戏版**
 >
-> 试玩本分支请打开 [index.html](index.html)，点击右上角的「下载原始文件」后用浏览器打开。下方的在线游玩链接仍指向主分支。
+> [在线游玩](https://elowenwang99-spec.github.io/pm-simulator/) · [查看引导截图](docs/onboarding-guide.png) · [下载入口文件](index.html)
+>
+> 离线试玩请打开上方入口文件，点击「下载原始文件」，再用浏览器打开下载的 HTML。
 >
 > 从「欢迎来到飞鼠」开始，使用虚拟资料注册，选择头像或上传照片，再选一句工牌签名。进入飞鼠后，看看同事的私信，跟随飞鼠小助手完成入职打卡。领取电脑时会沿用注册时生成的工牌。
 >
@@ -12,7 +14,7 @@
 >
 > 这是游戏内的模拟账号。照片在浏览器本地裁剪，角色资料仅在当前标签页的会话中保存。刷新后可用同一角色从序幕重新开始。序幕中点个人头像可重选签名或退出登录。
 
-[在线游玩](https://elowenwang99-spec.github.io/pm-simulator/) · [下载离线版](https://github.com/elowenwang99-spec/pm-simulator/releases/download/stage4-b-20261214/pm-simulator-stage4-B.zip)
+[旧版离线包（2026-12-14）](https://github.com/elowenwang99-spec/pm-simulator/releases/download/stage4-b-20261214/pm-simulator-stage4-B.zip)
 
 当前版本包含序幕和四周完整试用期。第四关《风平浪静的上线日》中，你将跟进灰度上线、处理用户反馈与需求排期，自主准备转正答辩，并生成可分享的 SMTI 职场人格报告。
 

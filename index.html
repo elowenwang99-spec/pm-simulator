@@ -1488,7 +1488,7 @@
   #staffWelcome,#staffLogin { padding:0; width:min(432px,94vw); }
   #staffSky { background:linear-gradient(175deg,#e2efff,#f0f7ff 63%,var(--bg-card)); }
   #staffSky .staff-row { padding:16px 21px 0 24px; color:#2756ad; font-size:14px; }
-  #staffSky strong,.guide-brand { display:flex; align-items:center; gap:7px; }
+  #staffSky strong { display:flex; align-items:center; gap:7px; }
   .guide-plane { width:22px; height:22px; flex:none; }
   #staffSky button { padding:6px 11px; background:#ffffffbf; border:1px solid #fff; border-radius:8px; font-size:12px; color:#405d8e; }
   #staffSky button:hover { color:var(--brand); background:white; }
@@ -1502,7 +1502,7 @@
   .staff-cta.btn { width:100%; height:44px; font-size:15px; }
   @media(prefers-reduced-motion:no-preference){
     @keyframes guideIn { from { opacity:0; transform:translateY(6px); } }
-    #staffWelcome,#staffLogin,.guide-card { animation:guideIn .22s ease-out; }
+    #staffWelcome,#staffLogin { animation:guideIn .22s ease-out; }
   }
   #staffForm { padding:0; width:min(864px,96vw); max-height:94vh; max-height:94dvh; overscroll-behavior:contain; }
   #staffForm header,#staffForm footer { padding:16px 22px; background:var(--bg-card); }
@@ -1510,45 +1510,65 @@
   #staffForm footer { border-top:1px solid var(--border); position:sticky; bottom:0; z-index:2; }
   #staffForm { scroll-padding-bottom:86px; }
   #staffHelp { white-space:nowrap; flex:none; color:var(--brand); background:var(--brand-soft); border-color:transparent; }
-  .guide-card { position:relative; display:flex; align-items:center; gap:12px; padding:14px; color:#173c77;
-    background:linear-gradient(108deg,#e7f1ff,#f4f8ff); border:1px solid #c9ddff; border-radius:12px; }
-  #staffWorkGuide[hidden],#staffResume[hidden] { display:none!important; }
-  .guide-copy { min-width:0; flex:1; }
-  .guide-brand { font-size:12px; font-weight:600; color:#245ac5; }
-  .guide-brand small { color:#4266a2!important; font-weight:500!important; font-variant-numeric:tabular-nums; }
-  .guide-track { display:flex; gap:3px; }
-  .guide-track i { width:12px; height:4px; background:#ccdcfa; border-radius:8px; }
-  .guide-track i.done { background:var(--brand); }
-  .guide-title { display:block; font-size:15px; line-height:1.5; margin-top:5px; color:#142f5a; }
-  .guide-description { font-size:12.5px; line-height:1.55; display:block; color:#435c81; margin-top:2px; }
-  .guide-skip { background:none; border:0; font-size:12px; color:#58749d; cursor:pointer; padding:5px 7px; margin:-5px -7px -5px auto; }
-  .guide-skip:hover { color:var(--brand); text-decoration:underline; }
-  .guide-card .guide-action { white-space:nowrap; font-size:12.5px; min-height:32px; padding:6px 12px; }
-  .guide-card .guide-action:disabled { opacity:.7; }
-  #staffFormGuide { grid-column:2; align-self:start; background:var(--bg-list); border-left:1px solid var(--border); padding:18px 18px 0; }
-  #staffFormGuide .guide-card { display:block; }
-  #staffFormGuide .guide-action { margin-top:9px; }
-  #staffFormGuide .guide-description { font-size:13px; line-height:1.65; }
-  #staffFormGuide .guide-brand { gap:6px; }
-  #staffFormGuide .guide-plane { width:19px; height:19px; }
-  .staff-info { grid-area:1/1/3/2; }
-  #staffFormGuide:not([hidden]) ~ .staff-preview { padding:14px 18px 12px; }
-  #staffFormGuide:not([hidden]) ~ .staff-preview .e-badge { margin:8px auto 10px; box-shadow:0 3px 12px #19396414; }
-  #staffFormGuide:not([hidden]) ~ .staff-preview .staff-verify { display:none!important; }
-  #staffFormGuide:not([hidden]) ~ .staff-preview #staffStory { margin-top:12px; padding:10px; line-height:1.5; }
-  #staffFormGuide:not([hidden]) ~ .staff-preview #staffStory strong { margin-bottom:2px; }
-  #staffWorkGuide { flex:none; margin:12px 18px 0; }
-  #staffWorkGuide .guide-card { padding:12px 15px; }
-  #staffWorkGuide .guide-title { font-size:14px; margin-top:3px; }
-  #staffWorkGuide .guide-skip { margin-left:3px; }
+  /* 聚光框只负责描边和遮罩，框内保留原生控件的点击、输入和拖动。 */
+  #staffTour[hidden],#staffResume[hidden],#tourBack[hidden] { display:none!important; }
+  #staffTour { position:fixed; inset:0; z-index:440; pointer-events:none; }
+  .tourCut { position:absolute; box-shadow:0 0 0 300vmax #0d214887; border:2px solid white;
+    outline:3px solid #4b83ff; border-radius:14px; }
+  .tourCard { position:absolute; width:min(368px,calc(100vw - 28px)); border-radius:18px; color:#172a4d;
+    background:white; box-shadow:0 24px 66px #08256638,0 4px 20px #0e275a14; pointer-events:auto; isolation:isolate; }
+  .tourCard::before { position:absolute; content:""; width:18px; height:18px; transform:rotate(45deg); background:white; z-index:-1; border-radius:3px; }
+  .tourCard[data-side=above]::before { bottom:-7px; left:calc(var(--anchor) - 9px); }
+  .tourCard[data-side=below]::before { top:-7px; left:calc(var(--anchor) - 9px); }
+  .tourCard[data-side=right]::before { left:-7px; top:calc(var(--anchor) - 9px); }
+  .tourCard[data-side=left]::before { right:-7px; top:calc(var(--anchor) - 9px); }
+  .tourContent { border-radius:inherit; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  .tourHead { display:flex; align-items:center; gap:7px; padding:15px 18px 0 22px; font-size:13px; font-weight:600; color:#275bc7; }
+  .tourHead small { color:#667da4; font-size:12px; font-variant-numeric:tabular-nums; font-weight:500; }
+  #tourSkip,#tourBack { font:inherit; cursor:pointer; border:none; padding:7px 10px; border-radius:9px; color:#415e8d; background:#f2f6fd; }
+  #tourSkip { margin-left:auto; font-weight:500; }
+  #tourBack { margin-left:-8px; background:none; }
+  #tourSkip:hover,#tourBack:hover { color:#174dbd; background:#e6f0ff; }
+  .tourText { padding:11px 23px 0; }
+  .tourText h2 { font-size:20px; line-height:1.4; color:#172a4d; }
+  .tourText p { margin-top:7px; font-size:14px; line-height:1.7; color:#526480; }
+  .tourActions { display:flex; align-items:center; gap:10px; padding:20px 23px 22px; font-size:13px; }
+  #tourGo,#staffStart { outline:3px solid #9abfff; outline-offset:2px; }
+  #tourGo { margin-left:auto; border-radius:10px; min-height:40px; font-size:14px; padding:8px 16px; min-width:124px; }
+  #tourGo:focus-visible,#staffStart:focus-visible { outline-color:#144bbd; }
+  #tourGo:after { content:"→"; margin-left:5px; }
+  body:has(#staffTour:not([hidden])) .time-milestone-popup { opacity:0; pointer-events:none; }
+  @media(max-width:420px), (max-height:640px) {
+    .tourHead { padding:11px 13px 0 17px; }
+    .tourText { padding:7px 17px 0; }
+    .tourText h2 { font-size:18px; }
+    .tourText p { font-size:13px; margin-top:4px; line-height:1.55; }
+    .tourActions { padding:16px 18px 18px; }
+    #tourGo { min-height:36px; padding:6px 11px; min-width:106px; font-size:13px; }
+  }
+  @media(max-height:520px) {
+    .tourHead { padding-top:5px; }
+    .tourText { padding-top:2px; }
+    .tourActions { padding-block:10px 14px; }
+  }
+  /* 横屏留给卡片的高度不足时，主操作与文字并排，保留跳过和上一步。 */
+  .tourCard.compact .tourContent { display:grid; grid-template-columns:1fr auto; align-items:center; padding:6px 12px 12px; gap:5px 10px; }
+  .tourCard.compact .tourHead { grid-column:1/-1; padding:0; }
+  .tourCard.compact #tourSkip { padding:4px 8px; }
+  .tourCard.compact .tourText { padding:0; }
+  .tourCard.compact h2 { font-size:15px; }
+  .tourCard.compact .tourText p { font-size:12px; line-height:1.4; }
+  .tourCard.compact .tourActions { flex-direction:column-reverse; gap:5px; padding:0; }
+  .tourCard.compact #tourGo { font-size:12px; min-width:86px; padding:5px 9px; min-height:32px; }
+  .tourCard.compact #tourBack { padding:2px; margin:0; }
+  .tourCard.compact.brief .tourText p { display:none; }
+  @media(max-height:400px) {
+    #msgStream .rich-card:is([data-doc="onboarding_guide"],.equip) { padding:5px 9px; }
+    #msgStream .rich-card:is([data-doc="onboarding_guide"],.equip) .rich-card-meta { font-size:11px; line-height:1.3; }
+    #msgStream .rich-card:is([data-doc="onboarding_guide"],.equip) .rich-card-tag { margin-top:3px; }
+  }
   #staffResume { font-size:12px; color:var(--brand); white-space:nowrap; }
-  #statusBtnGrid.highlight-guide button:nth-child(2) { color:#245ac5; background:var(--brand-soft); border-color:var(--brand); box-shadow:0 0 0 3px #3370ff20; }
-  #staffDialog .e-badge { line-height:1.4; box-shadow:0 4px 12px #19396415; }
-  #staffDialog .staff-verify { display:none!important; }
   #staffSigns button:focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
-  .staff-grid { grid-template-rows:auto 1fr; }
-  .staff-preview { grid-column:2; }
-  #staffFormGuide[hidden] ~ .staff-preview { grid-row:1/3; }
   #staffSubmit { min-height:39px; min-width:180px; font-size:13px; }
   #staffForm .form-label { margin-bottom:5px; }
   #staffForm small { font-weight:400; color:var(--text-muted); font-size:11px; }
@@ -1613,7 +1633,7 @@
     .staff-preview { padding:13px 16px; border:0; border-bottom:1px solid var(--border); }
     .staff-preview .e-badge { margin:0 auto 12px; max-width:350px; box-shadow:0 3px 10px #10214e0e; }
     .staff-preview .e-badge-top,.staff-preview .e-badge-body { padding:7px 13px; }
-    #staffFormGuide:not([hidden]) ~ .staff-preview .e-badge { margin:3px auto 6px; }
+    .staff-preview .e-badge { margin:3px auto 6px; }
     .staff-preview>.form-label,.staff-preview .e-badge .staff-verify,#staffStory { display:none !important; }
     .staff-palette { max-width:340px; margin:auto; }
     .staff-info { gap:8px; padding:9px 14px; }
@@ -1635,21 +1655,8 @@
     #staffForm .staff-identity { gap:6px; }
     #staffForm .staff-identity p { display:none; }
     #staffForm .staff-tools .btn { font-size:12px; padding:6px; }
-    #staffForm { scroll-padding-top:108px; scroll-padding-bottom:96px; }
-    #staffFormGuide { order:1; align-self:stretch; position:sticky; top:0; z-index:2; padding:8px 12px 0; border:0; }
-    #staffFormGuide .guide-card { display:flex; padding:7px 11px; gap:6px; }
-    #staffFormGuide .guide-action { margin:0; }
-    #staffFormGuide .guide-description { min-height:0; font-size:12px; }
-    #staffFormGuide:not([hidden]) ~ .staff-preview { padding:7px 14px; }
-    #staffWorkGuide { margin:7px 9px 0; }
-    #staffWorkGuide .guide-card { padding:9px 11px; gap:6px; }
-    .guide-card .guide-title { font-size:14px; margin-top:3px; }
-    .guide-card .guide-action { padding:5px 8px; font-size:12px; }
-    .guide-brand .guide-plane { width:16px; height:16px; }
-    .guide-brand .guide-track { display:none; }
-    .guide-brand .guide-skip,#staffWorkGuide .guide-brand .guide-skip { margin-left:auto; }
-    #staffWorkGuide .guide-description { display:none; }
-    #staffFormGuide .guide-brand small { display:inline; }
+    #staffForm { scroll-padding-top:12px; scroll-padding-bottom:96px; }
+    .staff-preview { padding:7px 14px; }
     .chat-header:has(#staffResume:not([hidden])) #chatHeaderAvatar { display:none; }
     #staffForm .staff-info .form-input,#staffForm .staff-info .form-select { height:34px; }
     @media(max-height:820px) {
@@ -1658,20 +1665,16 @@
     }
   }
   @media(max-width:380px) {
-    #staffForm .staff-logo,.guide-card .guide-track { display:none; }
+    #staffForm .staff-logo { display:none; }
     #staffForm header { gap:4px; padding-inline:10px; }
     #staffForm #staffFormTitle { font-size:15px; }
-    #staffFormGuide .guide-card { padding:8px; }
     #staffForm .staff-tools { gap:4px; }
     #staffForm .staff-tools .btn { padding:5px; }
   }
   @media(max-height:540px){
     #staffSky .tourArt { max-height:22dvh; }
-    #staffFormGuide,#staffForm footer { position:static; }
+    #staffForm footer { position:static; }
     #staffForm { scroll-padding:6px; }
-    #staffWorkGuide .guide-description { display:none; }
-    #staffWorkGuide .guide-card { padding-block:6px; }
-    #staffWorkGuide .guide-title { font-size:12px; }
   }
   @media(max-width:850px) {
     .app-shell { width:100vw; height:100dvh; border-radius:0; }
@@ -1725,6 +1728,16 @@
     #staffForm .staff-info .form-select { font-size:13px; }
   }
 
+  /* 横屏时把可操作区域和浮卡并排放置。 */
+  @media(min-width:540px) and (max-width:760px) and (max-height:520px) {
+    .staff-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .staff-info { padding:7px 9px; gap:6px; }
+    .staff-preview { border-left:1px solid var(--border); padding-inline:10px; }
+    #staffForm label small { display:none; }
+    #staffForm .avatar-opt { font-size:14px; }
+    #staffForm .staff-info .form-input,#staffForm .staff-info .form-select { height:30px; font-size:12px; }
+    #staffSigns button { font-size:11px; padding:4px; }
+  }
 </style>
 </head>
 <body>
@@ -1794,7 +1807,7 @@
         <div><h2 id="staffFormTitle">注册飞鼠账号</h2><p>抖乐 · 心跳搭子工作组 · 产品经理</p></div>
       </div>
       <div class="staff-tools">
-        <button type="button" id="staffHelp" class="btn" onclick="staff.welcome()">重看指引</button>
+        <button type="button" id="staffHelp" class="btn" onclick="staff.help()">重看指引</button>
         <button type="button" id="staffRoll" class="btn" onclick="staff.roll()">⤨ 随机资料</button>
       </div>
     </header>
@@ -1826,7 +1839,6 @@
           <input class="form-input" id="staffSignature" maxlength="30" placeholder="自定义签名，最多 30 字">
         </div>
       </section>
-      <div id="staffFormGuide" hidden></div>
       <aside class="staff-preview">
         <div class="form-label">我的电子工牌 <span class="mode-pill">实时预览</span></div>
         <div class="e-badge" id="staffCard"></div>
@@ -1854,6 +1866,26 @@
   <header class="staff-row"><h3 id="staffDialogTitle"></h3><button class="tool-btn" aria-label="关闭" onclick="staff.close()">✕</button></header>
   <div id="staffDialogBody"></div><footer id="staffDialogFooter"></footer>
 </dialog>
+
+<div id="staffTour" hidden>
+  <div class="tourCut" aria-hidden="true"></div>
+  <section class="tourCard" role="dialog" aria-labelledby="tourTitle" aria-describedby="tourCopy">
+    <div class="tourContent">
+      <div class="tourHead">
+        <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true"><use href="#guideMark"/></svg>
+        新员工指引 <small id="tourCount"></small>
+        <button type="button" id="tourSkip" onclick="staff.skip()">跳过</button>
+      </div>
+      <div class="tourText" aria-live="polite" aria-atomic="true">
+        <h2 id="tourTitle"></h2><p id="tourCopy"></p>
+      </div>
+      <div class="tourActions">
+        <button type="button" id="tourBack" onclick="staff.back()">← 上一步</button>
+        <button type="button" class="btn primary" id="tourGo" onclick="staff.next()"></button>
+      </div>
+    </div>
+  </section>
+</div>
 
 <!-- 主飞鼠桌面端窗口 -->
 <div class="app-shell">
@@ -1997,7 +2029,6 @@
           </div>
         </div>
 
-        <div id="staffWorkGuide" hidden></div>
         <div id="meetingBar4" hidden>🎙️ 「心跳搭子」新人转正答辩会进行中</div><div class="msg-stream" id="msgStream"></div>
 
         <!-- 不锁框自由打字输入框 + 限轮提醒 + 动态快捷辅助按钮 -->
@@ -3221,9 +3252,12 @@ const storageKey='pm.staff.v2:'+location.pathname;
 const sample=arr=>arr[Math.floor(Math.random()*arr.length)];
 const initial=()=>({realName:sample(names),name:'',gender:'保密',age:'22',degree:'本科',major:'人文社科',experience:'产品实习',avatar:'🦊',badgeTheme:'blue',badgeMotto:'',empNo:'HB-'+(260000+Math.floor(Math.random()*10000))});
 let info=initial(),photo='',registered=false,inSession=false,storageWarning=false;
-let guideSkipped=false,basicsEdited=false,hasDraft=false;
+let guideSkipped=false,hasDraft=false;
+// 老玩家可以在副本上走完注册指引，退出后仍用原来的资料和进度。
+let replay=null;
 function save(){
-  try{sessionStorage.setItem(storageKey,JSON.stringify({info,photo,registered,guideSkipped,basicsEdited}))}
+  if(replay)return;
+  try{sessionStorage.setItem(storageKey,JSON.stringify({info,photo,registered,guideSkipped}))}
   catch{if(!storageWarning){storageWarning=true;$('staffNotice').textContent='浏览器存储不可用，请在本页继续体验。'}}
 }
 function read(){
@@ -3238,7 +3272,6 @@ function read(){
     if(typeof saved.photo==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(saved.photo))photo=saved.photo;
     registered=!!saved.registered;
     guideSkipped=saved.guideSkipped===true;
-    basicsEdited=saved.basicsEdited===true;
     return true;
   }catch{return false}
 }
@@ -3259,24 +3292,30 @@ function display(){
     const match=info.badgeMotto===signs[i];
     b.classList.toggle('selected',match);b.setAttribute('aria-pressed',String(match));
   });
-  if(!storageWarning){$('staffNotice').classList.remove('error');$('staffNotice').textContent='使用虚拟资料即可，照片仅在本机处理。'}
-  formGuide();
+  if(replay)$('staffNotice').textContent='正在重看指引，本次修改不会保存。';
+  else if(!storageWarning){$('staffNotice').classList.remove('error');$('staffNotice').textContent='使用虚拟资料即可，照片仅在本机处理。'}
+  scheduleTour();
   save();
 }
 function fill(){
   for(const [key,id] of Object.entries(fields))$(id).value=info[key];
   facePreview();display();
 }
-function pick(i){basicsEdited=true;info.avatar=AVATAR_OPTIONS[i];photo='';facePreview();display()}
+function pick(i){info.avatar=AVATAR_OPTIONS[i];photo='';facePreview();display()}
 function theme(i){info.badgeTheme=BADGE_THEMES[i].id;display()}
-function sign(i){info.badgeMotto=signs[i];$('staffSignature').value=info.badgeMotto;display()}
+function sign(i){
+  info.badgeMotto=signs[i];
+  $('staffSignature').value=info.badgeMotto;
+  if(!guideSkipped&&formPage===1)formTo(2);
+  display();
+}
 function roll(){
   info.realName=sample(names);info.name=sample(alias);
   for(const k of Object.keys(options))info[k]=sample(options[k]);
   info.age=String(22+3*degrees.indexOf(info.degree)+Math.floor(Math.random()*6));
   if(!photo)info.avatar=sample(AVATAR_OPTIONS);
   if(!info.badgeMotto.trim()||signs.includes(info.badgeMotto))info.badgeMotto=sample(signs.slice(0,4));
-  fill();
+  formTo(2);fill();
 }
 function screen(id){
   ['staffWelcome','staffForm','staffLogin'].forEach(k=>$(k).hidden=k!==id);
@@ -3286,8 +3325,13 @@ function screen(id){
   $(id).scrollTop=0;
 }
 function begin(){
-  if(registered)return showLogin();
-  hasDraft=true;screen('staffForm');fill();
+  if(registered&&!replay){
+    replay={info,photo};
+    info={...info};
+    $('staffSubmit').textContent='返回登录 →';
+    $('staffFormTitle').textContent='重看注册指引';
+  }
+  hasDraft=true;screen('staffForm');formTo(0);fill();
 }
 function init(){
   for(const [k,items] of Object.entries(options)){
@@ -3305,11 +3349,10 @@ function init(){
   for(const [k,id] of Object.entries(fields)){
     $(id).oninput=e=>{
       info[k]=e.target.value;
-      if(k!=='badgeMotto')basicsEdited=true;
       display();
     };
   }
-  $('staffSignature').addEventListener('focus',()=>{basicsEdited=true;formGuide()});
+  $('staffName').addEventListener('invalid',()=>formTo(0));
   $('staffTitle').addEventListener('keydown',e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();begin()}
   });
@@ -3325,13 +3368,25 @@ function enter(){
   Object.assign(state.player,info);
   inSession=true;state.activated=true;startPrologueFlow();
 }
+function finishReplay(){
+  if(replay){
+    ({info,photo}=replay);
+    replay=null;
+    $('staffSubmit').textContent='注册并进入飞鼠 →';
+    $('staffFormTitle').textContent='注册飞鼠账号';
+    fill();
+  }
+  hideTour();showLogin();
+}
 function activate(){
+  if(replay)return finishReplay();
   if(state.activated||registered||$('staffForm').hidden)return;
   for(const [k,id] of Object.entries(fields))info[k]=$(id).value.trim();
   if(!info.realName||!info.badgeMotto){
     const field=info.realName?'staffSignature':'staffName';
     $('staffNotice').classList.add('error');
     $('staffNotice').textContent=info.realName?'请选一句工牌签名，或在下方输入自己的签名。':'请先填写角色姓名。';
+    formTo(info.realName?1:0);
     $(field).scrollIntoView({block:'center'});$(field).focus({preventScroll:true});return;
   }
   info.name=info.name||info.realName;
@@ -3374,7 +3429,7 @@ function show(title,html,footer=''){
 function close(){ $('staffDialog').close() }
 function refreshPhoto(){
   save();
-  if(!registered){facePreview();display();return}
+  if(inForm()){facePreview();display();return}
   renderRailProfile();renderMessages();profile();
 }
 function removePhoto(){photo='';refreshPhoto()}
@@ -3388,125 +3443,236 @@ function profile(){
   $('staffSignEdit').hidden=state.phase!=='prologue';
   $('staffLogout').hidden=state.phase!=='prologue';
 }
-// 引导卡只读表单和序幕进度，操作沿用原有按钮与剧情函数。
+// 每一张指引都绑定到玩家正在使用的控件。工作台上的步骤由原生序幕状态决定。
+const tour=$('staffTour'),cut=tour.querySelector('.tourCut'),card=tour.querySelector('.tourCard');
+const content=card.querySelector('.tourContent');
 const formSteps=[
-  ['同事怎么称呼你？','选个头像，填好姓名。花名选填。','去选签名'],
-  ['给工牌留一句话','选一句喜欢的签名，或自己写一句。','自己写'],
-  ['看看你的第一张工牌','确认头像、签名和配色，就能入职了。','预览工牌']
+  ['.staff-info > :nth-child(-n+4)','先让同事认识你','选个头像，填好姓名。想让同事叫你花名，也可以在这里填上。','资料填好了'],
+  ['.staff-info > :last-child','给工牌留一句话','点选一句喜欢的签名，或在下面自己写一句。','预览工牌'],
+  ['#staffCard,.staff-palette','看看你的电子工牌','试试工牌下方的颜色。头像、花名和签名都满意了，就可以去注册。','确认工牌'],
+  ['#staffSubmit','准备好入职了吗？','点击高亮的「注册并进入飞鼠」，去看看同事发来的第一条消息。','进入飞鼠']
 ];
-const workSteps=[
-  ['工牌已生成，来打个卡','查看个人名片，把工作状态切换为「新人入职中」。','查看工牌'],
-  ['签署《新人入职须知》','读完文档，在末尾手写签名并确认签署。','打开须知'],
-  ['领取你的办公电脑','核对工牌和设备信息，确认领取后会自动写入日历。','领取电脑'],
-  ['给带教陈默回条消息','想先了解项目，还是问问第一周的安排？发条消息和他聊聊。','去回复']
-];
-function guideCard(id,steps,index,waiting=false){
-  const box=$(id);
-  box.hidden=guideSkipped;
-  if(guideSkipped)return;
-  const key=index+(waiting?'-pending':'');
-  if(box.dataset.step===key)return;
-  box.dataset.step=key;
-  const [title,desc,action]=steps[index];
-  const track=steps.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('');
-  const registration=id==='staffFormGuide';
-  box.innerHTML=`<div class="guide-card">
-    <div class="guide-copy">
-      <div class="guide-brand">
-        <svg class="guide-plane" viewBox="0 0 32 32" aria-hidden="true"><use href="#guideMark"/></svg>
-        新员工指引 <small>${index+1} / ${steps.length}</small>
-        <span class="guide-track" aria-hidden="true">${track}</span>
-        <button type="button" class="guide-skip" aria-label="跳过新员工指引" onclick="staff.skip()">跳过</button>
-      </div>
-      <div aria-live="polite" aria-atomic="true">
-        <strong class="guide-title">${waiting?'电脑已领取，等陈默上线':title}</strong>
-        <span class="guide-description">${waiting?'带教陈默马上会给你发消息。':desc}</span>
-      </div>
-    </div>
-    <button type="button" class="btn primary guide-action" ${waiting?'disabled':''}
-      onclick="staff.${registration?'formAction':'workAction'}()">${waiting?'等待中':action+' →'}</button>
-  </div>`;
-}
-function formStep(){
-  if(!info.realName.trim())return 0;
-  if(info.badgeMotto.trim())return 2;
-  return basicsEdited||photo||info.name.trim()?1:0;
-}
-function formGuide(){
-  $('staffHelp').textContent=guideSkipped?'新员工指引':'重看指引';
-  guideCard('staffFormGuide',formSteps,formStep());
-  if(!guideSkipped&&formStep()===0){
-    $('staffFormGuide').querySelector('.guide-action').textContent=info.realName.trim()?'去选签名 →':'填写姓名 →';
+let formPage=0, paused='', current=null,frame=0;
+const query=selector=>document.querySelector(selector);
+const inForm=()=>!$('activationOverlay').classList.contains('hidden')&&!$('staffForm').hidden;
+const onDuty=()=>state.activated&&state.phase==='prologue'&&!state.prologue.completed;
+function guideStep(){
+  if($('staffDialog').open)return;
+  if(inForm()){
+    const [selector,title,copy,action]=replay&&formPage===3
+      ? ['#staffSubmit','注册指引结束','正常注册后就会进入飞鼠。重看指引不会更改你的账号，登录后可以继续入职。','返回登录']
+      : formSteps[formPage];
+    return {key:'form'+formPage,index:formPage,title,copy,action,nodes:[...document.querySelectorAll(selector)]};
   }
-}
-function formAction(){
-  if(!info.realName.trim()){
-    $('staffName').focus();
-    return;
-  }
-  if(formStep()===1){
-    $('staffSignature').focus({preventScroll:true});
-    $('staffSignature').scrollIntoView({block:'center'});
-    return;
-  }
-  if(formStep()===0){
-    basicsEdited=true;
-    formGuide();
-    const first=$('staffSigns').querySelector('button');
-    first.focus({preventScroll:true});
-    $('staffSigns').scrollIntoView({block:'center'});
-    return;
-  }
-  show('我的电子工牌',`<div class="e-badge">${buildBadgeHtml({...info,name:info.name.trim()||info.realName.trim()})}</div>`,
-    '<button class="btn" onclick="staff.close()">继续编辑</button><button class="btn primary" onclick="staff.confirmPreview()">注册并进入飞鼠 →</button>');
-}
-function confirmPreview(){
-  close();
-  $('staffForm').requestSubmit();
-}
-function workStep(){
+  if(!onDuty()||!$('activationOverlay').classList.contains('hidden')||!$('timeTransition').classList.contains('hidden'))return;
   const p=state.prologue;
-  if(!p.step1StatusDone)return 0;
-  if(!p.step2DocSigned)return 1;
-  if(!p.step3EquipClaimed)return 2;
-  return 3;
-}
-function workGuide(){
-  const active=state.activated&&state.phase==='prologue'&&!state.prologue.completed;
-  $('staffResume').hidden=!active||!guideSkipped;
-  $('statusBtnGrid').classList.toggle('highlight-guide',active&&!guideSkipped&&!state.prologue.step1StatusDone);
-  if(!active){$('staffWorkGuide').hidden=true;return}
-  const i=workStep();
-  guideCard('staffWorkGuide',workSteps,i,i===3&&!state.prologue.step4MentorWelcomed);
-}
-function workAction(){
-  if(state.phase!=='prologue'||state.prologue.completed)return;
-  switch(workStep()){
-    case 0: openProfileModal();break;
-    case 1: openDocInDrawer('onboarding_guide');break;
-    case 2: closeDocDrawer();openEquipModal();break;
-    case 3:
-      if(!state.prologue.step4MentorWelcomed)return;
-      closeDocDrawer();openChat('chenmo');$('chatInput').focus();
-      break;
+  const step=(key,index,node,title,copy,action)=>node&&{key,index,nodes:[node],title,copy,action};
+  const modal=query('.overlay:not(.hidden)');
+  if(modal){
+    if(modal===$('profileModal')&&!p.step1StatusDone)
+      return step('status',0,query('#statusBtnGrid button:nth-child(2)'),'先和大家打个招呼','把工作状态切换为「新人入职中」，同事就知道你今天刚到。','切换状态');
+    if(modal===$('equipModal')&&!p.step3EquipClaimed)
+      return step('claim',2,query('#equipModal .btn.success'),'确认领用设备','电脑会绑定到这张工牌。领用需要半小时，记录会写入日历。','确认领取');
+    return;
   }
+  if(state.docDrawerOpen){
+    if($('sigCanvas')?.dataset.signed==='1'&&!p.step2DocSigned)
+      return step('sign',1,query('.sig-box .primary'),'签好了吗？','确认后，手写签名就会存入你的入职档案。','确认签署');
+    return;
+  }
+  if(state.activeNav!=='messages')return;
+  const mobile=matchMedia('(max-width:850px)').matches;
+  const panel=query('.workspace').dataset.panel;
+  const mentor=p.step3EquipClaimed&&p.step4MentorWelcomed;
+  const needsBot=p.step1StatusDone&&!p.step3EquipClaimed&&state.activeChatId!=='bot';
+  if(mobile&&panel&&!(panel==='chats'&&(mentor||needsBot)))return;
+  if(needsBot){
+    const node=mobile&&panel!=='chats'?query('.staff-mobile .btn'):query('#convScroll [data-contact="bot"]');
+    return step('assistant',p.step2DocSigned?2:1,node,'回到飞鼠小助手','打开小助手的消息，继续入职打卡。','查看消息');
+  }
+  if(!p.step1StatusDone)
+    return step('profile',0,$(mobile?'staffMiniFace':'profileTrigger'),'工牌已生成','点击高亮的头像，查看你的电子工牌，完成第一次状态打卡。','查看工牌');
+  if(!p.step2DocSigned)
+    return step('document',1,query('#msgStream [data-doc="onboarding_guide"]'),'读一读入职须知','打开这份文档，读完后在末尾手写花名，确认电子签署。','打开须知');
+  if(!p.step3EquipClaimed)
+    return step('equipment',2,query('#msgStream .rich-card.equip'),'电脑已经备好了','点这张领用卡，核对工牌和设备信息。','查看设备');
+  if(!mentor||state.activeChatId==='chenmo')return;
+  if(mobile&&panel!=='chats')
+    return step('messages',3,query('.staff-mobile .btn'),'带教发来消息了','打开消息列表，找到陈默的会话。','打开消息');
+  return step('mentor',3,query('#convScroll [data-contact="chenmo"]'),'给陈默回条消息','点开陈默的会话，问问第一周的工作安排，或者打个招呼。','去回复');
+}
+function hideTour(){
+  tour.hidden=true;
+  current=null;
+}
+function scheduleTour(){
+  if(!frame)frame=requestAnimationFrame(renderTour);
+}
+function workGuide(){ scheduleTour() }
+function renderTour(){
+  frame=0;
+  const step=guideSkipped?null:guideStep();
+  $('staffHelp').textContent=replay&&!paused?'退出指引':guideSkipped?'新员工指引':paused?'继续指引':'重看指引';
+  $('staffResume').hidden=!onDuty()||!(guideSkipped||paused);
+  if(!step||paused===step.key||!step.nodes.length||step.nodes.some(n=>!n.getClientRects().length))return hideTour();
+  if(paused){
+    paused='';
+    $('staffResume').hidden=true;
+    $('staffHelp').textContent=replay?'退出指引':'重看指引';
+  }
+  const changed=current?.key!==step.key;
+  const moved=changed||reposition||current.nodes[0]!==step.nodes[0];
+  current=step;
+  reposition=false;
+  if(changed){
+    tour.dataset.step=step.key;
+    $('tourCount').textContent=(step.index+1)+' / 4';
+    $('tourTitle').textContent=step.title;
+    $('tourCopy').textContent=step.copy;
+    $('tourBack').hidden=!inForm();
+    $('tourGo').textContent=step.action;
+    $('tourSkip').textContent=replay?'退出指引':'跳过';
+    content.scrollTop=0;
+    if(matchMedia('(prefers-reduced-motion:no-preference)').matches)
+      card.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:155});
+  }
+  tour.hidden=false;
+  placeTour(step.nodes,moved);
+}
+function formTo(i){
+  formPage=i;
+  paused='';
+  scheduleTour();
+}
+function next(){
+  if(!current)return;
+  if(!inForm()){
+    // 复用真实按钮的校验、剧情推进和计时，避免两套操作路径。
+    const step=guideStep();
+    if(step?.key===current.key)step.nodes[0].click();
+    return;
+  }
+  if(!info.realName.trim()){
+    formTo(0);$('staffName').focus();$('staffName').reportValidity();return;
+  }
+  if(formPage===1&&!info.badgeMotto.trim()){
+    $('tourCopy').textContent='请先选一句签名，或在高亮区域里写一句。';
+    $('staffSignature').focus({preventScroll:true});return;
+  }
+  if(formPage===3)$('staffSubmit').click();
+  else formTo(formPage+1);
+}
+function back(){
+  if(formPage>0)formTo(formPage-1);
+  else welcome();
 }
 function skip(){
-  guideSkipped=true;
-  save();
-  if($('activationOverlay').classList.contains('hidden'))return workGuide();
+  if(replay||registered&&!$('staffWelcome').hidden)return finishReplay();
+  guideSkipped=true;paused='';hideTour();save();
   if(!$('staffWelcome').hidden)return begin();
-  formGuide();
+  scheduleTour();
 }
 function resume(){
-  guideSkipped=false;save();workGuide();
+  guideSkipped=false;paused='';save();scheduleTour();
+}
+function help(){
+  if(replay&&!paused)return finishReplay();
+  if(paused||guideSkipped)resume();
+  else welcome();
+}
+function pauseTour(){
+  if(!current)return;
+  paused=current.key;hideTour();scheduleTour();
+}
+document.addEventListener('pointerdown',e=>{
+  if(!current||tour.contains(e.target)||current.nodes.some(n=>n.contains(e.target)))return;
+  if(e.target.closest('#staffHelp,#staffRoll'))return;
+  pauseTour();
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&current){e.preventDefault();pauseTour()}
+  if(e.key==='Enter'&&inForm()&&current&&!e.isComposing&&e.target.matches('input')){
+    e.preventDefault();next();
+  }
+});
+document.addEventListener('click',scheduleTour,true);
+document.addEventListener('scroll',()=>{if(current)scheduleTour()},true);
+let reposition=false;
+function resizeTour(){reposition=true;scheduleTour()}
+window.addEventListener('resize',resizeTour);
+window.visualViewport?.addEventListener('resize',resizeTour);
+window.visualViewport?.addEventListener('scroll',scheduleTour);
+const guideObserver=new MutationObserver(scheduleTour);
+for(const el of document.querySelectorAll('.overlay,#timeTransition,#docDrawer,#staffDialog,.workspace'))
+  guideObserver.observe(el,{attributes:true,attributeFilter:['class','open','data-panel']});
+for(const id of ['msgStream','convScroll'])guideObserver.observe($(id),{childList:true});
+// 沿用原型的四向浮卡，按可视窗口和滚动容器裁剪聚光框。
+function placeTour(nodes,reveal){
+  const viewport=window.visualViewport;
+  const left=viewport?.offsetLeft||0,top=viewport?.offsetTop||0;
+  const width=viewport?.width||innerWidth,height=viewport?.height||innerHeight;
+  const right=left+width,bottom=top+height;
+  const edge=12,gap=20,pad=6;
+  const fit=(n,min,max)=>Math.max(min,Math.min(n,max));
+  const input=document.activeElement;
+  if(height<480&&inForm()&&input?.matches('input,select')&&nodes.some(n=>n.contains(input))){
+    nodes=[input];
+  }
+  const sc=nodes[0].closest('.modal-card,#msgStream,#convScroll,#drawerBody');
+  const clip=sc?.getBoundingClientRect();
+  const yMin=Math.max(top,clip?.top??top);
+  let yMax=Math.min(bottom,clip?.bottom??bottom);
+  if(sc===$('staffForm')&&formPage!==3){
+    const footer=sc.querySelector('footer');
+    if(getComputedStyle(footer).position==='sticky')yMax=Math.min(yMax,footer.getBoundingClientRect().top);
+  }
+  function bounds(){
+    const rects=nodes.map(n=>n.getBoundingClientRect());
+    return {x1:Math.min(...rects.map(r=>r.left)),x2:Math.max(...rects.map(r=>r.right)),
+            y1:Math.min(...rects.map(r=>r.top)),y2:Math.max(...rects.map(r=>r.bottom))};
+  }
+  let box=bounds();
+  if(sc&&reveal){
+    if(box.y2>yMax-10)sc.scrollTop+=box.y2-yMax+10;
+    else if(box.y1<yMin+10)sc.scrollTop+=box.y1-yMin-10;
+    box=bounds();
+  }
+  const l=Math.max(left+4,box.x1-pad),r=Math.min(right-4,box.x2+pad);
+  const t=Math.max(yMin+3,box.y1-pad),b=Math.min(yMax-3,box.y2+pad);
+  if(b-t<15||r-l<15)return pauseTour();
+  Object.assign(cut.style,{left:l+'px',top:t+'px',width:(r-l)+'px',height:(b-t)+'px'});
+  const free={right:right-r-gap-edge,left:l-left-gap-edge,above:t-top-gap-edge,below:bottom-b-gap-edge};
+  card.style.width=Math.min(368,width-2*edge)+'px';
+  content.style.maxHeight=(height-2*edge)+'px';
+  card.classList.remove('compact','brief');
+  const sides=free.right>free.left?['right','left']:['left','right'];
+  const favorTop=current.key==='status'&&free.above>=card.offsetHeight;
+  const vertical=favorTop||free.above>=free.below?'above':'below';
+  const minWidth=height<=520?238:286;
+  const side=sides.find(k=>free[k]>=Math.min(card.offsetWidth,minWidth))||vertical;
+  const horizontal=side==='left'||side==='right';
+  if(horizontal)card.style.width=Math.min(card.offsetWidth,free[side])+'px';
+  else if(free[side]<86)return pauseTour();
+  else{
+    if(card.offsetHeight>free[side])card.classList.add('compact');
+    if(card.offsetHeight>free[side])card.classList.add('brief');
+    content.style.maxHeight=Math.floor(free[side])+'px';
+  }
+  const w=card.offsetWidth,h=card.offsetHeight,cx=(l+r)/2,cy=(t+b)/2;
+  const x=horizontal?(side==='left'?l-gap-w:r+gap):fit(cx-w/2,left+edge,right-edge-w);
+  const y=horizontal?fit(cy-h/2,top+edge,bottom-edge-h):(side==='above'?t-gap-h:b+gap);
+  card.dataset.side=side;
+  card.style.left=Math.round(x)+'px';
+  card.style.top=Math.round(y)+'px';
+  card.style.setProperty('--anchor',fit(horizontal?cy-y:cx-x,23,(horizontal?h:w)-23)+'px');
 }
 function welcome(){
+  paused='';hideTour();
   guideSkipped=false;
   if(hasDraft||registered)save();
   $('staffWelcome').prepend($('staffSky'));
-  $('staffSkyAction').textContent='跳过指引';
-  $('staffStart').textContent=registered?'返回登录 →':hasDraft?'继续注册 →':'开始注册 →';
+  $('staffSkyAction').textContent=registered?'返回登录':'跳过指引';
+  $('staffStart').textContent=registered?'重看注册指引 →':hasDraft?'继续注册 →':'开始注册 →';
   screen('staffWelcome');
   $('staffTitle').focus({preventScroll:true});
 }
@@ -3664,7 +3830,7 @@ function resign(){
   info.badgeMotto=state.player.badgeMotto=value;save();
   greet();openChat(state.hi.id);
 }
-return {init,skyAction,welcome,skip,resume,formAction,confirmPreview,workGuide,workAction,begin,activate,avatar,roll,pick,sign,theme,upload:pickPhoto,usePhoto,removePhoto,login:enter,logout,restart,panel,profile,mail,close,greet,reply,choices,earlyReply,detail,editSignature,resign,choose:i=>$('staffCustom').value=signs[i]};
+return {init,skyAction,welcome,skip,resume,next,back,help,workGuide,begin,activate,avatar,roll,pick,sign,theme,upload:pickPhoto,usePhoto,removePhoto,login:enter,logout,restart,panel,profile,mail,close,greet,reply,choices,earlyReply,detail,editSignature,resign,choose:i=>$('staffCustom').value=signs[i]};
 })();
 window.staff=staff;
 function initActivationUI(){ staff.init() }
@@ -3749,6 +3915,7 @@ function confirmOnboardingSign() {
   updateProgressLabel();
   renderDocDrawer();
   showToast('✅ 电子签名已归档至入职档案');
+  if(document.getElementById('staffTour').matches('[data-step="sign"]:not([hidden])'))closeDocDrawer();
 
   gameSetTimeout(() => {
     pushMessage(
@@ -6451,7 +6618,7 @@ function initSignatureCanvas() {
     ctx.lineTo(p.x, p.y);
     ctx.stroke();
   };
-  const end = () => { drawing = false; };
+  const end = () => { if(drawing)staff.workGuide();drawing=false; };
 
   canvas.onmousedown = start;
   canvas.onmousemove = move;
@@ -6466,6 +6633,7 @@ function clearSigCanvas() {
   if (!canvas) return;
   canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
   delete canvas.dataset.signed;
+  staff.workGuide();
 }
 
 // =========================================================
@@ -6619,7 +6787,7 @@ function renderConvList() {
     const preview = last ? (last.text || (last.card ? last.card.title : '')) : '暂无消息';
     const isActive = state.activeNav === 'messages' && state.activeChatId === id;
     return `
-      <div class="conv-item ${isActive ? 'active' : ''} ${(chat.flashing && chat.unread > 0) || (id==='zhangsan' && state.stage4?.dashboardChecked && !state.stage4.grayscaleFixed) ? 'flash-alert' : ''}" onclick="openChat('${id}')">
+      <div data-contact="${id}" class="conv-item ${isActive ? 'active' : ''} ${(chat.flashing && chat.unread > 0) || (id==='zhangsan' && state.stage4?.dashboardChecked && !state.stage4.grayscaleFixed) ? 'flash-alert' : ''}" onclick="openChat('${id}')">
         <div class="avatar sm">
           <span>${meta.avatar}</span>
           ${chat.unread > 0 ? `<span class="avatar-unread-badge">${chat.unread}</span>` : ''}
@@ -6670,7 +6838,7 @@ function renderMessages() {
       }else if (c.type === 'doc') {
         const isSigned = c.docId === 'onboarding_guide' && state.prologue.step2DocSigned;
         cardHtml = `
-          <div class="rich-card" onclick="openDocInDrawer('${c.docId}')">
+          <div class="rich-card" data-doc="${c.docId}" onclick="openDocInDrawer('${c.docId}')">
             <div class="rich-card-title">📄 ${escapeHtml(c.title)}</div>
             <div class="rich-card-meta">${escapeHtml(c.meta)}</div>
             <span class="rich-card-tag ${isSigned ? 'done' : (c.tagClass || '')}">${isSigned ? '已签署 ✓' : c.tag}</span>

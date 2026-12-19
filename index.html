@@ -1538,6 +1538,13 @@
   #tourGo:focus-visible,#staffStart:focus-visible { outline-color:#144bbd; }
   #tourGo:after { content:"→"; margin-left:5px; }
   body:has(#staffTour:not([hidden])) .time-milestone-popup { opacity:0; pointer-events:none; }
+  /* 竖屏把消息区移到浮卡下方，陈默的介绍即使是第一条消息也能滚动阅读。 */
+  body:has(#staffTour[data-step="projectDocs"]:not([hidden]) .tourCard[data-side="below"]) #msgStream {
+    margin-top:132px;
+  }
+  @media(max-width:850px) and (max-height:700px) {
+    body:has(#staffTour[data-step="projectDocs"]:not([hidden])) #composerAssist { display:none; }
+  }
   @media(max-width:420px), (max-height:640px) {
     .tourHead { padding:11px 13px 0 17px; }
     .tourText { padding:7px 17px 0; }
@@ -2900,6 +2907,7 @@ function createFreshState() {
       step3EquipClaimed: false,
       step4MentorWelcomed: false,
       step4MentorReplies: 0,
+      projectGuide: null,
       completed: false
     },
 
@@ -3210,6 +3218,7 @@ function clearStageChatsAndReset() {
     step3EquipClaimed: false,
     step4MentorWelcomed: false,
     step4MentorReplies: 0,
+    projectGuide: null,
     completed: false
   };
   state.player.statusText = '正在努力上班';
@@ -3455,7 +3464,7 @@ const formSteps=[
 let formPage=0, paused='', current=null,frame=0;
 const query=selector=>document.querySelector(selector);
 const inForm=()=>!$('activationOverlay').classList.contains('hidden')&&!$('staffForm').hidden;
-const onDuty=()=>state.activated&&state.phase==='prologue'&&!state.prologue.completed;
+const onDuty=()=>state.activated&&state.phase==='prologue'&&(!state.prologue.completed||needsMentorBrief());
 function guideStep(){
   if($('staffDialog').open)return;
   if(inForm()){
@@ -3496,10 +3505,22 @@ function guideStep(){
     return step('document',1,query('#msgStream [data-doc="onboarding_guide"]'),'读一读入职须知','打开这份文档，读完后在末尾手写花名，确认电子签署。','打开须知');
   if(!p.step3EquipClaimed)
     return step('equipment',2,query('#msgStream .rich-card.equip'),'电脑已经备好了','点这张领用卡，核对工牌和设备信息。','查看设备');
-  if(!mentor||state.activeChatId==='chenmo')return;
+  if(!mentor)return;
+  if(state.activeChatId==='chenmo'){
+    if((mobile&&panel)||!needsMentorBrief())return;
+    // 先留时间读带教消息。提前打开文档或离开序幕时，计时结束也不会重新弹卡。
+    if(p.projectGuide==='pending'){
+      p.projectGuide='waiting';
+      gameSetTimeout(()=>{
+        if(p.projectGuide==='waiting'){p.projectGuide='ready';scheduleTour()}
+      },1600);
+    }
+    if(p.projectGuide!=='ready')return;
+    return step('projectDocs',3,$('drawerToggleBtn'),'「心跳搭子」是什么？','读完项目背景，回来和陈默聊聊你的想法。','打开云文档');
+  }
   if(mobile&&panel!=='chats')
     return step('messages',3,query('.staff-mobile .btn'),'带教发来消息了','打开消息列表，找到陈默的会话。','打开消息');
-  return step('mentor',3,query('#convScroll [data-contact="chenmo"]'),'给陈默回条消息','点开陈默的会话，问问第一周的工作安排，或者打个招呼。','去回复');
+  return step('mentor',3,query('#convScroll [data-contact="chenmo"]'),'带教发来消息了','打开陈默的会话，看看你要接手的第一个项目。','查看消息');
 }
 function hideTour(){
   tour.hidden=true;
@@ -3538,6 +3559,7 @@ function renderTour(){
   }
   tour.hidden=false;
   placeTour(step.nodes,moved);
+  if(moved&&step.key==='projectDocs')scrollToBottom();
 }
 function formTo(i){
   formPage=i;
@@ -3645,6 +3667,7 @@ function placeTour(nodes,reveal){
   card.style.width=Math.min(368,width-2*edge)+'px';
   content.style.maxHeight=(height-2*edge)+'px';
   card.classList.remove('compact','brief');
+  if(current.key==='projectDocs')card.classList.add('compact');
   const sides=free.right>free.left?['right','left']:['left','right'];
   const favorTop=current.key==='status'&&free.above>=card.offsetHeight;
   const vertical=favorTop||free.above>=free.below?'above':'below';
@@ -3660,7 +3683,8 @@ function placeTour(nodes,reveal){
   }
   const w=card.offsetWidth,h=card.offsetHeight,cx=(l+r)/2,cy=(t+b)/2;
   const x=horizontal?(side==='left'?l-gap-w:r+gap):fit(cx-w/2,left+edge,right-edge-w);
-  const y=horizontal?fit(cy-h/2,top+edge,bottom-edge-h):(side==='above'?t-gap-h:b+gap);
+  const offset=current.key==='projectDocs'?h-23:h/2;
+  const y=horizontal?fit(cy-offset,top+edge,bottom-edge-h):(side==='above'?t-gap-h:b+gap);
   card.dataset.side=side;
   card.style.left=Math.round(x)+'px';
   card.style.top=Math.round(y)+'px';
@@ -3836,6 +3860,12 @@ window.staff=staff;
 function initActivationUI(){ staff.init() }
 function activateAccount(){ staff.activate() }
 
+function needsMentorBrief() {
+  const p=state.prologue;
+  return state.phase==='prologue' && p.step3EquipClaimed && p.step4MentorWelcomed &&
+    p.projectGuide && state.activeNav==='messages' && state.activeChatId==='chenmo';
+}
+
 function startPrologueFlow() {
   lastSpeech='';
   saveCareerSnapshot();
@@ -4009,13 +4039,14 @@ function confirmClaimEquipment() {
     gameSetTimeout(() => {
       if (!state.prologue.step4MentorWelcomed) {
         state.prologue.step4MentorWelcomed = true;
-        staff.workGuide();
         pushMessage(
           'chenmo',
           '陈默｜产品经理',
           '👨‍💼',
-          `${state.player.name}，电脑领到了吧？${state.chats.chenmo?'':'我是你的带教陈默。'}接下来四周咱们一起做「心跳搭子」的互动反馈。\n\n这是抖乐私聊里的双人合养小精灵。周一先做用户调研，看看它应该什么时候出现，什么时候安静待着。你有什么想先了解的？`
+          `${state.player.name}，电脑领到了吧？${state.chats.chenmo?'':'我是你的带教陈默。'}接下来四周咱们一起做「心跳搭子」的互动反馈。\n\n这是抖乐私聊里的双人合养小精灵。周一先做用户调研，看看它应该什么时候出现，什么时候安静待着。项目背景放在「云文档」里了。你想先了解什么？`
         );
+        state.prologue.projectGuide = 'pending';
+        staff.workGuide();
         renderComposerAssist();
       }
     }, 850);
@@ -5721,7 +5752,7 @@ async function evaluatePrologueChenmo(userText) {
 
 
   if (/互动反馈|心跳搭子|项目|业务|资料|做什么/.test(userText)) {
-    return `问到点子上了！「心跳搭子」是抖乐私聊里的双人合养小精灵，我们这季度重点优化【互动反馈】——让双人聊天有轻松陪伴感又不打扰对话。左侧【云文档】里有项目背景，先熟悉下，${friday}`;
+    return `问到点子上了！「心跳搭子」是抖乐私聊里的双人合养小精灵，我们这季度重点优化【互动反馈】——让双人聊天有轻松陪伴感又不打扰对话。【云文档】里有项目背景，先熟悉下，${friday}`;
   }
   if (/转正|试用期|考核|要求/.test(userText)) {
     return `别紧张，试用期 1 个月（4 周），核心就是把「心跳搭子」互动反馈优化稳稳推上线、协作别出大岔子。今天周五先熟悉环境，${friday}`;
@@ -6553,12 +6584,17 @@ function openDocInDrawer(docId) {
   state.activeDocId = docId;
   state.docDrawerOpen = true;
   renderDocDrawer();
+  if(docId==='project_brief' && state.phase==='prologue'){
+    state.prologue.projectGuide=null;
+    el2('drawerBody').scrollTop=0;
+  }
 }
 function closeDocDrawer() {
   state.docDrawerOpen = false;
   renderDocDrawer();
 }
 function toggleDocDrawer() {
+  if(!state.docDrawerOpen && needsMentorBrief())return openDocInDrawer('project_brief');
   state.docDrawerOpen = !state.docDrawerOpen;
   if(state.docDrawerOpen&&['visual1','visual2'].includes(state.activeDocId))investigate(state.activeDocId);
   renderDocDrawer();
